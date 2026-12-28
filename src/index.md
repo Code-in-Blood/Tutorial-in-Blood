@@ -48,7 +48,16 @@ By the end you will be able to:
 
 Type the programs in and run them. When a page asks for a prediction, write one down before you look, even if it is a guess. Leave a day between a chapter and the questions at the start of the next, and at least a day before each review.
 
-Your answers stay in your browser. Nothing is stored or sent, and there is nothing to sign up for. The [About page](about/) explains why the course is built this way, and which research it draws on.
+Your answers stay in your browser. Nothing is stored or sent, and there is nothing to sign up for.
+
+## The research behind it
+
+This course is based on lessons from two studies of how people learn Rust, whose ownership rules are close to Blood's:
+
+- [A Grounded Conceptual Model for Ownership Types in Rust](https://doi.org/10.1145/3622841), by Will Crichton, Gavin Gray and Shriram Krishnamurthi (2023). Learners could often say why a program was refused, but not what would go wrong if it ran. So this course draws what happens in memory, and asks whether a refused program was dangerous or harmless.
+- [Profiling Programming Language Learning](https://doi.org/10.1145/3649812), by Will Crichton and Shriram Krishnamurthi (2024). Many readers of a Rust textbook stopped at the chapter on ownership, and questions about *why* a program fails told strong and weak readers apart better than questions about *whether* it compiles. So ownership is spread over four chapters here, and the quizzes ask for reasons.
+
+How we applied their findings to Blood is our own doing. The authors have not reviewed or endorsed this course. The [About page](about/) lists the other studies we used, and what the evidence does not show.
 
 ## Credit
 

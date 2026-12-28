@@ -19,7 +19,7 @@ The memory drawings are simplified by hand. They show who owns a value and who l
 
 ## What the research supports
 
-There is no research on teaching Blood. What follows comes from studies of Rust, of other languages and of learning in general. The left column is what a study found, and the right column is what we made of it. The second does not follow from the first with certainty.
+The course is based first of all on two studies of people learning Rust, [1] and [2]. Their authors have not reviewed or endorsed it. There is no research on teaching Blood itself, so the rest comes from studies of other languages and of learning in general. The left column is what a study found, and the right column is what we made of it. The second does not follow from the first with certainty.
 
 | Finding | What the course does with it |
 | --- | --- |

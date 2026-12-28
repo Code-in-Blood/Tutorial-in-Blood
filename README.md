@@ -10,6 +10,10 @@ Blood is made by [the Blood project](https://github.com/anomalyco/blood) and its
 
 Bugs in Blood belong in [their issue tracker](https://github.com/anomalyco/blood/issues). Mistakes in the course belong in [ours](https://github.com/Code-in-Blood/Tutorial-in-Blood/issues). If the course gets you interested in the language, consider giving [their repository](https://github.com/anomalyco/blood) a star.
 
+## Research
+
+The course is based on lessons from two studies of how people learn Rust: [A Grounded Conceptual Model for Ownership Types in Rust](https://doi.org/10.1145/3622841) (Crichton, Gray and Krishnamurthi, 2023) and [Profiling Programming Language Learning](https://doi.org/10.1145/3649812) (Crichton and Krishnamurthi, 2024). Their authors have not reviewed or endorsed it. All sources are on the [About page](about/).
+
 ## The course
 
 | Chapter | |
