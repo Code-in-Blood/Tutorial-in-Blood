@@ -1,0 +1,5 @@
+trace run
+playlist refuse live_view
+badge refuse view_escapes
+guests refuse use_after_move
+library test

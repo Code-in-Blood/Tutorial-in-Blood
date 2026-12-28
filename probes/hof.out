@@ -1,0 +1,10 @@
+[check] rejected contract_violation_static: this value is always above 100, and the type's `where` rule allows nothing above that: pass a smaller value, or change the rule (hello.main) at main.blood:6:22 (expr 1)
+ --> main.blood:6:22
+  |
+6 |     let p: Percent = 150
+[check] rejected trait_impl: no impl of `std.Show` for `hello.Percent` (hello.main) at main.blood:7:30 (expr 8)
+ --> main.blood:7:30
+  |
+7 |     std.sys.Stdio.write_out("$p\n")?
+  hint: write `impl std.Show for hello.Percent { ... }`
+error: 1 definition(s) refused

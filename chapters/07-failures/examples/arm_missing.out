@@ -1,0 +1,9 @@
+[check] rejected non_exhaustive_match: this `catch` does not cover every case of `std.Overflow` — handle the remaining cases, or add `_ => ?` to pass them on (hello.number) at main.blood:4:5 (expr 0)
+ --> main.blood:4:5
+  |
+4 |     try {
+5 |         std.num.parse_u64(text)?
+6 |     } catch {
+7 |         std.Malformed { .. } => 0
+8 |     }
+error: 1 definition(s) refused

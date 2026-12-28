@@ -1,0 +1,98 @@
+namespace hello
+
+struct Entry {
+    word: str
+    count: u64
+}
+
+fn tidy(word: str) -> str {
+    std.text.trim_matches(word.lower(), ".,;:!?()\"'")
+}
+
+fn count_words(text: str) -> Map<str, u64> {
+    let counts: Map<str, u64> = Map.new()
+    for piece in std.text.split_whitespace(text) {
+        let word = tidy(piece)
+        if !word.is_empty() {
+            let so_far = counts.lookup(word) ?? 0
+            counts.insert(word.clone(), so_far + 1)
+        }
+    }
+    counts
+}
+
+fn ranked(counts: Map<str, u64>) -> Vec<Entry> {
+    let entries: Vec<Entry> = []
+    for word in counts.keys_view() {
+        entries.push(Entry { word: word.clone(), count: counts.lookup(word) ?? 0 })
+    }
+    entries.sort_by { (a: Entry, b: Entry) -> Ordering =>
+        if a.count == b.count { a.word.cmp(b.word) } else { b.count.cmp(a.count) }
+    }
+    entries
+}
+
+fn report(entries: Vec<Entry>, most: u64) -> str {
+    let text: str = ""
+    for i in 0..std.num.min(most, entries.len()) {
+        text.push("${entries[i].count} ${entries[i].word}\n")
+    }
+    text
+}
+
+fn report_file(path: str, most: u64) -> str needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {
+    let text = std.sys.Fs.read_text(path)?
+    report(ranked(count_words(text)), most)
+}
+
+test "tidy ignores case and the punctuation around a word" {
+    assert tidy("\"Stop!\"") == "stop"
+    assert tidy("don't,") == "don't"
+    assert tidy("--") == "--"
+    assert tidy("...") == ""
+}
+
+test "counts words across lines, not punctuation" {
+    let counts = count_words("The cat\nsaw the dog ... THE dog!")
+    assert counts.lookup("the") == .Some(3)
+    assert counts.lookup("dog") == .Some(2)
+    assert counts.len() == 4
+}
+
+test "most frequent first, ties in alphabetical order" {
+    let entries = ranked(count_words("b a c b"))
+    assert report(entries, 10) == "2 b\n1 a\n1 c\n"
+    assert report(entries, 1) == "2 b\n"
+    assert report([], 5) == ""
+}
+
+test "reads the file it is given" {
+    provide { std.sys.MemFs } {
+        std.sys.write_text("in.txt", "one two two\n")?
+        assert report_file("in.txt", 5)? == "2 two\n1 one\n"
+    }
+}
+
+pub fn main() -> u8 fails { std.sys.IoError } {
+    provide { std.sys.Host } {
+        let args = std.os.args()
+        if args.is_empty() {
+            std.sys.Stdio.eprintln("usage: hello FILE")
+            return 2
+        }
+        let text = try {
+            report_file(args[0], 5)?
+        } catch {
+            std.sys.IoError { path, kind } => {
+                std.sys.Stdio.eprintln("cannot read $path: $kind")
+                return 1
+            }
+            std.Malformed { .. } => {
+                std.sys.Stdio.eprintln("${args[0]} is not a text file")
+                return 1
+            }
+        }
+        std.sys.Stdio.write_out(text)?
+        0
+    }
+}

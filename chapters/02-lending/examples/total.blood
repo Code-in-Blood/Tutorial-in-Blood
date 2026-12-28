@@ -1,0 +1,15 @@
+namespace hello
+
+fn total(scores: Vec<u64>) -> u64 {
+    let sum: u64 = 0
+    for s in scores {
+        sum += s
+    }
+    sum
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let scores: Vec<u64> = [7, 9]
+    let sum = total(scores)
+    std.sys.Stdio.write_out("$sum from $scores\n")?
+}

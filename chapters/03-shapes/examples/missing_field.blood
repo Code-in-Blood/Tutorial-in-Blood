@@ -1,0 +1,12 @@
+namespace hello
+
+struct Book {
+    title: str
+    pages: u64
+    read: u64
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let book = Book { title: "Emma", pages: 320 }
+    std.sys.Stdio.write_out("${book.title}\n")?
+}

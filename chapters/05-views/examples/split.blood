@@ -1,0 +1,14 @@
+namespace hello
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let line: str = "call me  Ishmael"
+    let long: Vec<str> = []
+    for word in std.text.split_views(line, " ") {
+        std.sys.Stdio.write_out("[$word]")?
+        if word.len() > 3 {
+            long.push(word.to_owned())
+        }
+    }
+    line.push("!")
+    std.sys.Stdio.write_out("\n$long\n")?
+}

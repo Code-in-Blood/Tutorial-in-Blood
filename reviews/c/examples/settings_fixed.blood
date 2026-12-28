@@ -1,0 +1,29 @@
+namespace hello
+
+fn find_setting(text: str, name: str) -> str fails { std.NotFound } {
+    for line in text.lines() {
+        if line.starts_with("$name=") {
+            return line[name.len() + 1..line.len()].clone()
+        }
+    }
+    fail std.NotFound {}
+}
+
+fn setting(name: str) -> str needs { std.sys.Fs } fails { std.NotFound, std.sys.IoError, std.Malformed } {
+    find_setting(std.sys.Fs.read_text("settings.txt")?, name)?
+}
+
+test "finds one line among several" {
+    let text: str = "colour=red\nsize=12\n"
+    assert find_setting(text, "size")? == "12"
+    assert (find_setting(text, "font") ?? "none") == "none"
+}
+
+test "reads the settings file" {
+    provide { std.sys.MemFs } {
+        std.sys.write_text("settings.txt", "colour=red\n")?
+        assert setting("colour")? == "red"
+    }
+}
+
+pub fn main() {}

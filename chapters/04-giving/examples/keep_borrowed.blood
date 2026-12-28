@@ -1,0 +1,11 @@
+namespace hello
+
+fn shelve(mut shelf: Vec<str>, title: str) {
+    shelf.push(title)
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let shelf: Vec<str> = []
+    shelve(mut shelf, "Emma")
+    std.sys.Stdio.write_out("$shelf\n")?
+}

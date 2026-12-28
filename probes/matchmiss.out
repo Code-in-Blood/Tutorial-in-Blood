@@ -1,0 +1,5 @@
+[check] rejected non_exhaustive_match: no arm matches `Amber`; add an arm for each, or a `_ =>` arm (hello.go) at main.blood:5:27 (expr 0)
+ --> main.blood:5:27
+  |
+5 | fn go(l: Light) -> bool { match l { .Red => false, .Green => true } }
+error: 1 definition(s) refused

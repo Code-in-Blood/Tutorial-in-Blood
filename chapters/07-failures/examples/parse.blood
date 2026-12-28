@@ -1,0 +1,23 @@
+namespace hello
+
+struct Score {
+    name: str
+    points: u64
+}
+
+enum BadLine {
+    NoSpace
+    NotANumber { text: str }
+}
+
+fn parse_score(line: str) -> Score fails { BadLine } {
+    let space = line.find(" ") catch { std.NotFound { .. } => fail .NoSpace }
+    let text = line[space + 1..line.len()].trim()
+    let points = std.num.parse_u64(text) catch { _ => fail .NotANumber { text: text.clone() } }
+    Score { name: line[0..space].clone(), points }
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let points = try { parse_score("Ada 42")?.points } catch { _ => 0 }
+    std.sys.Stdio.write_out("$points\n")?
+}

@@ -1,0 +1,4 @@
+trace run
+stock refuse cannot_mutate_immutable_borrow
+average testfail 2
+stock_solution test

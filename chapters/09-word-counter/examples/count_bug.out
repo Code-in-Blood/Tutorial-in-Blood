@@ -1,0 +1,6 @@
+query-v2 test scope=workspace
+hello.a new line separates words too (depth 0, Direct) native
+  fail cases=1: blood failure: assert failed in hello:hello.a new line separates words too (main.blood:20)
+
+  rerun: blood test 'hello.a new line separates words too' --engine native
+listed=0 picked=2 executed=2 passed=1 failed=1 skipped=0 refused=0

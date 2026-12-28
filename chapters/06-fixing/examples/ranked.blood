@@ -1,0 +1,23 @@
+namespace hello
+
+struct Entry {
+    name: str
+    score: u64
+}
+
+fn ranked(entries: Vec<Entry>) -> Vec<Entry> {
+    let sorted = entries.clone()
+    sorted.sort_by { (a: Entry, b: Entry) -> Ordering => b.score.cmp(a.score) }
+    sorted
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let entries: Vec<Entry> = [
+        Entry { name: "Ada", score: 7 },
+        Entry { name: "Grace", score: 9 },
+    ]
+    for e in ranked(entries) {
+        std.sys.Stdio.write_out("${e.name} ")?
+    }
+    std.sys.Stdio.write_out("| first to enter: ${entries[0].name}\n")?
+}

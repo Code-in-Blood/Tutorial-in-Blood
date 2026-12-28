@@ -1,0 +1,4 @@
+trace run
+settings refuse service_wiring
+settings_fixed test
+ledger test

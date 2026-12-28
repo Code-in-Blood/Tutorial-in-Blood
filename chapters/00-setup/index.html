@@ -1,261 +1,189 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8">
-<title>Blood chapter 0: set up</title>
-<meta name="claude:search" content="Chapter 0 of a Blood programming tutorial for people who know Python. The reader installs Blood on Linux, or on Windows through WSL 2, runs a first program and test, breaks it on purpose and answers short quizzes with feedback. Red opening band with a clickable diagram of the check, test and run commands. A programming lesson, getting started guide or interactive textbook page.">
+<html lang="en">
+<head>
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Red+Hat+Mono:wght@400;600&family=Red+Hat+Text:wght@400;600&display=swap" rel="stylesheet">
-<style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#190c0e);--ink:light-dark(#241216,#f6e9ea);--soft:light-dark(#fbe9ea,#2c1518);--red:light-dark(#b0122b,#9c1128);--link:light-dark(#a00f26,#ff9aa6);--line:light-dark(#dcb9bd,#5d3237);--ok:light-dark(#00695f,#5fd6c6);--term:#241216}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:16px}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;line-height:1.1;text-wrap:balance;margin:0}
-h1{font-size:clamp(34px,5.5vw,52px);font-weight:800}h2{font-size:clamp(26px,3.6vw,34px);font-weight:800;margin-bottom:14px}h3{font-size:20px;margin:28px 0 8px}
-p{margin:0 0 14px;max-width:66ch}li{max-width:64ch;margin-bottom:6px}a{color:var(--link)}
-code,pre{font-family:"Red Hat Mono",ui-monospace,monospace;font-size:.92em}code{overflow-wrap:anywhere}
-.band{padding:clamp(30px,5vw,60px) max(5vw,16px)}.in{max-width:1080px;margin:auto}
-.hero{background:var(--red);color:#fff}.hero p{font-size:18px}
-.soft{background:var(--soft)}
-button{font:600 16px "Red Hat Text",system-ui,sans-serif;min-height:44px;padding:8px 18px;border-radius:6px;cursor:pointer;border:2px solid currentColor;background:none;color:inherit}
-button[aria-pressed=true]{background:#fff;color:#8d0d21;border-color:#fff}
-.os button[aria-pressed=true]{background:var(--red);color:#fff;border-color:var(--red)}
-:focus-visible{outline:3px solid var(--ok);outline-offset:3px}.hero :focus-visible{outline-color:#fff}
-.row{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}
-.path{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:30px;margin:22px 0 16px}
-.stop{border:2px solid #fff;border-radius:8px;padding:14px;position:relative;opacity:.72;transition:opacity .25s}
-.stop.on{opacity:1;background:#fff;color:#5e0a18}
-.stop b{display:block;font:700 19px/1.2 "Red Hat Display",sans-serif;margin-bottom:4px}.stop span{font-size:15px;line-height:1.4;display:block}
-.stop+.stop::before{content:"";position:absolute;left:-32px;top:50%;width:30px;border-top:3px solid #fff}
-.term{background:var(--term);color:#fff;border-radius:8px;margin:0 0 16px;padding:14px 16px;overflow-x:auto;line-height:1.5}
-.hero .term{min-height:78px;margin:0}
-.code{position:relative;margin:0 0 16px}.code .term{margin:0;padding-right:92px}.code button{position:absolute;top:6px;right:6px;color:#fff;font-size:14px;min-height:44px;padding:4px 12px;background:var(--term);border-color:#8f6b70}
-.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,4vw,48px)}
-.note{border:2px solid var(--link);border-radius:8px;padding:14px 18px;margin:0 0 18px}.note p:last-child{margin:0}
-fieldset{border:2px solid var(--line);border-radius:10px;padding:18px clamp(14px,2.5vw,26px);margin:24px 0;background:var(--bg)}
-legend{font:700 16px "Red Hat Display",sans-serif;padding:0 8px;color:var(--link)}
-fieldset>p{font-weight:600;margin-bottom:8px}
-label{display:flex;gap:12px;align-items:flex-start;padding:9px 0;min-height:44px;cursor:pointer}label input{width:20px;height:20px;margin:4px 0 0;flex:none;accent-color:var(--red)}
-.fb{margin-top:10px;padding:12px 16px;border-radius:6px;background:var(--soft)}.fb b{color:var(--link)}.fb.ok b{color:var(--ok)}.fb:empty{display:none}
-dl{display:grid;grid-template-columns:minmax(0,17em) minmax(0,1fr);gap:0 24px;margin:0 0 18px}dt,dd{margin:0;padding:10px 0;border-top:1px solid var(--line)}
-details{border-top:1px solid var(--line);padding:6px 0;max-width:760px}summary{cursor:pointer;padding:10px 0;font-weight:600}
-@media(max-width:720px){.path{grid-template-columns:minmax(0,1fr);gap:18px}.stop+.stop::before{left:50%;top:-20px;width:0;height:18px;border-top:0;border-left:3px solid #fff}.two,dl{grid-template-columns:minmax(0,1fr)}dd{border:0;padding-top:0}.stop{padding:10px 14px}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
-</style></head><body>
-<header class="band hero"><div class="in">
-<h1>Set up Blood and run your first program</h1>
-<p style="margin-top:14px">Python reads your file and starts running it. Blood checks your file first, then builds a separate program, then runs that. Pick a command to see how far it goes.</p>
-<div class="row" id="cmds"></div>
-<div class="path" id="path" aria-live="polite"></div>
-<pre class="term" id="out" tabindex="0"></pre>
-</div></header>
-<main>
-<section class="band"><div class="in">
-<h2>What you will be able to do</h2>
-<ul><li>Install Blood 0.0.26 on Linux or Windows.</li><li>Create a project, test it and run it.</li><li>Read an error, find the line it means, and decide what to change.</li></ul>
-<p>You need to know what a function is and be willing to type a few commands. Your quiz answers are not saved or sent anywhere.</p>
-<div class="note"><p><b>Blood is very new.</b> It is an early pre-alpha language, and new versions can break old code. This tutorial uses version 0.0.26 throughout, so install that one even if a newer one exists.</p></div>
-</div></section>
-
-<section class="band soft"><div class="in">
-<h2>Install it</h2>
+<title>Set up Blood and run your first program · Tutorial in Blood</title>
+<meta name="description" content="Install Blood 0.0.26 on Linux, or on Windows through WSL 2, then create, test and run a first program and read two kinds of error.">
+<meta property="og:title" content="Set up Blood and run your first program · Tutorial in Blood">
+<meta property="og:description" content="Install Blood 0.0.26 on Linux, or on Windows through WSL 2, then create, test and run a first program and read two kinds of error.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://code-in-blood.github.io/Tutorial-in-Blood/chapters/00-setup/">
+<link rel="canonical" href="https://code-in-blood.github.io/Tutorial-in-Blood/chapters/00-setup/">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+<script src="../../assets/course.js" defer></script>
+<noscript><style>.why[hidden]{display:block!important}form button{display:none}</style></noscript>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top"><a class="name" href="../../">Tutorial in Blood</a>
+<nav aria-label="Site"><a href="#contents">Contents</a><a href="../../about/">About</a><a href="https://blood-lang.org/">Blood</a></nav></header>
+<div class="layout">
+<main id="main">
+<p class="kicker">Chapter 0</p><h1>Set up Blood and run your first program</h1>
+<p class="lede">Python reads your file and starts running it. Blood checks your file first, then builds a separate program, then runs that.</p>
+<p>Each <code>blood</code> command goes a different distance along that path. Pick one to see how far it gets.</p>
+<div class="row" id="commands"><button type="button" aria-pressed="false" data-reach="2" data-end="Nothing runs" data-out="ok: check">blood check</button><button type="button" aria-pressed="false" data-reach="4" data-end="Your tests run" data-out="ok listed=0 picked=1 executed=1 passed=1 failed=0 skipped=0 refused=0">blood test</button><button type="button" aria-pressed="true" data-reach="4" data-end="main runs" data-out="hello from hello">blood run</button></div>
+<ol class="steps" id="steps"><li class="on"><b>Your file</b><span><code>main.blood</code>, the text you wrote</span></li><li class="on"><b>Check</b><span>Blood looks for mistakes</span></li><li class="on"><b>Build</b><span>Clang makes a program</span></li><li class="on"><b>Start</b><span>main runs</span></li></ol>
+<figure class="term"><pre id="steps-out" tabindex="0" aria-live="polite">$ blood run
+hello from hello</pre></figure>
+<p>By the end of this chapter you will have installed Blood, created a project, tested it and run it. You will also have read two error messages and decided what to change.</p>
+<p><strong>Blood is very new.</strong> It is an early pre-alpha language, and new versions can break old code. This tutorial uses version 0.0.26 throughout, so install that one even if a newer one exists.</p>
+<h2 id="install-it">Install it</h2>
 <p>Blood uses another tool, Clang, to turn checked code into a program your computer can run. That is why there are two things to install.</p>
-<div class="row os" id="os"><button type="button" data-os="linux" aria-pressed="true">Linux</button><button type="button" data-os="windows" aria-pressed="false">Windows</button></div>
-<div id="windows" hidden>
-<p><b>On Windows, run Blood inside Linux.</b> Blood calls its own Windows version experimental. Windows can run a small Linux system in a window beside your other programs, using a Microsoft tool called WSL 2. From then on, you follow the same steps as Linux users.</p>
-<div class="note"><p><b>One part is not tested yet.</b> The Ubuntu steps below work on a clean Ubuntu system. Nobody has tried them inside WSL on a Windows PC for this tutorial. If something differs, copy the exact message.</p></div>
-<h3>Turn on Linux in Windows</h3>
-<p>You need Windows 11, or Windows 10 version 2004 or later. Right-click PowerShell in the Start menu, choose <b>Run as administrator</b>, then run:</p>
-<div class="code"><pre class="term">wsl --install</pre></div>
-<p>Restart the computer. Open <b>Ubuntu</b> from the Start menu and choose a username and password when it asks. The password stays invisible while you type it.</p>
+<div class="row" id="os" hidden><button type="button" data-os="linux" aria-pressed="true">Linux</button><button type="button" data-os="windows" aria-pressed="false">Windows</button></div>
+<div class="windows-only">
+<h3 id="windows-turn-on-linux-first">Windows: turn on Linux first</h3>
+<p>Blood calls its own Windows version experimental, so run Blood inside Linux instead. Windows can run a small Linux system in a window beside your other programs, using a Microsoft tool called WSL 2. From then on you follow the same steps as Linux users.</p>
+<p>The Ubuntu steps below work on a clean Ubuntu system. Nobody has tried them inside WSL on a Windows PC for this tutorial. If something differs, copy the exact message.</p>
+<p>You need Windows 11, or Windows 10 version 2004 or later. Right-click PowerShell in the Start menu, choose <strong>Run as administrator</strong>, then run:</p>
+<figure class="term" data-copy><pre tabindex="0">wsl --install</pre></figure>
+<p>Restart the computer. Open <strong>Ubuntu</strong> from the Start menu and choose a username and password when it asks. The password stays invisible while you type it.</p>
 <p>Type everything from here on in the Ubuntu window, not in PowerShell. Come back to Ubuntu in the Start menu whenever you want to use Blood.</p>
-<details><summary>If Ubuntu will not start</summary><p>Error <code>0x80370102</code> usually means that virtualization is turned off. Turn it on in your computer's BIOS or UEFI settings, usually under the processor options. <a href="https://learn.microsoft.com/windows/wsl/troubleshooting">Microsoft's WSL help</a> has the details.</p><p>If WSL still won't work, install Ubuntu in a virtual machine app such as VirtualBox and follow the same steps there. That takes longer to set up, and usually needs virtualization turned on too.</p></details>
-<details><summary>Use Blood without Linux (experimental and untested)</summary>
-<p>These steps come from Blood's Windows guide and installer. Nobody has tried them for this tutorial.</p>
-<p>You need 64-bit Windows 10 or 11 on an Intel or AMD processor. Open PowerShell from the Start menu.</p>
-<h3>Install Clang</h3>
-<div class="code"><pre class="term">winget install LLVM.LLVM</pre></div>
-<h3>Install Microsoft's C++ build tools</h3>
-<p>Blood needs the Windows libraries that come with these. It is a large download, and Windows may ask for permission.</p>
-<div class="code"><pre class="term">winget install Microsoft.VisualStudio.2022.BuildTools --override "--quiet --wait --add Microsoft.VisualStudio.Workload.VCTools --includeRecommended"</pre></div>
-<h3>Download and run the Blood installer</h3>
-<p>Close PowerShell, open a new window, then run:</p>
-<div class="code"><pre class="term">Invoke-WebRequest https://raw.githubusercontent.com/anomalyco/blood/v0.0.26/tools/install/install.ps1 -OutFile install.ps1
-powershell -ExecutionPolicy Bypass -File install.ps1 -Version 0.0.26</pre></div>
+<details class="hint"><summary>If Ubuntu will not start</summary><p>Error <code>0x80370102</code> usually means that virtualization is turned off. Turn it on in your computer's BIOS or UEFI settings, usually under the processor options. <a href="https://learn.microsoft.com/windows/wsl/troubleshooting">Microsoft's WSL help</a> has the details.</p>
+<p>If WSL still won't work, install Ubuntu in a virtual machine app such as VirtualBox and follow the same steps there. That takes longer to set up, and usually needs virtualization turned on too.</p></details>
+<details class="optional"><summary>Optional: Blood on Windows without Linux (experimental and untested)</summary><p>These steps come from Blood's Windows guide and installer. Nobody has tried them for this tutorial. You need 64-bit Windows 10 or 11 on an Intel or AMD processor. Open PowerShell from the Start menu and install Clang:</p>
+<figure class="term" data-copy><pre tabindex="0">winget install LLVM.LLVM</pre></figure>
+<p>Blood also needs the Windows libraries that come with Microsoft's C++ build tools. It is a large download, and Windows may ask for permission.</p>
+<figure class="term" data-copy><pre tabindex="0">winget install Microsoft.VisualStudio.2022.BuildTools --override "--quiet --wait --add Microsoft.VisualStudio.Workload.VCTools --includeRecommended"</pre></figure>
+<p>Close PowerShell, open a new window, then download and run the Blood installer:</p>
+<figure class="term" data-copy><pre tabindex="0">Invoke-WebRequest https://raw.githubusercontent.com/anomalyco/blood/v0.0.26/tools/install/install.ps1 -OutFile install.ps1
+powershell -ExecutionPolicy Bypass -File install.ps1 -Version 0.0.26</pre></figure>
 <p><code>-ExecutionPolicy Bypass</code> lets this one script run. It does not change your computer's settings. The installer ends with a list of the tools it found. Every <code>[warn]</code> line except the one for <code>LLVM-C.dll</code> names something still missing.</p>
-<h3>Check that it worked</h3>
-<p>Open a new PowerShell window again, then run:</p>
-<div class="code"><pre class="term">blood --version</pre></div>
-<p>You should see a line that starts with <code>blood 0.0.26</code>.</p>
-</details>
+<p>Open a new PowerShell window again and run <code>blood --version</code>. You should see a line that starts with <code>blood 0.0.26</code>.</p></details>
 </div>
-<div id="linux">
-<p><b>Tested</b> from start to finish on clean copies of Ubuntu 24.04 and 26.04, on a 64-bit Intel processor.</p>
-<h3>Install Clang and check its version</h3>
-<div class="code"><pre class="term">sudo apt update
-sudo apt install clang lld curl
-clang --version</pre></div>
-<p>The version must be 16 or higher. If yours is older, get a newer one from <a href="https://apt.llvm.org">apt.llvm.org</a>. On Fedora use <code>sudo dnf install clang lld curl</code>, and on Arch <code>sudo pacman -S clang lld curl</code>.</p>
-<h3>Download and run the Blood installer</h3>
-<div class="code"><pre class="term">curl -fsSL https://raw.githubusercontent.com/anomalyco/blood/v0.0.26/tools/install/install.sh -o install.sh
-sh install.sh --version 0.0.26</pre></div>
-<h3>Let your terminal find Blood</h3>
-<div class="code"><pre class="term">echo 'export PATH="$HOME/.blood/bin:$PATH"' >> ~/.bashrc
+<h3 id="install-clang-and-check-its-version">Install Clang and check its version</h3>
+<p>These steps were tested from start to finish on clean copies of Ubuntu 24.04 and 26.04, on a 64-bit Intel processor.</p>
+<figure class="term" data-copy><pre tabindex="0">sudo apt update
+sudo apt install -y clang lld curl
+clang --version</pre></figure>
+<p>The version must be 16 or higher. If yours is older, get a newer one from <a href="https://apt.llvm.org">apt.llvm.org</a>. On Fedora use <code>sudo dnf install clang lld curl</code>, and on Arch <code>sudo pacman -S clang lld curl</code>. The Fedora and Arch commands have not been tested for this tutorial.</p>
+<h3 id="download-and-run-the-blood-installer">Download and run the Blood installer</h3>
+<figure class="term" data-copy><pre tabindex="0">curl -fsSL https://raw.githubusercontent.com/anomalyco/blood/v0.0.26/tools/install/install.sh -o install.sh
+sh install.sh --version 0.0.26</pre></figure>
+<h3 id="let-your-terminal-find-blood">Let your terminal find Blood</h3>
+<figure class="term" data-copy><pre tabindex="0">echo 'export PATH="$HOME/.blood/bin:$PATH"' &gt;&gt; ~/.bashrc
 source ~/.bashrc
-blood --version</pre></div>
+blood --version</pre></figure>
 <p>You should see a line that starts with <code>blood 0.0.26</code>. These lines are for the Bash shell. If you use Zsh, write <code>~/.zshrc</code> in both places.</p>
-</div>
-</div></section>
-
-<section class="band"><div class="in">
-<h2>Make a project and run it</h2>
+<h2 id="make-a-project-and-run-it">Make a project and run it</h2>
 <p>Type these in your Linux terminal. On Windows, that is the Ubuntu window.</p>
-<div class="code"><pre class="term">blood new hello
+<figure class="term" data-copy><pre tabindex="0">blood new hello
 cd hello
 blood test
-blood run</pre></div>
+blood run</pre></figure>
 <p>The last two commands should print this:</p>
-<pre class="term" tabindex="0">ok listed=0 picked=1 executed=1 passed=1 failed=0 skipped=0 refused=0
-hello from hello</pre>
-<p>In the first line, look for <code>passed=1</code> and <code>failed=0</code>. You can ignore the other numbers for now.</p>
-<h3>Read the program</h3>
+<figure class="term"><figcaption><span>$ blood test</span></figcaption><pre tabindex="0">ok listed=0 picked=1 executed=1 passed=1 failed=0 skipped=0 refused=0</pre></figure>
+<figure class="term"><figcaption><span>$ blood run</span></figcaption><pre tabindex="0">hello from hello</pre></figure>
+<p>In the line from <code>blood test</code>, look for <code>passed=1</code> and <code>failed=0</code>. You can ignore the other numbers for now.</p>
 <p>Open <code>main.blood</code> in any text editor. <code>blood new</code> wrote it for you.</p>
-<p class="win" hidden>On Windows, run <code>explorer.exe .</code> in the Ubuntu window, with the space and the dot. The project folder opens in File Explorer, and you can edit the file with Notepad.</p>
-<pre class="term" tabindex="0">namespace hello
-
-pub fn greet() -> str {
-    "hello from hello\n"
-}
-
-pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
-    std.sys.Stdio.write_out(greet())?
-}
-
-test "greets" {
-    assert greet() == "hello from hello\n"
-}</pre>
-<dl>
+<p class="windows-only">On Windows, run <code>explorer.exe .</code> in the Ubuntu window, with the space and the dot. The project folder opens in File Explorer, and you can edit the file with Notepad.</p>
+<figure class="listing"><figcaption><span>main.blood</span><a href="examples/hello.blood">whole file</a></figcaption><pre tabindex="0"><code><span class="ln"><span class="kw">namespace</span> hello</span>
+<span class="ln"></span>
+<span class="ln"><span class="kw">pub</span> <span class="kw">fn</span> greet() -&gt; str {</span>
+<span class="ln">    <span class="str">"hello from hello\n"</span></span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln"><span class="kw">pub</span> <span class="kw">fn</span> main() <span class="kw">needs</span> { std.sys.Stdio } <span class="kw">fails</span> { std.sys.IoError } {</span>
+<span class="ln">    std.sys.Stdio.write_out(greet())?</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln"><span class="kw">test</span> <span class="str">"greets"</span> {</span>
+<span class="ln">    <span class="kw">assert</span> greet() == <span class="str">"hello from hello\n"</span></span>
+<span class="ln">}</span></code></pre></figure>
+<dl class="words">
 <dt><code>fn greet() -> str</code></dt><dd>Like <code>def greet() -> str:</code> in Python, but Blood enforces the type.</dd>
 <dt><code>"hello from hello\n"</code></dt><dd>The last value in a function is its result, so there is no <code>return</code>. The <code>\n</code> ends the line, because <code>write_out</code> does not add one as <code>print</code> does.</dd>
-<dt><code>main</code></dt><dd><code>blood run</code> starts here.</dd>
+<dt><code>pub fn main()</code></dt><dd><code>blood run</code> starts here. <code>pub</code> marks a function as meant for use from other files. In a program of one file it changes nothing.</dd>
 <dt><code>test "greets"</code></dt><dd><code>blood test</code> runs this. It lives beside the code it checks.</dd>
 <dt><code>needs</code>, <code>fails</code> and <code>?</code></dt><dd>These say that <code>main</code> uses the terminal, and that writing to it can fail. Copy them as they are until chapters 7 and 8.</dd>
 </dl>
-</div></section>
-
-<section class="band soft"><div class="in">
-<h2>Break it on purpose</h2>
+<h2 id="break-it-on-purpose">Break it on purpose</h2>
 <p>In <code>greet</code>, change the text to <code>"hello, Ada\n"</code>. Leave the test alone and save the file. Before you run anything, make a guess.</p>
-<div data-q="predict"></div>
-<p>Now run both commands and compare. The test prints:</p>
-<pre class="term" tabindex="0">hello.greets (depth 0, Direct) native
+<form class="quiz" id="q1"><fieldset><legend>Make a guess</legend><p>What will <code>blood test</code> and <code>blood run</code> do now?</p><div class="opt"><label><input type="radio" name="q1" value="0"><span>Both work, because the test gets its text from <code>greet</code>.</span></label><p class="why" hidden><strong>Not this one.</strong> The test calls <code>greet</code>, but it compares the result with its own copy of the old text. That copy did not change.</p></div><div class="opt"><label><input type="radio" name="q1" value="1" data-right><span>The test fails, but the program still runs and prints the new greeting.</span></label><p class="why" hidden><strong>Right.</strong> <code>blood run</code> does not run your tests. The program is valid, so it runs. Only the test notices that the greeting changed.</p></div><div class="opt"><label><input type="radio" name="q1" value="2"><span>Both fail, because Blood checks everything before running.</span></label><p class="why" hidden><strong>Not this one.</strong> Blood checks that the code makes sense, and it does. A test that disagrees with your code is found only when the test runs.</p></div><div class="opt"><label><input type="radio" name="q1" value="3"><span>Neither notices, because only text changed.</span></label><p class="why" hidden><strong>Not this one.</strong> The test compares the exact text, so any change to it matters.</p></div><button type="submit">Check answer</button><div class="fb" role="status"></div></fieldset></form>
+<p>Now run both commands and compare. The test prints this:</p>
+<figure class="term"><figcaption><span>$ blood test</span></figcaption><pre tabindex="0">query-v2 test scope=workspace
+hello.greets (depth 0, Direct) native
   fail cases=1: blood failure: assert failed in hello:hello.greets (main.blood:12)
 "hello, Ada
 " != "hello from hello
-"</pre>
-<div class="two"><div><h3>Read a failure in this order</h3>
-<ol><li><b>Find the place.</b> <code>main.blood:12</code> means line 12 of that file.</li><li><b>Compare the two sides.</b> The left is what <code>greet</code> gave. The right is what the test expected.</li><li><b>Decide which side is wrong.</b> You wanted the new greeting, so the test is out of date.</li><li><b>Change one thing and run it again.</b></li></ol></div>
-<div><h3>Fix it</h3><p>Change the text in the test to <code>"hello, Ada\n"</code> too. Run <code>blood test</code> until you see <code>passed=1</code> again.</p></div></div>
-<div data-q="why"></div>
-</div></section>
+"
 
-<section class="band"><div class="in">
-<h2>A mistake Blood catches before running</h2>
+  rerun: blood test hello.greets --engine native
+listed=0 picked=1 executed=1 passed=0 failed=1 skipped=0 refused=0</pre></figure>
+<p>Read a failure in this order:</p>
+<ol><li><strong>Find the place.</strong> <code>main.blood:12</code> means line 12 of that file.</li><li><strong>Compare the two sides.</strong> The left is what <code>greet</code> gave. The right is what the test expected.</li><li><strong>Decide which side is wrong.</strong> You wanted the new greeting, so the test is out of date.</li><li><strong>Change one thing and run it again.</strong></li></ol>
+<p>Here that means changing the text in the test to <code>"hello, Ada\n"</code> too. Run <code>blood test</code> until you see <code>passed=1</code> again.</p>
+<form class="quiz" id="q2"><fieldset><legend>Explain it</legend><p>The program ran correctly, yet the test failed. Why?</p><div class="opt"><label><input type="radio" name="q2" value="0"><span>The new greeting contains a mistake.</span></label><p class="why" hidden><strong>Not this one.</strong> Nothing is wrong with the greeting. It is what you meant to write.</p></div><div class="opt"><label><input type="radio" name="q2" value="1"><span>Tests always fail after you edit a function.</span></label><p class="why" hidden><strong>Not this one.</strong> They fail only when the result no longer matches. A change that keeps the same result would pass.</p></div><div class="opt"><label><input type="radio" name="q2" value="2" data-right><span>The code and the test disagreed about what the greeting should be.</span></label><p class="why" hidden><strong>Right.</strong> A failed test reports a disagreement. It can't tell you which side is right, so that decision is yours.</p></div><div class="opt"><label><input type="radio" name="q2" value="3"><span><code>blood test</code> was still using the old version of <code>greet</code>.</span></label><p class="why" hidden><strong>Not this one.</strong> The left side of the message shows the new greeting, so it did use your new code.</p></div><button type="submit">Check answer</button><div class="fb" role="status"></div></fieldset></form>
+<h2 id="a-mistake-blood-catches-before-running">A mistake Blood catches before running</h2>
 <p>In <code>main</code>, misspell <code>greet()</code> as <code>gret()</code>, then run <code>blood check</code>:</p>
-<pre class="term" tabindex="0">[load] rejected unbound_name: gret is not bound; did you mean hello.greet? (main.blood) at main.blood:8:29
- --> main.blood:8:29
+<figure class="term"><figcaption><span>$ blood check</span></figcaption><pre tabindex="0">[load] rejected unbound_name: gret is not bound; did you mean hello.greet? (main.blood) at main.blood:8:29
+ --&gt; main.blood:8:29
   |
-8 |     std.sys.Stdio.write_out(gret())?</pre>
+8 |     std.sys.Stdio.write_out(gret())?</pre></figure>
 <p>The same steps work here. The place is line 8, character 29. "Not bound" means that nothing has that name. Put the <code>e</code> back when you are done.</p>
-<div data-q="when"></div>
-<div data-q="folder"></div>
-</div></section>
-
-<section class="band soft"><div class="in">
-<h2>Try it without instructions</h2>
-<p>Add a second function, <code>goodbye</code>, that gives <code>"bye, Ada\n"</code>. Make the program print it after the greeting, and write a test for it. You are done when <code>blood test</code> says <code>passed=2</code> and <code>blood run</code> prints both lines.</p>
-<details><summary>Show a hint</summary><p>You need three additions: a function shaped like <code>greet</code>, a second <code>write_out</code> line in <code>main</code>, and a test shaped like <code>"greets"</code>.</p></details>
-<details><summary>Show one solution</summary><pre class="term" tabindex="0">pub fn goodbye() -> str {
-    "bye, Ada\n"
-}
-
-pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
-    std.sys.Stdio.write_out(greet())?
-    std.sys.Stdio.write_out(goodbye())?
-}
-
-test "says goodbye" {
-    assert goodbye() == "bye, Ada\n"
-}</pre><p>Keep your <code>greet</code> function and its test as they were.</p></details>
-</div></section>
-
-<section class="band"><div class="in">
-<h2>Come back tomorrow and answer from memory</h2>
+<form class="quiz" id="q3"><fieldset><legend>Compare with Python</legend><p>In Python, a misspelled name inside a function causes an error only when that line runs. Why does Blood report it sooner?</p><div class="opt"><label><input type="radio" name="q3" value="0"><span>Blood runs every function once to try it.</span></label><p class="why" hidden><strong>Not this one.</strong> Nothing has run at this point. <code>blood check</code> never starts your program.</p></div><div class="opt"><label><input type="radio" name="q3" value="1" data-right><span>Blood works out what each name refers to before it runs anything.</span></label><p class="why" hidden><strong>Right.</strong> It looks up every name while reading the file, so a name that refers to nothing is caught even in a function you never call.</p></div><div class="opt"><label><input type="radio" name="q3" value="2"><span>Blood only looks at <code>main</code>, and the mistake was there.</span></label><p class="why" hidden><strong>Not this one.</strong> The same misspelling in an unused function is reported too.</p></div><div class="opt"><label><input type="radio" name="q3" value="3"><span>Clang found the mistake while building.</span></label><p class="why" hidden><strong>Not this one.</strong> Clang comes later. <code>blood check</code> finds this mistake without using Clang.</p></div><button type="submit">Check answer</button><div class="fb" role="status"></div></fieldset></form>
+<p><code>blood check</code> is also the most thorough of the three commands. This program has a function that promises a number and gives text, but nothing calls it:</p>
+<figure class="listing"><figcaption><span>main.blood</span><a href="examples/unused_mistake.blood">whole file</a></figcaption><pre tabindex="0"><code><span class="ln"><span class="kw">namespace</span> hello</span>
+<span class="ln"></span>
+<span class="ln"><span class="kw">fn</span> never_called() -&gt; u64 {</span>
+<span class="ln">    <span class="str">"four"</span></span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln"><span class="kw">pub</span> <span class="kw">fn</span> main() <span class="kw">needs</span> { std.sys.Stdio } <span class="kw">fails</span> { std.sys.IoError } {</span>
+<span class="ln">    std.sys.Stdio.write_out(<span class="str">"still runs\n"</span>)?</span>
+<span class="ln">}</span></code></pre></figure>
+<p><code>blood run</code> prints <code>still runs</code> and says nothing about the mistake, because it only looks at what <code>main</code> uses. <code>blood check</code> looks at everything:</p>
+<figure class="term"><figcaption><span>$ blood check</span></figcaption><pre tabindex="0">[check] rejected type_mismatch: expected `u64`, found `str` (hello.never_called) at main.blood:4:5 (expr 0)
+ --&gt; main.blood:4:5
+  |
+4 |     "four"
+error: 1 definition(s) refused</pre></figure>
+<p>So run <code>blood check</code> before you call a program finished, even when it already runs.</p>
+<form class="quiz" id="q4"><fieldset><legend>Find the cause</legend><p><code>blood --version</code> works, but <code>blood run</code> says "no Blood workspace or package found". What is the best fix?</p><div class="opt"><label><input type="radio" name="q4" value="0"><span>Install Blood again.</span></label><p class="why" hidden><strong>Not this one.</strong> Blood answered both times, so it is installed.</p></div><div class="opt"><label><input type="radio" name="q4" value="1"><span>Install Clang.</span></label><p class="why" hidden><strong>Not this one.</strong> Without Clang, the message would say "could not start clang".</p></div><div class="opt"><label><input type="radio" name="q4" value="2"><span>Fix the code in <code>main.blood</code>.</span></label><p class="why" hidden><strong>Not this one.</strong> Blood has not found your project, so it has not read that file yet.</p></div><div class="opt"><label><input type="radio" name="q4" value="3" data-right><span>Move into the project folder with <code>cd hello</code>.</span></label><p class="why" hidden><strong>Right.</strong> Blood looks for <code>package.blood</code> in the folder you are in. <code>blood new</code> put that file inside <code>hello</code>.</p></div><button type="submit">Check answer</button><div class="fb" role="status"></div></fieldset></form>
+<section class="try" aria-label="Exercise: Try it without instructions"><h3>Try it without instructions</h3><p>Add a second function, <code>goodbye</code>, that gives <code>"bye, Ada\n"</code>. Make the program print it after the greeting, and write a test for it. You are done when <code>blood test</code> says <code>passed=2</code> and <code>blood run</code> prints both lines.</p>
+<details class="hint"><summary>Hint</summary><p>You need three additions: a function shaped like <code>greet</code>, a second <code>write_out</code> line in <code>main</code>, and a test shaped like <code>"greets"</code>.</p></details>
+<details class="solution"><summary>One solution</summary><figure class="listing"><figcaption><span>main.blood</span><a href="examples/solution.blood">whole file</a></figcaption><pre tabindex="0"><code><span class="ln"><span class="kw">namespace</span> hello</span>
+<span class="ln"></span>
+<span class="ln"><span class="kw">pub</span> <span class="kw">fn</span> greet() -&gt; str {</span>
+<span class="ln">    <span class="str">"hello, Ada\n"</span></span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln"><span class="kw">pub</span> <span class="kw">fn</span> goodbye() -&gt; str {</span>
+<span class="ln">    <span class="str">"bye, Ada\n"</span></span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln"><span class="kw">pub</span> <span class="kw">fn</span> main() <span class="kw">needs</span> { std.sys.Stdio } <span class="kw">fails</span> { std.sys.IoError } {</span>
+<span class="ln">    std.sys.Stdio.write_out(greet())?</span>
+<span class="ln">    std.sys.Stdio.write_out(goodbye())?</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln"><span class="kw">test</span> <span class="str">"greets"</span> {</span>
+<span class="ln">    <span class="kw">assert</span> greet() == <span class="str">"hello, Ada\n"</span></span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln"><span class="kw">test</span> <span class="str">"says goodbye"</span> {</span>
+<span class="ln">    <span class="kw">assert</span> goodbye() == <span class="str">"bye, Ada\n"</span></span>
+<span class="ln">}</span></code></pre></figure></details></section>
+<h2 id="come-back-tomorrow">Come back tomorrow</h2>
 <p>Pulling an answer out of your head helps you keep it, more than reading it again does. Say each answer aloud or write it down before you open it. Chapter 1 will start with questions like these.</p>
-<div id="recall"></div>
-</div></section>
-
-<section class="band soft"><div class="in">
-<h2>If something goes wrong</h2>
-<dl>
+<div class="recall"><details><summary>Which command looks for mistakes without running anything?</summary><p><code>blood check</code>. It also looks at functions that your program never uses.</p></details><details><summary>Does <code>blood run</code> run your tests?</summary><p>No. A program can run while its tests fail, so use <code>blood test</code> as well.</p></details><details><summary>How does a Blood function give back a result without the word <code>return</code>?</summary><p>The last value in the function is its result.</p></details><details><summary>What do you look at first in an error message?</summary><p>The place: the file name and line number. Then compare what happened with what was expected.</p></details><details><summary>Why does Blood need Clang?</summary><p>Clang turns the checked code into a program your computer can run.</p></details></div>
+<h2 id="if-something-goes-wrong">If something goes wrong</h2>
+<dl class="words">
 <dt>The terminal can't find <code>blood</code></dt><dd>Open a new terminal window. If that does not help, repeat the last install step. On Windows, check that you are in the Ubuntu window and not PowerShell.</dd>
 <dt><code>could not start clang</code></dt><dd>Clang is missing or can't be found. Install it, then open a new terminal.</dd>
 <dt><code>no Blood workspace or package found</code></dt><dd>You are in the wrong folder. Use <code>cd hello</code> to enter the project.</dd>
 <dt>The program stops at once on an older computer</dt><dd>Blood expects a fairly recent processor. Before building, run <code>export BLOOD_CPU=generic</code>.</dd>
 </dl>
-<p>Sources: Blood's <a href="https://github.com/anomalyco/blood/blob/v0.0.26/README.md">README</a> and <a href="https://github.com/anomalyco/blood/blob/v0.0.26/docs/windows-bootstrap.md">Windows guide</a>, and Microsoft's <a href="https://learn.microsoft.com/windows/wsl/install">WSL install page</a>. The output shown on this page came from Blood 0.0.26 on Linux.</p>
-</div></section>
+<p>The install steps come from Blood's <a href="https://github.com/anomalyco/blood/blob/v0.0.26/README.md">README</a> and <a href="https://github.com/anomalyco/blood/blob/v0.0.26/docs/windows-bootstrap.md">Windows guide</a>, and from Microsoft's <a href="https://learn.microsoft.com/windows/wsl/install">WSL install page</a>. Blood also carries its own reference: <code>blood guide</code> prints a one-screen start, and <code>blood guide list</code> names the topics.</p>
+<nav class="pager" aria-label="Previous and next"><a rel="next" class="next" href="../../chapters/01-values/"><span>Next</span> 1. Values and tests</a></nav>
 </main>
-<script>{
-const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const code=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/`([^`]+)`/g,'<code>$1</code>');
-const stops=[['Your file','<code>main.blood</code>, the text you wrote'],['Check','Blood looks for mistakes'],['Build','Clang makes a program'],['Start','']];
-const cmds={check:[2,'ok: check','Nothing runs'],test:[4,'ok listed=0 picked=1 executed=1 passed=1 failed=0 skipped=0 refused=0','Your tests run'],run:[4,'hello from hello','main runs']};
-let cmd='run',os='linux';const picks={};
-function draw(){
-  $('#cmds').innerHTML=Object.keys(cmds).map(c=>`<button type="button" data-c="${c}" aria-pressed="${c===cmd}">blood ${c}</button>`).join('');
-  const [n,out,end]=cmds[cmd];
-  $('#path').innerHTML=stops.map(([a,b],i)=>`<div class="stop${i<n?' on':''}"><b>${a}</b><span>${i===3?end:b}</span></div>`).join('');
-  $('#out').textContent='$ blood '+cmd+'\n'+out;
-}
-function showOs(){$('#windows').hidden=os!=='windows';$$('.win').forEach(e=>e.hidden=os!=='windows');$$('#os button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.os===os))}
-const qs={
-predict:['Make a guess','What will `blood test` and `blood run` do now?',[
- ['Both work, because the test gets its text from `greet`.','The test calls `greet`, but it compares the result with its own copy of the old text. That copy did not change.'],
- ['The test fails, but the program still runs and prints the new greeting.','`blood run` does not run your tests. The program is valid, so it runs. Only the test notices that the greeting changed.',1],
- ['Both fail, because Blood checks everything before running.','Blood checks that the code makes sense, and it does. A test that disagrees with your code is found only when the test runs.'],
- ['Neither notices, because only text changed.','The test compares the exact text, so any change to it matters.']]],
-why:['Explain it','The program ran correctly, yet the test failed. Why?',[
- ['The new greeting contains a mistake.','Nothing is wrong with the greeting. It is what you meant to write.'],
- ['Tests always fail after you edit a function.','They fail only when the result no longer matches. A change that keeps the same result would pass.'],
- ['The code and the test disagreed about what the greeting should be.','A failed test reports a disagreement. It can\'t tell you which side is right, so that decision is yours.',1],
- ['`blood test` was still using the old version of `greet`.','The left side of the message shows the new greeting, so it did use your new code.']]],
-when:['Compare with Python','In Python, a misspelled name inside a function causes an error only when that line runs. Why does Blood report it sooner?',[
- ['Blood runs every function once to try it.','Nothing has run at this point. `blood check` never starts your program.'],
- ['Blood works out what each name refers to before it runs anything.','It looks up every name while reading the file, so a name that refers to nothing is caught even in a function you never call.',1],
- ['Blood only looks at `main`, and the mistake was there.','The same misspelling in an unused function is reported too.'],
- ['Clang found the mistake while building.','Clang comes later. `blood check` finds this mistake without using Clang.']]],
-folder:['Find the cause','`blood --version` works, but `blood run` says "no Blood workspace or package found". What is the best fix?',[
- ['Install Blood again.','Blood answered both times, so it is installed.'],
- ['Install Clang.','Without Clang, the message would say "could not start clang".'],
- ['Fix the code in `main.blood`.','Blood has not found your project, so it has not read that file yet.'],
- ['Move into the project folder with `cd hello`.','Blood looks for `package.blood` in the folder you are in. `blood new` put that file inside `hello`.',1]]]};
-function feedback(k){const o=qs[k][2][picks[k]],f=$('#fb-'+k);if(!o)return;f.className='fb'+(o[2]?' ok':'');f.innerHTML=`<b>${o[2]?'Yes.':'Not quite.'}</b> ${code(o[1])}${o[2]?'':' Try another answer.'}`}
-for(const e of $$('[data-q]')){const k=e.dataset.q,[t,p,o]=qs[k];
-  e.innerHTML=`<fieldset><legend>${t}</legend><p>${code(p)}</p>${o.map((x,i)=>`<label for="${k}-${i}"><input type="radio" name="${k}" id="${k}-${i}" value="${i}"><span>${code(x[0])}</span></label>`).join('')}<div class="fb" id="fb-${k}" role="status"></div></fieldset>`;
-  e.addEventListener('change',v=>{picks[k]=+v.target.value;feedback(k)})}
-$('#recall').innerHTML=[
- ['Which command looks for mistakes without running anything?','`blood check`. It also looks at functions that your program never uses.'],
- ['Does `blood run` run your tests?','No. A program can run while its tests fail, so use `blood test` as well.'],
- ['How does a Blood function give back a result without the word `return`?','The last value in the function is its result.'],
- ['What do you look at first in an error message?','The place: the file name and line number. Then compare what happened with what was expected.'],
- ['Why does Blood need Clang?','Clang turns the checked code into a program your computer can run.']
-].map(([q,a])=>`<details><summary>${code(q)}</summary><p>${code(a)}</p></details>`).join('');
-$('#cmds').addEventListener('click',e=>{const b=e.target.closest('button');if(b){cmd=b.dataset.c;draw();$(`[data-c=${cmd}]`).focus()}});
-$('#os').addEventListener('click',e=>{const b=e.target.closest('button');if(b){os=b.dataset.os;showOs();try{localStorage.setItem('blood-os',os)}catch{}}});
-for(const c of $$('.code')){const b=document.createElement('button');b.type='button';b.textContent='Copy';b.onclick=async()=>{try{await navigator.clipboard.writeText(c.querySelector('pre').textContent);b.textContent='Copied'}catch{b.textContent='Select it'}setTimeout(()=>b.textContent='Copy',1600)};c.append(b)}
-try{const s=localStorage.getItem('blood-os');os=s==='linux'||s==='windows'?s:/Win/.test(navigator.userAgent)?'windows':'linux'}catch{}
-function start(d){if(d?.os)os=d.os;if(cmds[d?.cmd])cmd=d.cmd;for(const k in d?.picks||{}){const r=document.getElementById(k+'-'+d.picks[k]);if(r){r.checked=true;picks[k]=d.picks[k];feedback(k)}}draw();showOs()}
-const hot=window.claude?.hot;hot?.snapshot?.(()=>({os,cmd,picks}));
-draw();showOs();if(hot?.ready)hot.ready(start);else start(hot?.data);
-}</script></body></html>
+<nav class="contents" id="contents" aria-label="Course contents"><h2>Contents</h2><ol><li><a href="../../chapters/00-setup/" aria-current="page">0. Set up and run</a><ol><li><a href="#install-it">Install it</a></li><li><a href="#make-a-project-and-run-it">Make a project and run it</a></li><li><a href="#break-it-on-purpose">Break it on purpose</a></li><li><a href="#a-mistake-blood-catches-before-running">A mistake Blood catches before running</a></li><li><a href="#come-back-tomorrow">Come back tomorrow</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li></ol></li><li><a href="../../chapters/01-values/">1. Values and tests</a></li><li><a href="../../chapters/02-lending/">2. Lending a value</a></li><li><a href="../../chapters/03-shapes/">3. Shapes of data</a></li><li class="rev"><a href="../../reviews/a/">Review A: Chapters 0 to 3</a></li><li><a href="../../chapters/04-giving/">4. Giving a value away</a></li><li><a href="../../chapters/05-views/">5. Looking inside a value</a></li><li><a href="../../chapters/06-fixing/">6. Fixing ownership errors</a></li><li class="rev"><a href="../../reviews/b/">Review B: Chapters 2 to 6</a></li><li><a href="../../chapters/07-failures/">7. When things fail</a></li><li><a href="../../chapters/08-services/">8. Asking for services</a></li><li><a href="../../chapters/09-word-counter/">9. Build the word counter</a></li><li class="rev"><a href="../../reviews/c/">Review C: The whole course</a></li></ol></nav>
+</div>
+<footer class="foot">
+<p>Blood is made by <a href="https://github.com/anomalyco/blood">the Blood project</a> and published under the MIT license. This is an independent tutorial about it, not an official Blood resource. Its examples were run with Blood 0.0.26.</p>
+<p><a href="https://github.com/anomalyco/blood">Blood on GitHub</a> · <a href="https://blood-lang.org/">blood-lang.org</a> · <a href="https://github.com/Code-in-Blood/Tutorial-in-Blood">Source of this tutorial</a> · Text under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
+</footer>
+</body>
+</html>

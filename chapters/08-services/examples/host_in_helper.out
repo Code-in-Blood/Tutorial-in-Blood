@@ -1,0 +1,5 @@
+[check] rejected service_wiring: `std.sys.Host` is the whole machine, and only a program root grants it: provide it in the body of `main` or a `test`, not in a closure there, and have a helper ask for the services it uses (`needs { std.sys.Fs }`) (hello.size) at main.blood:4:15 (expr 1)
+ --> main.blood:4:15
+  |
+4 |     provide { std.sys.Host } {
+error: 1 definition(s) refused

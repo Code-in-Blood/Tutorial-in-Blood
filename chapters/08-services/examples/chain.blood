@@ -1,0 +1,11 @@
+namespace hello
+
+fn load(path: str) -> str needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {
+    std.sys.Fs.read_text(path)?
+}
+
+fn count_lines(path: str) -> u64 fails { std.sys.IoError, std.Malformed } {
+    load(path)?.lines().len()
+}
+
+pub fn main() {}

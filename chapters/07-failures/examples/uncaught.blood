@@ -1,0 +1,7 @@
+namespace hello
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    std.sys.Stdio.write_out("before\n")?
+    let n = std.num.parse_u64("forty")?
+    std.sys.Stdio.write_out("$n\n")?
+}

@@ -1,0 +1,9 @@
+[access] rejected use_after_move: use of moved value `order` (moved at expr 13) — `.clone()` `order` before moving it (hello:hello.main) at main.blood:15:40 (expr 26)
+  --> main.blood:15:40
+   |
+15 |     std.sys.Stdio.write_out("packing ${order.count}\n")?
+ at main.blood:14:46 (expr 13): `order` moved here
+  --> main.blood:14:46
+   |
+14 |     std.sys.Stdio.write_out("${describe(move order)}\n")?
+error: 1 definition(s) refused

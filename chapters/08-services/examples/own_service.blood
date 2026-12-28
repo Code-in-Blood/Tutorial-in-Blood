@@ -1,0 +1,25 @@
+namespace hello
+
+service Prices {
+    fn of(item: str) -> u64
+}
+
+layer Prices.Flat(amount: u64): Prices {
+    fn of(item: str) -> u64 { amount }
+}
+
+fn bill(items: Vec<str>) -> u64 needs { Prices } {
+    let sum: u64 = 0
+    for item in items {
+        sum += Prices.of(item)
+    }
+    sum
+}
+
+test "a bill adds up the prices" {
+    provide { Prices.Flat(3) } {
+        assert bill(["ink", "paper"]) == 6
+    }
+}
+
+pub fn main() {}

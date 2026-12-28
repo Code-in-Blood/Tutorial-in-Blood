@@ -1,0 +1,9 @@
+[access] rejected aliased_loop_source: cannot mutate `tasks` while iterating over it (borrowed at expr 1) — collect edits or iterate over a `.clone()` (hello:hello.repeat_done) at main.blood:11:13 (expr 5)
+  --> main.blood:11:13
+   |
+11 |             tasks.push(Task { name: t.name.clone(), done: false })
+ at main.blood:9:14 (expr 1): borrows `tasks` here
+ --> main.blood:9:14
+  |
+9 |     for t in tasks {
+error: 1 definition(s) refused

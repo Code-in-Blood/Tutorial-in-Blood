@@ -1,0 +1,11 @@
+namespace hello
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let title: str = "Emma"
+    let lent: Vec<str> = []
+    let days: u64 = 3
+    if days > 14 {
+        lent.push(move title)
+    }
+    std.sys.Stdio.write_out("$title $lent\n")?
+}

@@ -1,0 +1,9 @@
+[access] rejected use_after_move: use of moved value `guest` (moved at expr 7) — `.clone()` `guest` before moving it (hello:hello.main) at main.blood:11:30 (expr 15)
+  --> main.blood:11:30
+   |
+11 |     std.sys.Stdio.write_out("$guest sits with ${table.len() - 1} others\n")?
+ at main.blood:10:26 (expr 7): `guest` moved here
+  --> main.blood:10:26
+   |
+10 |     seat(mut table, move guest)
+error: 1 definition(s) refused

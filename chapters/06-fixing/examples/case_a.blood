@@ -1,0 +1,10 @@
+namespace hello
+
+fn greeting(name: str) -> view str {
+    let text = "Hello, $name!"
+    text[0..text.len()]
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    std.sys.Stdio.write_out("${greeting("Ada")}\n")?
+}

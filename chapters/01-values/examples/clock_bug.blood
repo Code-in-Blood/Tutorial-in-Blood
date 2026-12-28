@@ -1,0 +1,12 @@
+namespace hello
+
+fn clock(minutes: u64) -> str {
+    "${minutes / 60}:${minutes % 60}"
+}
+
+test "two digits after the colon" {
+    assert clock(150) == "2:30"
+    assert clock(125) == "2:05"
+}
+
+pub fn main() {}

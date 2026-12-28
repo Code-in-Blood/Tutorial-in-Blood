@@ -1,0 +1,21 @@
+namespace hello
+
+struct Jar {
+    coins: u64
+}
+
+fn add(mut jar: Jar, n: u64) {
+    jar.coins += n
+}
+
+fn doubled(jar: Jar) -> u64 {
+    jar.coins * 2
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let jar = Jar { coins: 5 }
+    let twice = doubled(jar)
+    add(mut jar, 3)
+    let last: Option<u64> = .None
+    std.sys.Stdio.write_out("${jar.coins} $twice ${last ?? jar.coins}\n")?
+}

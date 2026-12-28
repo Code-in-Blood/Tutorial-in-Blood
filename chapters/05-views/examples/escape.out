@@ -1,0 +1,10 @@
+[access] rejected view_escapes: borrowed view (borrowed at expr 15) (hello:hello.initial) at main.blood:5:5 (expr 14)
+ --> main.blood:5:5
+  |
+5 |     full[0..1]
+ at main.blood:5:5 (expr 15): borrows `full` here
+ --> main.blood:5:5
+  |
+5 |     full[0..1]
+  hint: the view borrows local `full` past its scope: write `.clone()` where the view is kept (a local cannot escape via `from`), or `move` `full` if it is owned, or declare `from {}` on the service or trait op when its result owns what it returns
+error: 1 definition(s) refused

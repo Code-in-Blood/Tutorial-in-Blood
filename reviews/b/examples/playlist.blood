@@ -1,0 +1,25 @@
+namespace hello
+
+struct Song {
+    title: str
+    plays: u64
+}
+
+fn most_played(songs: Vec<Song>) -> view str {
+    let best: view str = ""
+    let plays: u64 = 0
+    for s in songs {
+        if s.plays >= plays {
+            best = s.title
+            plays = s.plays
+        }
+    }
+    best
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let songs: Vec<Song> = [Song { title: "Blue", plays: 3 }]
+    let top = most_played(songs)
+    songs.push(Song { title: "Hejira", plays: 0 })
+    std.sys.Stdio.write_out("$top of ${songs.len()}\n")?
+}

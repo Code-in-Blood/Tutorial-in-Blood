@@ -1,0 +1,10 @@
+book run
+missing_field refuse missing_struct_field
+status run
+status_missing refuse non_exhaustive_match
+guards run
+find run
+option_as_number refuse type_mismatch
+no_eq refuse trait_impl
+shelf test
+longest_index test

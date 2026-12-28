@@ -1,0 +1,19 @@
+namespace hello
+
+fn tally(votes: Vec<str>) -> Map<str, u64> {
+    let counts: Map<str, u64> = Map.new()
+    for v in votes {
+        let so_far = counts.lookup(v) ?? 0
+        counts.insert(v.clone(), so_far + 1)
+    }
+    counts
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let votes: Vec<str> = ["Emma", "Dune", "Emma"]
+    let counts = tally(votes)
+    for title in counts.keys_view() {
+        std.sys.Stdio.write_out("$title: ${counts.lookup(title) ?? 0}\n")?
+    }
+    std.sys.Stdio.write_out("${votes.len()} votes\n")?
+}

@@ -1,0 +1,23 @@
+namespace hello
+
+enum Status {
+    Waiting
+    Reading { page: u64 }
+    Finished
+}
+
+fn mood(s: Status) -> str {
+    match s {
+        .Reading { page } if page < 50 => "early"
+        .Reading { page } if page < 200 => "hooked"
+        .Reading { .. } => "nearly there"
+        _ => "idle"
+    }
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let all: Vec<Status> = [.Reading { page: 200 }, .Waiting, .Reading { page: 49 }]
+    for s in all {
+        std.sys.Stdio.write_out("${mood(s)}\n")?
+    }
+}

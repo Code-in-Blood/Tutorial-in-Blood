@@ -1,0 +1,50 @@
+namespace hello
+
+struct Book {
+    title: str
+    loans: u64
+}
+
+struct Library {
+    books: Vec<Book>
+}
+
+fn Library.add(mut lib: Library, move title: str) {
+    lib.books.push(Book { title, loans: 0 })
+}
+
+fn Library.lend(mut lib: Library, title: str) -> bool {
+    for b in mut lib.books {
+        if b.title == title {
+            b.loans += 1
+            return true
+        }
+    }
+    false
+}
+
+fn Library.favourite(lib: Library) -> view str {
+    let best: view str = ""
+    let loans: u64 = 0
+    for b in lib.books {
+        if b.loans > loans {
+            best = b.title
+            loans = b.loans
+        }
+    }
+    best
+}
+
+test "lending counts loans" {
+    let lib = Library { books: [] }
+    lib.add("Emma")
+    lib.add("Dune")
+    assert lib.favourite() == ""
+    assert lib.lend("Dune")
+    assert !lib.lend("Ulysses")
+    assert lib.favourite() == "Dune"
+    lib.add("Persuasion")
+    assert lib.books.len() == 3
+}
+
+pub fn main() {}

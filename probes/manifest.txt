@@ -1,0 +1,21 @@
+# The behaviour docs/design.md relies on. See tools/verify.py for the format.
+assign refuse use_after_move
+assign_clone run
+assign_read run
+capstone test
+concat refuse invalid_operator
+fieldok run
+hof refuse contract_violation_static
+livev refuse live_view
+livev_ok run
+loopmut refuse aliased_loop_source
+matchmiss refuse non_exhaustive_match
+moved refuse use_after_move
+mutcall refuse convention_mismatch
+mutparam refuse cannot_mutate_immutable_borrow
+mutparam_ok run
+needs refuse service_wiring
+overflow trap integer_overflow
+strview refuse view_escapes
+swap refuse aliased_call_arguments
+wrap run

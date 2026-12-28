@@ -1,0 +1,9 @@
+[access] rejected use_after_move: use of moved value `mine` (moved at expr 4) — `.clone()` `mine` before moving it (hello:hello.main) at main.blood:7:30 (expr 16)
+ --> main.blood:7:30
+  |
+7 |     std.sys.Stdio.write_out("$mine\n")?
+ at main.blood:5:17 (expr 4): `mine` moved here
+ --> main.blood:5:17
+  |
+5 |     let yours = mine
+error: 1 definition(s) refused

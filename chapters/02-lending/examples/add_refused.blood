@@ -1,0 +1,11 @@
+namespace hello
+
+fn add(scores: Vec<u64>, score: u64) {
+    scores.push(score)
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let scores: Vec<u64> = [7, 9]
+    add(scores, 4)
+    std.sys.Stdio.write_out("$scores\n")?
+}

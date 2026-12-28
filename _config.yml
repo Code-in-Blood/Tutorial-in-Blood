@@ -1,0 +1,2 @@
+# GitHub Pages: the source text and the scripts are not part of the site.
+exclude: [src, tools]

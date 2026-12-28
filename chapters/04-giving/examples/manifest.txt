@@ -1,0 +1,11 @@
+rename_change refuse use_after_move
+rename_read run
+given_away refuse use_after_move
+given run
+keep_borrowed refuse convention_mismatch
+copies run
+in_a_loop refuse use_after_move
+in_a_branch refuse use_after_move
+votes run
+merge test
+by_length test

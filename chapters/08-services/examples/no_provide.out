@@ -1,0 +1,6 @@
+[check] rejected service_wiring: this call needs `std.sys.Fs`, which the enclosing definition does not hold — write `needs { std.sys.Fs }` on it, or provide it at the root (hello.reads the real disk) at main.blood:8:12 (expr 3)
+ --> main.blood:8:12
+  |
+8 |     assert total_in("scores.txt")? == 6
+  hint: add `needs { std.sys.Fs }` after the return type (`fn f(...) -> R needs { std.sys.Fs }`), or at `main` or `test` provide a layer (`provide { MyLayer } { ... }`) or an `extern service` directly
+error: 1 definition(s) refused

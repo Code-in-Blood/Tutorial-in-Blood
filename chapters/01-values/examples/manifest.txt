@@ -1,0 +1,13 @@
+types run
+no_type refuse untyped_literal
+below_zero trap integer_overflow
+mixed refuse type_mismatch
+shrink run
+text run
+cafe run
+list run
+past_end trap bounds_check
+clock_bug testfail 2:5
+clock test
+pages_left test
+longest_len test

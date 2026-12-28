@@ -1,0 +1,10 @@
+namespace hello
+
+fn sum_of(a: str, b: str) -> u64 fails { std.Malformed, std.Overflow } {
+    std.num.parse_u64(a)? + std.num.parse_u64(b)?
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    std.sys.Stdio.write_out("${sum_of("40", "2") ?? 0}\n")?
+    std.sys.Stdio.write_out("${sum_of("40", "two") ?? 0}\n")?
+}

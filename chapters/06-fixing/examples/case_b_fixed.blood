@@ -1,0 +1,16 @@
+namespace hello
+
+struct Order {
+    item: str
+    count: u64
+}
+
+fn describe(order: Order) -> str {
+    "${order.count} x ${order.item}"
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let order = Order { item: "ink", count: 3 }
+    std.sys.Stdio.write_out("${describe(order)}\n")?
+    std.sys.Stdio.write_out("packing ${order.count}\n")?
+}

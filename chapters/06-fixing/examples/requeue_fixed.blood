@@ -1,0 +1,27 @@
+namespace hello
+
+struct Task {
+    name: str
+    done: bool
+}
+
+fn repeat_done(mut tasks: Vec<Task>) {
+    let again: Vec<Task> = []
+    for t in tasks {
+        if t.done {
+            again.push(Task { name: t.name.clone(), done: false })
+        }
+    }
+    for t in move again {
+        tasks.push(t)
+    }
+}
+
+test "finished tasks come round again" {
+    let tasks: Vec<Task> = [Task { name: "water plants", done: true }]
+    repeat_done(mut tasks)
+    assert tasks.len() == 2
+    assert tasks[1].name == "water plants" && !tasks[1].done
+}
+
+pub fn main() {}

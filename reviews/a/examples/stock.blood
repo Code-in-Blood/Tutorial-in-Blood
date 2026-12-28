@@ -1,0 +1,16 @@
+namespace hello
+
+struct Item {
+    name: str
+    left: u64
+}
+
+fn sell(item: Item) {
+    item.left -= 1
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let ink = Item { name: "ink", left: 2 }
+    sell(ink)
+    std.sys.Stdio.write_out("${ink.name}: ${ink.left}\n")?
+}

@@ -1,0 +1,5 @@
+[check] rejected untyped_literal: type variable ?1 is still open here; its type came from the parameter 0: annotate that type (hello.main) at main.blood:4:17 (expr 1)
+ --> main.blood:4:17
+  |
+4 |     let pages = 320
+error: 1 definition(s) refused

@@ -1,0 +1,6 @@
+count_bug testfail
+count test
+word_counter test
+on_story run of=word_counter args=harbour.txt files=harbour.txt
+on_missing run of=word_counter args=nowhere.txt exit=1
+on_nothing run of=word_counter exit=2

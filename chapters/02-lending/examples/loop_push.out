@@ -1,0 +1,11 @@
+[access] rejected aliased_loop_source: cannot mutate `scores` while iterating over it (borrowed at expr 5) — collect edits or iterate over a `.clone()` (hello:hello.main) at main.blood:6:9 (expr 7)
+ --> main.blood:6:9
+  |
+6 |         scores.push(s)
+ at main.blood:5:5 (expr 5): borrows `scores` here
+ --> main.blood:5:5
+  |
+5 |     for s in scores {
+6 |         scores.push(s)
+7 |     }
+error: 1 definition(s) refused

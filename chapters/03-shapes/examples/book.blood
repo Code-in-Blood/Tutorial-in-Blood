@@ -1,0 +1,23 @@
+namespace hello
+
+struct Book {
+    title: str
+    pages: u64
+    read: u64
+}
+
+fn Book.left(b: Book) -> u64 {
+    b.pages - b.read
+}
+
+fn Book.read_more(mut b: Book, pages: u64) {
+    b.read = std.num.min(b.read + pages, b.pages)
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let book = Book { title: "Emma", pages: 320, read: 0 }
+    book.read_more(100)
+    std.sys.Stdio.write_out("${book.title}: ${book.left()} left\n")?
+    book.read_more(500)
+    std.sys.Stdio.write_out("${book.title}: ${book.left()} left\n")?
+}

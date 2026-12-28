@@ -1,0 +1,15 @@
+namespace hello
+
+fn shelve(mut shelf: Vec<str>, move title: str) {
+    shelf.push(title)
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let shelf: Vec<str> = []
+    let title: str = "Emma"
+    shelve(mut shelf, title.clone())
+    std.sys.Stdio.write_out("$title is on $shelf\n")?
+    shelve(mut shelf, move title)
+    title = "Dune"
+    std.sys.Stdio.write_out("$title is not on $shelf\n")?
+}

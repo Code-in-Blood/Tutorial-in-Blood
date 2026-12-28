@@ -1,0 +1,42 @@
+namespace hello
+
+enum BadTime {
+    NoColon
+    NotANumber
+    TooManyMinutes
+}
+
+fn parse_minutes(text: str) -> u64 fails { BadTime } {
+    let colon = text.find(":") catch { std.NotFound { .. } => fail .NoColon }
+    let hours = std.num.parse_u64(text[0..colon]) catch { _ => fail .NotANumber }
+    let minutes = std.num.parse_u64(text[colon + 1..text.len()]) catch { _ => fail .NotANumber }
+    if minutes > 59 {
+        fail .TooManyMinutes
+    }
+    hours * 60 + minutes
+}
+
+fn problem(text: str) -> str {
+    try {
+        let _ = parse_minutes(text)?
+        "none"
+    } catch {
+        BadTime.NoColon => "no colon"
+        BadTime.NotANumber => "not a number"
+        BadTime.TooManyMinutes => "too many minutes"
+    }
+}
+
+test "good times" {
+    assert parse_minutes("2:05")? == 125
+    assert parse_minutes("0:00")? == 0
+}
+
+test "each mistake has its own answer" {
+    assert problem("205") == "no colon"
+    assert problem("two:05") == "not a number"
+    assert problem("2:") == "not a number"
+    assert problem("2:75") == "too many minutes"
+}
+
+pub fn main() {}

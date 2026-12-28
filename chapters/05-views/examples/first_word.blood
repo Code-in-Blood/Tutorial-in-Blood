@@ -1,0 +1,14 @@
+namespace hello
+
+fn first_word(line: str) -> view str {
+    let end = line.find(" ") ?? line.len()
+    line[0..end]
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let line: str = "call me Ishmael"
+    let word = first_word(line)
+    std.sys.Stdio.write_out("$word\n")?
+    line.push("!")
+    std.sys.Stdio.write_out("$line\n")?
+}

@@ -1,0 +1,6 @@
+[check] rejected convention_mismatch: `hello.add` takes argument 1 by `mut`, but this argument is `view`; the callee writes it: write `mut` at the call (hello.main) at main.blood:9:9 (expr 6)
+ --> main.blood:9:9
+  |
+9 |     add(scores, 4)
+  hint: write `mut <arg>` at the call site (never `<arg>: mut`); if `<arg>` is a parameter of this function, mark it `mut p: T` in the signature too
+error: 1 definition(s) refused

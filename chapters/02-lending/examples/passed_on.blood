@@ -1,0 +1,15 @@
+namespace hello
+
+fn add(mut scores: Vec<u64>, score: u64) {
+    scores.push(score)
+}
+
+fn add_bonus(scores: Vec<u64>) {
+    add(mut scores, 10)
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let scores: Vec<u64> = [7, 9]
+    add_bonus(scores)
+    std.sys.Stdio.write_out("$scores\n")?
+}

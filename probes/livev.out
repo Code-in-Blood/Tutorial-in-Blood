@@ -1,0 +1,9 @@
+[access] rejected live_view: cannot mutate or move `names` while view `first` borrows it (borrowed at expr 7) — finish using `first` first or `.clone()` it (hello:hello.main) at main.blood:7:5 (expr 11)
+ --> main.blood:7:5
+  |
+7 |     names.push("Grace")
+ at main.blood:6:17 (expr 7): `first` borrows `names` here
+ --> main.blood:6:17
+  |
+6 |     let first = names[0]
+error: 1 definition(s) refused

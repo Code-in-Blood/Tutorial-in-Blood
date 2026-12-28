@@ -1,0 +1,8 @@
+namespace hello
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let queue: Vec<str> = ["Ada", "Grace"]
+    let next = queue[0]
+    queue.push("Barbara")
+    std.sys.Stdio.write_out("$next is next of ${queue.len()}\n")?
+}

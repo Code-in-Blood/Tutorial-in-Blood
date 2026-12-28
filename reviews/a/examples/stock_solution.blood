@@ -1,0 +1,44 @@
+namespace hello
+
+@derive(Eq, Show)
+enum Sale {
+    Sold { left: u64 }
+    SoldOut
+}
+
+struct Item {
+    name: str
+    left: u64
+}
+
+fn sell(mut item: Item) -> Sale {
+    if item.left == 0 {
+        return .SoldOut
+    }
+    item.left -= 1
+    .Sold { left: item.left }
+}
+
+fn sold_out(items: Vec<Item>) -> u64 {
+    let count: u64 = 0
+    for item in items {
+        if item.left == 0 {
+            count += 1
+        }
+    }
+    count
+}
+
+test "selling stops at zero" {
+    let ink = Item { name: "ink", left: 1 }
+    assert sell(mut ink) == .Sold { left: 0 }
+    assert sell(mut ink) == .SoldOut
+    assert ink.left == 0
+}
+
+test "sold_out counts empty items" {
+    let items: Vec<Item> = [Item { name: "ink", left: 0 }, Item { name: "paper", left: 4 }]
+    assert sold_out(items) == 1
+}
+
+pub fn main() {}

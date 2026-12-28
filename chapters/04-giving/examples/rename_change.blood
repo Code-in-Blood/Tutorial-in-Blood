@@ -1,0 +1,8 @@
+namespace hello
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let mine: Vec<str> = ["Emma"]
+    let yours = mine
+    yours.push("Dune")
+    std.sys.Stdio.write_out("$mine\n")?
+}

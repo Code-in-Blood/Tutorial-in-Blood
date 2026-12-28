@@ -1,0 +1,12 @@
+undeclared refuse service_wiring
+chain refuse service_wiring
+total test
+no_provide refuse service_wiring
+real run files=scores.txt
+host_in_helper refuse service_wiring
+separate run
+captured test
+arguments run args=Ada,Grace
+arguments_none run exit=2
+own_service test
+tidy_file test

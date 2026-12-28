@@ -1,0 +1,7 @@
+namespace hello
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let scores: Vec<u64> = [7, 9]
+    scores.swap(0, 1)
+    std.sys.Stdio.write_out("$scores\n")?
+}
