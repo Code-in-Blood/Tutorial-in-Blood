@@ -1,0 +1,10 @@
+namespace hello
+
+struct Pair { a: str, b: str }
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let p = Pair { a: "x", b: "y" }
+    let v: view str = p.a
+    p.b = "z"
+    std.sys.Stdio.write_out("$v ${p.b}\n")?
+}

@@ -1,0 +1,9 @@
+namespace hello
+
+fn add(mut xs: Vec<u64>) { xs.push(4) }
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let a: Vec<u64> = Vec.new()
+    add(mut a)
+    std.sys.Stdio.write_out("${a.len()}\n")?
+}

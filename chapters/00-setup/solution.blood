@@ -1,0 +1,22 @@
+namespace hello
+
+pub fn greet() -> str {
+    "hello, Ada\n"
+}
+
+pub fn goodbye() -> str {
+    "bye, Ada\n"
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    std.sys.Stdio.write_out(greet())?
+    std.sys.Stdio.write_out(goodbye())?
+}
+
+test "greets" {
+    assert greet() == "hello, Ada\n"
+}
+
+test "says goodbye" {
+    assert goodbye() == "bye, Ada\n"
+}

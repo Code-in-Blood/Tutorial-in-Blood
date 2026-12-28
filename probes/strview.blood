@@ -1,0 +1,10 @@
+namespace hello
+
+fn label() -> view str {
+    let s: str = "a local string that is long enough"
+    s[0..7]
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    std.sys.Stdio.write_out(label())?
+}
