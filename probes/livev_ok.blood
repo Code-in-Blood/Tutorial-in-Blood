@@ -1,0 +1,10 @@
+namespace hello
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let names: Vec<str> = Vec.new()
+    names.push("Ada")
+    let first = names[0]
+    std.sys.Stdio.write_out("$first\n")?
+    names.push("Grace")
+    std.sys.Stdio.write_out("${names.len()}\n")?
+}

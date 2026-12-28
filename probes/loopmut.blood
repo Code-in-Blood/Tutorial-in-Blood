@@ -1,0 +1,8 @@
+namespace hello
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let xs: Vec<u64> = Vec.new()
+    xs.push(1); xs.push(2)
+    for x in xs { xs.push(x) }
+    std.sys.Stdio.write_out("${xs.len()}\n")?
+}

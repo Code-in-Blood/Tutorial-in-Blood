@@ -1,0 +1,11 @@
+namespace hello
+
+fn swap(mut a: u64, mut b: u64) { let t = a; a = b; b = t }
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let xs: Vec<u64> = Vec.new()
+    xs.push(1)
+    xs.push(2)
+    swap(mut xs[0], mut xs[1])
+    std.sys.Stdio.write_out("${xs[0]}\n")?
+}

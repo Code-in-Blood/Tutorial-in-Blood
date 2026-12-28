@@ -1,0 +1,8 @@
+namespace hello
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let a: Vec<u64> = Vec.new()
+    let b = a.clone()
+    b.push(4)
+    std.sys.Stdio.write_out("${a.len()} ${b.len()}\n")?
+}

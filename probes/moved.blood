@@ -1,0 +1,9 @@
+namespace hello
+
+fn shout(move s: str) -> str { s.push("!"); s }
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let name: str = "Ada"
+    let loud = shout(move name)
+    std.sys.Stdio.write_out("$name $loud\n")?
+}

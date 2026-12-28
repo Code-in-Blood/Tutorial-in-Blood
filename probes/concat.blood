@@ -1,0 +1,7 @@
+namespace hello
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let a: str = "x"
+    let b = a + "y"
+    std.sys.Stdio.write_out(b)?
+}
