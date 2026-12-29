@@ -1,0 +1,16 @@
+namespace hello
+
+struct Task {
+    name: str
+    done: bool
+}
+
+fn repeat_done(mut tasks: Vec<Task>) {
+    for t in tasks {
+        if t.done {
+            tasks.push(Task { name: t.name.clone(), done: false })
+        }
+    }
+}
+
+pub fn main() {}

@@ -1,0 +1,33 @@
+namespace hello
+
+fn without_blanks(text: str) -> str {
+    let kept: Vec<str> = []
+    for line in text.lines() {
+        let line = line.trim()
+        if !line.is_empty() {
+            kept.push(line)
+        }
+    }
+    std.text.join(kept, "\n")
+}
+
+fn tidy_file(source: str, target: str) needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {
+    let text = std.sys.Fs.read_text(source)?
+    std.sys.write_text(target, without_blanks(text))?
+}
+
+test "blank lines go, order stays" {
+    assert without_blanks("ink\n\n  paper \n   \n") == "ink\npaper"
+    assert without_blanks("") == ""
+}
+
+test "tidy_file writes a second file and keeps the first" {
+    provide { std.sys.MemFs } {
+        std.sys.write_text("list.txt", "ink\n\npaper\n")?
+        tidy_file("list.txt", "tidy.txt")?
+        assert std.sys.Fs.read_text("tidy.txt")? == "ink\npaper"
+        assert std.sys.Fs.read_text("list.txt")? == "ink\n\npaper\n"
+    }
+}
+
+pub fn main() {}

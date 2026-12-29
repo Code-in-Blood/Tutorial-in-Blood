@@ -1,0 +1,13 @@
+namespace hello
+
+fn setting(name: str) -> str fails { std.NotFound } {
+    let text = std.sys.Fs.read_text("settings.txt") ?? ""
+    for line in text.lines() {
+        if line.starts_with("$name=") {
+            return line[name.len() + 1..line.len()].clone()
+        }
+    }
+    fail std.NotFound {}
+}
+
+pub fn main() {}

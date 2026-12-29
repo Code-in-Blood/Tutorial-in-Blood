@@ -1,0 +1,9 @@
+[check] rejected non_exhaustive_match: no arm matches `Abandoned`; add an arm for each, or a `_ =>` arm (hello.describe) at main.blood:11:5 (expr 0)
+  --> main.blood:11:5
+   |
+11 |     match s {
+12 |         .Waiting => "not started"
+13 |         .Reading { page } => "on page $page"
+14 |         .Finished => "finished"
+15 |     }
+error: 1 definition(s) refused

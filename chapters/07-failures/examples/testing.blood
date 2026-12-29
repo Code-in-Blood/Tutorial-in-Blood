@@ -1,0 +1,19 @@
+namespace hello
+
+fn half(n: u64) -> u64 fails { std.NotFound } {
+    if n % 2 == 1 {
+        fail std.NotFound {}
+    }
+    n / 2
+}
+
+test "even numbers have a half" {
+    assert half(10)? == 5
+}
+
+test "odd numbers fail" {
+    let r = try half(7)
+    assert r.is_err()
+}
+
+pub fn main() {}

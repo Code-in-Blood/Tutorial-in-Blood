@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Giving a value away · Tutorial in Blood</title>
+<meta name="description" content="Ownership and moves in Blood, with move and clone, and why one list cannot have two owners.">
+<meta property="og:title" content="Giving a value away · Tutorial in Blood">
+<meta property="og:description" content="Ownership and moves in Blood, with move and clone, and why one list cannot have two owners.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://code-in-blood.github.io/Tutorial-in-Blood/chapters/04-giving/">
+<link rel="canonical" href="https://code-in-blood.github.io/Tutorial-in-Blood/chapters/04-giving/">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+<script src="../../assets/course.js" defer></script>
+<noscript><style>.why[hidden]{display:block!important}form button{display:none}</style></noscript>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top"><a class="name" href="../../">Tutorial in Blood</a>
+<nav aria-label="Site"><a href="#contents">Contents</a><a href="../../about/">About</a><a href="https://blood-lang.org/">Blood</a></nav></header>
+<div class="layout">
+<main id="main">
+<p class="kicker">Chapter 4</p><h1>Giving a value away</h1>
+<p class="lede">Every value in Blood has one owner. When the owner is finished with it, its memory is given back.</p>
+<div class="recall"><p class="lead">From memory, before you open the answers</p><details><summary>A function has the parameter <code>b: Book</code>. What may it do with the book?</summary><p>Read it. To change it, the parameter needs <code>mut</code>.</p></details><details><summary>What does the compiler do when a <code>match</code> leaves out a variant?</summary><p>It refuses the program with <code>non_exhaustive_match</code> and names the missing variant.</p></details><details><summary>How many readers and writers can a value have at once?</summary><p>Many readers or one writer.</p></details><details><summary><code>position(titles, "Emma") ?? 0</code>: what does <code>??</code> do here?</summary><p>It uses 0 when <code>position</code> gives <code>.None</code>.</p></details></div>
+<p>Python frees a list some time after the last name for it is gone. To know when that is, it counts references while the program runs. Blood keeps no count. Each value belongs to exactly one variable, field or list, called its <strong>owner</strong>, and the compiler works out while checking where the owner uses it for the last time. After that the memory is given back.</p>
+<p>You have been relying on this since chapter 1. What is new here is passing ownership on.</p>
+<h2 id="a-list-with-two-names">A list with two names</h2>
+<figure class="term"><pre tabindex="0"># Python
+mine = ["Emma"]
+yours = mine
+yours.append("Dune")
+print(mine)          # ['Emma', 'Dune']</pre></figure>
+<figure class="listing"><figcaption><span>main.blood</span><a href="examples/rename_change.blood">whole file</a></figcaption><pre tabindex="0"><code><span class="ln"><span class="kw">namespace</span> hello</span>
+<span class="ln"></span>
+<span class="ln"><span class="kw">pub</span> <span class="kw">fn</span> main() <span class="kw">needs</span> { std.sys.Stdio } <span class="kw">fails</span> { std.sys.IoError } {</span>
+<span class="ln">    <span class="kw">let</span> mine: Vec&lt;str&gt; = [<span class="str">"Emma"</span>]</span>
+<span class="ln">    <span class="kw">let</span> yours = mine</span>
+<span class="ln">    yours.push(<span class="str">"Dune"</span>)</span>
+<span class="ln">    std.sys.Stdio.write_out(<span class="str">"$mine\n"</span>)?</span>
+<span class="ln">}</span></code></pre></figure>
+<form class="quiz" id="q1"><fieldset><legend>Predict</legend><p>What does Blood make of the same program?</p><div class="opt"><label><input type="radio" name="q1" value="0"><span>It prints <code>["Emma", "Dune"]</code>, as Python does.</span></label><p class="why" hidden><strong>Not this one.</strong> That needs one list with two names that can both change it, and Blood never allows that.</p></div><div class="opt"><label><input type="radio" name="q1" value="1"><span>It prints <code>["Emma"]</code>, because <code>yours</code> is a copy.</span></label><p class="why" hidden><strong>Not this one.</strong> Blood does not copy a list unless you ask it to. It would be easy to miss, and slow for a long list.</p></div><div class="opt"><label><input type="radio" name="q1" value="2" data-right><span>It is refused where <code>mine</code> is printed.</span></label><p class="why" hidden><strong>Right.</strong> <code>yours</code> changes the list, so it has to be the owner, and there is only one. After line 5 <code>mine</code> has nothing left to print.</p></div><div class="opt"><label><input type="radio" name="q1" value="3"><span>It is refused at <code>yours.push("Dune")</code>.</span></label><p class="why" hidden><strong>Not this one.</strong> Pushing is fine, since <code>yours</code> owns the list by then. The problem comes later, when <code>mine</code> is used again.</p></div><button type="submit">Check answer</button><div class="fb" role="status"></div></fieldset></form>
+<details class="reveal"><summary>See what Blood says</summary><figure class="term"><figcaption><span>$ blood check</span></figcaption><pre tabindex="0">[access] rejected use_after_move: use of moved value `mine` (moved at expr 4) — `.clone()` `mine` before moving it (hello:hello.main) at main.blood:7:30 (expr 16)
+ --&gt; main.blood:7:30
+  |
+7 |     std.sys.Stdio.write_out("$mine\n")?
+ at main.blood:5:17 (expr 4): `mine` moved here
+ --&gt; main.blood:5:17
+  |
+5 |     let yours = mine
+error: 1 definition(s) refused</pre></figure></details>
+<p>The list has <strong>moved</strong> from <code>mine</code> to <code>yours</code>. Nothing happened to the values themselves. What changed is who is responsible for them.</p>
+<figure class="diagram"><div class="panels"><svg viewBox="0 0 420 150" role="img" aria-label="Python: yours = mine. Both names lead to one list, so a change through either is seen through both."><text x="14" y="24" class="b">Python: yours = mine</text><rect x="14" y="46" width="92" height="30" class="box"/><text x="60.0" y="66" text-anchor="middle" class="m">mine</text><path d="M106 61 H224" class="own"/><path d="M217 56 L224 61 L217 66" class="own" style="stroke-dasharray:none"/><rect x="226" y="46" width="70" height="30" class="box"/><text x="261.0" y="66" text-anchor="middle" class="m">Emma</text><rect x="296" y="46" width="70" height="30" class="box"/><text x="331.0" y="66" text-anchor="middle" class="m">Dune</text><rect x="14" y="100" width="92" height="30" class="box"/><text x="60.0" y="120" text-anchor="middle" class="m">yours</text><path d="M106 115 H204 V70 H224" class="own"/><path d="M217 65 L224 70 L217 75" class="own" style="stroke-dasharray:none"/><text x="226" y="122" class="q">one list, two names</text></svg><svg viewBox="0 0 420 150" role="img" aria-label="Blood: let yours = move mine. The list stays where it is. Only yours leads to it now, and mine is empty."><text x="14" y="24" class="b">Blood: let yours = move mine</text><rect x="14" y="46" width="92" height="30" class="gone"/><text x="60.0" y="66" text-anchor="middle" class="m q">mine</text><text x="118" y="66" class="q">empty</text><rect x="14" y="100" width="92" height="30" class="box"/><text x="60.0" y="120" text-anchor="middle" class="m">yours</text><path d="M106 115 H204 V70 H224" class="own"/><path d="M217 65 L224 70 L217 75" class="own" style="stroke-dasharray:none"/><rect x="226" y="46" width="70" height="30" class="box"/><text x="261.0" y="66" text-anchor="middle" class="m">Emma</text><rect x="296" y="46" width="70" height="30" class="box"/><text x="331.0" y="66" text-anchor="middle" class="m">Dune</text><text x="226" y="122" class="q">one list, one owner</text></svg></div><figcaption>A move does not touch the values. It passes on the one solid line that leads to them.</figcaption></figure>
+<h2 id="what-two-owners-would-do">What two owners would do</h2>
+<p>Suppose the compiler let both names own the list, and <code>yours</code> was used for the last time before <code>mine</code> was.</p>
+<figure class="diagram"><div class="panels"><svg viewBox="0 0 420 150" role="img" aria-label="If both names owned the list. Two solid owning lines lead to one list."><text x="14" y="24" class="b">If both names owned the list</text><rect x="14" y="46" width="92" height="30" class="box"/><text x="60.0" y="66" text-anchor="middle" class="m">mine</text><path d="M106 61 H224" class="own"/><path d="M217 56 L224 61 L217 66" class="own" style="stroke-dasharray:none"/><rect x="226" y="46" width="70" height="30" class="box"/><text x="261.0" y="66" text-anchor="middle" class="m">Emma</text><rect x="296" y="46" width="70" height="30" class="box"/><text x="331.0" y="66" text-anchor="middle" class="m">Dune</text><rect x="14" y="100" width="92" height="30" class="box"/><text x="60.0" y="120" text-anchor="middle" class="m">yours</text><path d="M106 115 H204 V70 H224" class="own"/><path d="M217 65 L224 70 L217 75" class="own" style="stroke-dasharray:none"/></svg><svg viewBox="0 0 420 150" role="img" aria-label="yours is finished and frees it. The memory has been given back once. The name mine still points at it, can read whatever is there now, and will give it back a second time."><text x="14" y="24" class="b">yours is finished and frees it</text><rect x="14" y="46" width="92" height="30" class="box"/><text x="60.0" y="66" text-anchor="middle" class="m">mine</text><path d="M106 61 H224" class="bad"/><path d="M217 56 L224 61 L217 66" class="bad" style="stroke-dasharray:none"/><rect x="226" y="46" width="70" height="30" class="gone"/><text x="261.0" y="66" text-anchor="middle" class="m q">?</text><rect x="296" y="46" width="70" height="30" class="gone"/><text x="331.0" y="66" text-anchor="middle" class="m q">?</text><rect x="14" y="100" width="92" height="30" class="gone"/><text x="60.0" y="120" text-anchor="middle" class="m q">yours</text><text x="226" y="104" class="q">given back</text><text x="226" y="124" class="bad-t">and mine will free it again</text></svg></div><figcaption>The memory would be given back twice. Between those two moments, <code>mine</code> would lead to memory that may already hold something else.</figcaption></figure>
+<p>This is not an invented danger. In C it is called a double free, and it has been the cause of many security holes. Python avoids it by counting. Blood avoids it by allowing one owner, which is why there is nothing to count.</p>
+<h2 id="giving-a-value-to-a-function">Giving a value to a function</h2>
+<p>A function that wants to keep its argument has to own it. <code>push</code> is one: its signature takes the new value by <code>move</code>, because the list will hold on to it. If you only borrowed the value, you can't give it to <code>push</code>:</p>
+<figure class="listing"><figcaption><span>main.blood, part</span><a href="examples/keep_borrowed.blood">whole file</a></figcaption><pre tabindex="0" style="counter-reset:ln 2"><code><span class="ln"><span class="kw">fn</span> shelve(<span class="kw">mut</span> shelf: Vec&lt;str&gt;, title: str) {</span>
+<span class="ln">    shelf.push(title)</span>
+<span class="ln">}</span></code></pre></figure>
+<figure class="term"><figcaption><span>$ blood check</span></figcaption><pre tabindex="0">[check] rejected convention_mismatch: takes argument 2 by `move`, but this argument is `view`; the callee keeps this argument: write `move` on it, or `.clone()` it (hello.shelve) at main.blood:4:16 (expr 2)
+ --&gt; main.blood:4:16
+  |
+4 |     shelf.push(title)
+  hint: pass `move &lt;arg&gt;` to transfer ownership, or `&lt;arg&gt;.clone()` to keep using it (if `&lt;arg&gt;` is a read parameter, change it to `move` or `.clone()` it)
+error: 1 definition(s) refused</pre></figure>
+<p>So <code>shelve</code> must ask for ownership too, with <code>move</code> in its signature:</p>
+<figure class="listing"><figcaption><span>main.blood</span><a href="examples/given_away.blood">whole file</a></figcaption><pre tabindex="0"><code><span class="ln"><span class="kw">namespace</span> hello</span>
+<span class="ln"></span>
+<span class="ln"><span class="kw">fn</span> shelve(<span class="kw">mut</span> shelf: Vec&lt;str&gt;, <span class="kw">move</span> title: str) {</span>
+<span class="ln">    shelf.push(title)</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln"><span class="kw">pub</span> <span class="kw">fn</span> main() <span class="kw">needs</span> { std.sys.Stdio } <span class="kw">fails</span> { std.sys.IoError } {</span>
+<span class="ln">    <span class="kw">let</span> shelf: Vec&lt;str&gt; = []</span>
+<span class="ln">    <span class="kw">let</span> title: str = <span class="str">"Emma"</span></span>
+<span class="ln">    shelve(<span class="kw">mut</span> shelf, <span class="kw">move</span> title)</span>
+<span class="ln">    std.sys.Stdio.write_out(<span class="str">"$title is on $shelf\n"</span>)?</span>
+<span class="ln">}</span></code></pre></figure>
+<figure class="term"><figcaption><span>$ blood check</span></figcaption><pre tabindex="0">[access] rejected use_after_move: use of moved value `title` (moved at expr 7) — `.clone()` `title` before moving it (hello:hello.main) at main.blood:11:30 (expr 15)
+  --&gt; main.blood:11:30
+   |
+11 |     std.sys.Stdio.write_out("$title is on $shelf\n")?
+ at main.blood:10:28 (expr 7): `title` moved here
+  --&gt; main.blood:10:28
+   |
+10 |     shelve(mut shelf, move title)
+error: 1 definition(s) refused</pre></figure>
+<p>The message lists two places: where the value was used, and further down where it was moved. Start with the second one, which is where the decision was made.</p>
+<p>At a call, <code>move</code> works differently from <code>mut</code>. Blood's own guide tells you to write it there, but version 0.0.26 also accepts <code>shelve(mut shelf, title)</code> without a warning, and <code>title</code> is just as gone. That is why <code>shelf.push(title)</code> could do without it. This course writes <code>move</code> when it gives away a variable in a call to its own functions, so that you can see it happen. If you are surprised by a <code>use_after_move</code>, look for a call where the word was left out.</p>
+<p>There are two ways out, and they mean different things:</p>
+<figure class="listing"><figcaption><span>main.blood</span><a href="examples/given.blood">whole file</a></figcaption><pre tabindex="0"><code><span class="ln"><span class="kw">namespace</span> hello</span>
+<span class="ln"></span>
+<span class="ln"><span class="kw">fn</span> shelve(<span class="kw">mut</span> shelf: Vec&lt;str&gt;, <span class="kw">move</span> title: str) {</span>
+<span class="ln">    shelf.push(title)</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln"><span class="kw">pub</span> <span class="kw">fn</span> main() <span class="kw">needs</span> { std.sys.Stdio } <span class="kw">fails</span> { std.sys.IoError } {</span>
+<span class="ln">    <span class="kw">let</span> shelf: Vec&lt;str&gt; = []</span>
+<span class="ln">    <span class="kw">let</span> title: str = <span class="str">"Emma"</span></span>
+<span class="ln">    shelve(<span class="kw">mut</span> shelf, title.clone())</span>
+<span class="ln">    std.sys.Stdio.write_out(<span class="str">"$title is on $shelf\n"</span>)?</span>
+<span class="ln">    shelve(<span class="kw">mut</span> shelf, <span class="kw">move</span> title)</span>
+<span class="ln">    title = <span class="str">"Dune"</span></span>
+<span class="ln">    std.sys.Stdio.write_out(<span class="str">"$title is not on $shelf\n"</span>)?</span>
+<span class="ln">}</span></code></pre></figure>
+<figure class="term"><figcaption><span>$ blood run</span></figcaption><pre tabindex="0">Emma is on [Emma]
+Dune is not on [Emma, Emma]</pre></figure>
+<p><code>title.clone()</code> makes a second, independent text, so <code>main</code> still has the first. <code>move title</code> gives away the only one, and is right when you are done with it. After a move the variable is empty but not ruined. Give it a new value, as with <code>"Dune"</code>, and you can use it again.</p>
+<form class="quiz" id="q2"><fieldset><legend>Compare the three</legend><p>You have now met all three kinds of parameter. A function has this signature: <code>fn publish(mut log: Vec&lt;str&gt;, move draft: str, author: str)</code>. After <code>publish(mut log, move draft, author)</code>, what can the caller count on?</p><div class="opt"><label><input type="radio" name="q2" value="0"><span>All three variables are as they were.</span></label><p class="why" hidden><strong>Not this one.</strong> Only <code>author</code> is. <code>log</code> was lent for changing, and <code>draft</code> was given away.</p></div><div class="opt"><label><input type="radio" name="q2" value="1" data-right><span><code>author</code> is unchanged, <code>log</code> may be different, and <code>draft</code> is gone.</span></label><p class="why" hidden><strong>Right.</strong> The signature says all of it. The call repeats it here, because its author wrote <code>move</code> too.</p></div><div class="opt"><label><input type="radio" name="q2" value="2"><span><code>log</code> and <code>draft</code> are gone, and <code>author</code> is unchanged.</span></label><p class="why" hidden><strong>Not this one.</strong> <code>mut</code> is a loan. The caller has <code>log</code> back after the call, perhaps with different contents.</p></div><div class="opt"><label><input type="radio" name="q2" value="3"><span><code>draft</code> can still be read, but not changed.</span></label><p class="why" hidden><strong>Not this one.</strong> A moved value can't be used in any way until you assign a new one.</p></div><button type="submit">Check answer</button><div class="fb" role="status"></div></fieldset></form>
+<h2 id="copies">Copies</h2>
+<form class="predict" id="p3"><fieldset><legend>Predict the output</legend><figure class="listing"><figcaption><span>main.blood</span><a href="examples/copies.blood">whole file</a></figcaption><pre tabindex="0"><code><span class="ln"><span class="kw">namespace</span> hello</span>
+<span class="ln"></span>
+<span class="ln"><span class="kw">pub</span> <span class="kw">fn</span> main() <span class="kw">needs</span> { std.sys.Stdio } <span class="kw">fails</span> { std.sys.IoError } {</span>
+<span class="ln">    <span class="kw">let</span> a: Vec&lt;u64&gt; = [<span class="num">1</span>]</span>
+<span class="ln">    <span class="kw">let</span> b = a.clone()</span>
+<span class="ln">    b.push(<span class="num">2</span>)</span>
+<span class="ln">    <span class="kw">let</span> n: u64 = <span class="num">5</span></span>
+<span class="ln">    <span class="kw">let</span> m = n</span>
+<span class="ln">    m += <span class="num">1</span></span>
+<span class="ln">    std.sys.Stdio.write_out(<span class="str">"$a $b $n $m\n"</span>)?</span>
+<span class="ln">}</span></code></pre></figure><label for="p3-in">What does it print?</label><textarea id="p3-in" rows="2" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea><ul class="known" hidden><li data-is="[1, 2] [1, 2] 6 6">That is a program where each pair shares one value. <code>clone</code> makes a separate list, and numbers are copied.</li><li data-is="[1] [1, 2] 6 6">The lists are right. <code>let m = n</code> copies the number, so adding to <code>m</code> leaves <code>n</code> at 5.</li></ul><button type="submit">Check prediction</button><div class="fb" role="status"></div></fieldset><details><summary>Show the real output</summary><figure class="term"><figcaption><span>$ blood run</span></figcaption><pre tabindex="0">[1] [1, 2] 5 6</pre></figure></details></form>
+<p>Numbers and <code>bool</code> are copied when you assign them, because the copy costs no more than a move would. There is nothing to give back afterwards, so having two causes no trouble. Text, <code>Vec</code> and any struct that contains them are never copied silently. When you see <code>.clone()</code>, somebody decided that a copy was worth it.</p>
+<p>Now for a wrinkle. If you only read <code>yours</code>, Blood 0.0.26 accepts the plain form and both names work:</p>
+<figure class="listing"><figcaption><span>main.blood</span><a href="examples/rename_read.blood">whole file</a></figcaption><pre tabindex="0"><code><span class="ln"><span class="kw">namespace</span> hello</span>
+<span class="ln"></span>
+<span class="ln"><span class="kw">pub</span> <span class="kw">fn</span> main() <span class="kw">needs</span> { std.sys.Stdio } <span class="kw">fails</span> { std.sys.IoError } {</span>
+<span class="ln">    <span class="kw">let</span> mine: Vec&lt;str&gt; = [<span class="str">"Emma"</span>]</span>
+<span class="ln">    <span class="kw">let</span> yours = mine</span>
+<span class="ln">    std.sys.Stdio.write_out(<span class="str">"$mine $yours\n"</span>)?</span>
+<span class="ln">}</span></code></pre></figure>
+<figure class="term"><figcaption><span>$ blood run</span></figcaption><pre tabindex="0">[Emma] [Emma]</pre></figure>
+<p>Here the compiler sees that <code>yours</code> never changes anything, and treats it as a borrow of <code>mine</code>. So <code>let yours = mine</code> means "borrow" or "move" depending on what you do with <code>yours</code> further down. Neither one gives you a list with two names that can both change it. When you intend to give a value away, write <code>let yours = move mine</code>. That is always a move, and the next reader won't have to work it out.</p>
+<h2 id="one-move-whatever-path-is-taken">One move, whatever path is taken</h2>
+<figure class="listing"><figcaption><span>main.blood</span><a href="examples/in_a_loop.blood">whole file</a></figcaption><pre tabindex="0"><code><span class="ln"><span class="kw">namespace</span> hello</span>
+<span class="ln"></span>
+<span class="ln"><span class="kw">pub</span> <span class="kw">fn</span> main() <span class="kw">needs</span> { std.sys.Stdio } <span class="kw">fails</span> { std.sys.IoError } {</span>
+<span class="ln">    <span class="kw">let</span> sticker: str = <span class="str">"signed copy"</span></span>
+<span class="ln">    <span class="kw">let</span> stickers: Vec&lt;str&gt; = []</span>
+<span class="ln">    <span class="kw">for</span> i <span class="kw">in</span> <span class="num">0..3</span> {</span>
+<span class="ln">        stickers.push(<span class="kw">move</span> sticker)</span>
+<span class="ln">    }</span>
+<span class="ln">    std.sys.Stdio.write_out(<span class="str">"$stickers\n"</span>)?</span>
+<span class="ln">}</span></code></pre></figure>
+<figure class="term"><figcaption><span>$ blood check</span></figcaption><pre tabindex="0">[access] rejected use_after_move: use of moved value `sticker` — `.clone()` `sticker` before moving it; the value was moved once already: move it once, at its last use, or `.clone()` it before the move (hello:hello.main) at main.blood:7:28 (expr 10)
+ --&gt; main.blood:7:28
+  |
+7 |         stickers.push(move sticker)
+error: 1 definition(s) refused</pre></figure>
+<p>The first time round, the list gets the sticker. The second time there is none left to give. The compiler sees that a line inside a loop can run more than once, and that is enough.</p>
+<form class="quiz" id="q4"><fieldset><legend>Explain it</legend><p><code>days</code> is 3, so this title is never lent:</p>
+<figure class="listing"><figcaption><span>main.blood, part</span><a href="examples/in_a_branch.blood">whole file</a></figcaption><pre tabindex="0" style="counter-reset:ln 2"><code><span class="ln"><span class="kw">pub</span> <span class="kw">fn</span> main() <span class="kw">needs</span> { std.sys.Stdio } <span class="kw">fails</span> { std.sys.IoError } {</span>
+<span class="ln">    <span class="kw">let</span> title: str = <span class="str">"Emma"</span></span>
+<span class="ln">    <span class="kw">let</span> lent: Vec&lt;str&gt; = []</span>
+<span class="ln">    <span class="kw">let</span> days: u64 = <span class="num">3</span></span>
+<span class="ln">    <span class="kw">if</span> days &gt; <span class="num">14</span> {</span>
+<span class="ln">        lent.push(<span class="kw">move</span> title)</span>
+<span class="ln">    }</span>
+<span class="ln">    std.sys.Stdio.write_out(<span class="str">"$title $lent\n"</span>)?</span>
+<span class="ln">}</span></code></pre></figure>
+<p><code>blood check</code> refuses the last line with <code>use_after_move</code>. Why?</p><div class="opt"><label><input type="radio" name="q4" value="0"><span><code>if</code> always moves the values it mentions.</span></label><p class="why" hidden><strong>Not this one.</strong> Only <code>lent.push(move title)</code> moves anything.</p></div><div class="opt"><label><input type="radio" name="q4" value="1"><span>The compiler worked out that <code>days &gt; 14</code> is true.</span></label><p class="why" hidden><strong>Not this one.</strong> It doesn't work out the condition. If it did, it would accept this program.</p></div><div class="opt"><label><input type="radio" name="q4" value="2" data-right><span>It checks every path, and on one of them <code>title</code> is gone.</span></label><p class="why" hidden><strong>Right.</strong> The check does not look at the value of <code>days</code>. This program would be harmless, but the same code with another number would not be.</p></div><div class="opt"><label><input type="radio" name="q4" value="3"><span><code>title</code> was moved into the <code>let days</code> line.</span></label><p class="why" hidden><strong>Not this one.</strong> Nothing on that line refers to it.</p></div><button type="submit">Check answer</button><div class="fb" role="status"></div></fieldset></form>
+<p>So a refusal does not always mean your program would have gone wrong. Sometimes it means the compiler can't tell. <a href="../06-fixing/">Chapter 6</a> is about recognising which of the two you have in front of you.</p>
+<h2 id="maps-own-their-keys-and-values">Maps own their keys and values</h2>
+<p><code>Map&lt;str, u64&gt;</code> is Blood's dictionary, here from text to numbers. <code>insert</code> stores its two arguments, so it takes both by <code>move</code>. <code>lookup</code> gives back an <code>Option</code>, holding a copy of the value. <code>keys_view</code> lets you look at the keys one after another.</p>
+<figure class="listing"><figcaption><span>main.blood</span><a href="examples/votes.blood">whole file</a></figcaption><pre tabindex="0"><code><span class="ln"><span class="kw">namespace</span> hello</span>
+<span class="ln"></span>
+<span class="ln"><span class="kw">fn</span> tally(votes: Vec&lt;str&gt;) -&gt; Map&lt;str, u64&gt; {</span>
+<span class="ln">    <span class="kw">let</span> counts: Map&lt;str, u64&gt; = Map.new()</span>
+<span class="ln">    <span class="kw">for</span> v <span class="kw">in</span> votes {</span>
+<span class="ln">        <span class="kw">let</span> so_far = counts.lookup(v) ?? <span class="num">0</span></span>
+<span class="ln">        counts.insert(v.clone(), so_far + <span class="num">1</span>)</span>
+<span class="ln">    }</span>
+<span class="ln">    counts</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln"><span class="kw">pub</span> <span class="kw">fn</span> main() <span class="kw">needs</span> { std.sys.Stdio } <span class="kw">fails</span> { std.sys.IoError } {</span>
+<span class="ln">    <span class="kw">let</span> votes: Vec&lt;str&gt; = [<span class="str">"Emma"</span>, <span class="str">"Dune"</span>, <span class="str">"Emma"</span>]</span>
+<span class="ln">    <span class="kw">let</span> counts = tally(votes)</span>
+<span class="ln">    <span class="kw">for</span> title <span class="kw">in</span> counts.keys_view() {</span>
+<span class="ln">        std.sys.Stdio.write_out(<span class="str">"$title: ${counts.lookup(title) ?? 0}\n"</span>)?</span>
+<span class="ln">    }</span>
+<span class="ln">    std.sys.Stdio.write_out(<span class="str">"${votes.len()} votes\n"</span>)?</span>
+<span class="ln">}</span></code></pre></figure>
+<figure class="term"><figcaption><span>$ blood run</span></figcaption><pre tabindex="0">Emma: 2
+Dune: 1
+3 votes</pre></figure>
+<p><code>v</code> is borrowed from <code>votes</code> for the length of the loop. The map wants to own its key, so it gets a clone. The alternative is to consume the list: <code>for v in move votes</code> hands you each vote to keep, and then <code>tally</code> would have to take <code>move votes</code>, and <code>main</code> could not print <code>votes.len()</code> afterwards. The clone is the price of keeping the list. <code>so_far + 1</code> is a number, so it needs nothing.</p>
+<form class="quiz" id="q5"><fieldset><legend>Choose a fix</legend><p>A colleague gets rid of an error by changing the signature to <code>fn tally(move votes: Vec&lt;str&gt;)</code> and calling <code>tally(move votes)</code>. What does that cost?</p><div class="opt"><label><input type="radio" name="q5" value="0"><span>Nothing. It is the same function without a clone.</span></label><p class="why" hidden><strong>Not this one.</strong> It is a different promise. The caller loses the list.</p></div><div class="opt"><label><input type="radio" name="q5" value="1" data-right><span>Every caller now has to give up its list or clone it first.</span></label><p class="why" hidden><strong>Right.</strong> For <code>main</code> above, that means it can no longer print how many votes there were. Taking ownership is right for a function that keeps the value, and <code>tally</code> keeps only the counts.</p></div><div class="opt"><label><input type="radio" name="q5" value="2"><span>The function gets slower, because moving a list copies it.</span></label><p class="why" hidden><strong>Not this one.</strong> A move leaves the values where they are, however long the list is.</p></div><div class="opt"><label><input type="radio" name="q5" value="3"><span>The map would then hold votes that had been given back.</span></label><p class="why" hidden><strong>Not this one.</strong> Moving into the map is safe. The map becomes the owner.</p></div><button type="submit">Check answer</button><div class="fb" role="status"></div></fieldset></form>
+<section class="try" aria-label="Exercise: Change it: unpack a box"><h3>Change it: unpack a box</h3><p>Write <code>merge</code>, which puts every title from a box onto a shelf. The box is thrown away afterwards, so nothing should be cloned.</p>
+<figure class="listing"><figcaption><span>main.blood</span></figcaption><pre tabindex="0"><code><span class="ln"><span class="kw">test</span> <span class="str">"everything in the box ends up on the shelf"</span> {</span>
+<span class="ln">    <span class="kw">let</span> shelf: Vec&lt;str&gt; = [<span class="str">"Emma"</span>]</span>
+<span class="ln">    <span class="kw">let</span> box: Vec&lt;str&gt; = [<span class="str">"Dune"</span>, <span class="str">"Persuasion"</span>]</span>
+<span class="ln">    merge(<span class="kw">mut</span> shelf, <span class="kw">move</span> box)</span>
+<span class="ln">    <span class="kw">assert</span> shelf == [<span class="str">"Emma"</span>, <span class="str">"Dune"</span>, <span class="str">"Persuasion"</span>]</span>
+<span class="ln">}</span></code></pre></figure>
+<details class="hint"><summary>Hint 1</summary><p>Take the signature from the call in the test. One parameter is changed and the other is given away.</p></details>
+<details class="hint"><summary>Hint 2</summary><p><code>for title in box</code> would only lend you each title. You want a loop that gives them to you.</p></details>
+<details class="solution"><summary>One solution</summary><figure class="listing"><figcaption><span>main.blood, part</span><a href="examples/merge.blood">whole file</a></figcaption><pre tabindex="0" style="counter-reset:ln 2"><code><span class="ln"><span class="kw">fn</span> merge(<span class="kw">mut</span> shelf: Vec&lt;str&gt;, <span class="kw">move</span> box: Vec&lt;str&gt;) {</span>
+<span class="ln">    <span class="kw">for</span> title <span class="kw">in</span> <span class="kw">move</span> box {</span>
+<span class="ln">        shelf.push(title)</span>
+<span class="ln">    }</span>
+<span class="ln">}</span></code></pre></figure></details></section>
+<section class="try" aria-label="Exercise: Write it: words by length"><h3>Write it: words by length</h3><p>Write <code>by_length(words: Vec&lt;str&gt;) -&gt; Map&lt;u64, u64&gt;</code>, which counts how many words have each length. The words <code>the cat sat down</code> give 3 for length 3 and 1 for length 4. Before you run it, decide whether you need <code>.clone()</code> anywhere, and why.</p>
+<details class="hint"><summary>Hint</summary><p>It is <code>tally</code> with a different key. What type is the key now, and what does that type do when you hand it over?</p></details>
+<details class="solution"><summary>One solution</summary><figure class="listing"><figcaption><span>main.blood</span><a href="examples/by_length.blood">whole file</a></figcaption><pre tabindex="0"><code><span class="ln"><span class="kw">namespace</span> hello</span>
+<span class="ln"></span>
+<span class="ln"><span class="kw">fn</span> by_length(words: Vec&lt;str&gt;) -&gt; Map&lt;u64, u64&gt; {</span>
+<span class="ln">    <span class="kw">let</span> counts: Map&lt;u64, u64&gt; = Map.new()</span>
+<span class="ln">    <span class="kw">for</span> w <span class="kw">in</span> words {</span>
+<span class="ln">        <span class="kw">let</span> so_far = counts.lookup(w.len()) ?? <span class="num">0</span></span>
+<span class="ln">        counts.insert(w.len(), so_far + <span class="num">1</span>)</span>
+<span class="ln">    }</span>
+<span class="ln">    counts</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln"><span class="kw">test</span> <span class="str">"how many words have each length"</span> {</span>
+<span class="ln">    <span class="kw">let</span> counts = by_length([<span class="str">"the"</span>, <span class="str">"cat"</span>, <span class="str">"sat"</span>, <span class="str">"down"</span>])</span>
+<span class="ln">    <span class="kw">assert</span> counts.lookup(<span class="num">3</span>) == .Some(<span class="num">3</span>)</span>
+<span class="ln">    <span class="kw">assert</span> counts.lookup(<span class="num">4</span>) == .Some(<span class="num">1</span>)</span>
+<span class="ln">    <span class="kw">assert</span> counts.lookup(<span class="num">9</span>) == .None</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln"><span class="kw">pub</span> <span class="kw">fn</span> main() {}</span></code></pre></figure>
+<p>The key is a <code>u64</code>. Numbers are copied, so there is nothing to clone.</p></details></section>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" class="prev" href="../../reviews/a/"><span>Previous</span> Review A: Chapters 0 to 3</a><a rel="next" class="next" href="../../chapters/05-views/"><span>Next</span> 5. Looking inside a value</a></nav>
+</main>
+<nav class="contents" id="contents" aria-label="Course contents"><h2>Contents</h2><ol><li><a href="../../chapters/00-setup/">0. Set up and run</a></li><li><a href="../../chapters/01-values/">1. Values and tests</a></li><li><a href="../../chapters/02-lending/">2. Lending a value</a></li><li><a href="../../chapters/03-shapes/">3. Shapes of data</a></li><li class="rev"><a href="../../reviews/a/">Review A: Chapters 0 to 3</a></li><li><a href="../../chapters/04-giving/" aria-current="page">4. Giving a value away</a><ol><li><a href="#a-list-with-two-names">A list with two names</a></li><li><a href="#what-two-owners-would-do">What two owners would do</a></li><li><a href="#giving-a-value-to-a-function">Giving a value to a function</a></li><li><a href="#copies">Copies</a></li><li><a href="#one-move-whatever-path-is-taken">One move, whatever path is taken</a></li><li><a href="#maps-own-their-keys-and-values">Maps own their keys and values</a></li></ol></li><li><a href="../../chapters/05-views/">5. Looking inside a value</a></li><li><a href="../../chapters/06-fixing/">6. Fixing ownership errors</a></li><li class="rev"><a href="../../reviews/b/">Review B: Chapters 2 to 6</a></li><li><a href="../../chapters/07-failures/">7. When things fail</a></li><li><a href="../../chapters/08-services/">8. Asking for services</a></li><li><a href="../../chapters/09-word-counter/">9. Build the word counter</a></li><li class="rev"><a href="../../reviews/c/">Review C: The whole course</a></li></ol></nav>
+</div>
+<footer class="foot">
+<p>Blood is made by <a href="https://github.com/anomalyco/blood">the Blood project</a> and published under the MIT license. This is an independent tutorial about it, not an official Blood resource. Its examples were run with Blood 0.0.26.</p>
+<p><a href="https://github.com/anomalyco/blood">Blood on GitHub</a> · <a href="https://blood-lang.org/">blood-lang.org</a> · <a href="https://github.com/Code-in-Blood/Tutorial-in-Blood">Source of this tutorial</a> · Text under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
+</footer>
+</body>
+</html>

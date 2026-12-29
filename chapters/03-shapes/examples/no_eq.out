@@ -1,0 +1,6 @@
+[check] rejected trait_impl: no impl of `std.Eq` for `hello.Status` (hello.a new book is waiting) at main.blood:11:12 (expr 3)
+  --> main.blood:11:12
+   |
+11 |     assert s == .Waiting
+  hint: add `@derive(std.Eq)` on `hello.Status`, or write `impl std.Eq for hello.Status { ... }`
+error: 1 definition(s) refused

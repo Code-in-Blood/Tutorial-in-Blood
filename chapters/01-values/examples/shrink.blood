@@ -1,0 +1,7 @@
+namespace hello
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let pages: u64 = 320
+    let small = pages.to_u8()
+    std.sys.Stdio.write_out("$small\n")?
+}

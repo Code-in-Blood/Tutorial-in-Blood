@@ -1,0 +1,10 @@
+namespace hello
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let scores: Vec<u64> = [7, 9]
+    for s in mut scores {
+        s = s * 10
+    }
+    scores[0] += 1
+    std.sys.Stdio.write_out("$scores\n")?
+}

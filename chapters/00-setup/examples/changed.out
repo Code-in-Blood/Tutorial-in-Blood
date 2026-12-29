@@ -1,0 +1,9 @@
+query-v2 test scope=workspace
+hello.greets (depth 0, Direct) native
+  fail cases=1: blood failure: assert failed in hello:hello.greets (main.blood:12)
+"hello, Ada
+" != "hello from hello
+"
+
+  rerun: blood test hello.greets --engine native
+listed=0 picked=1 executed=1 passed=0 failed=1 skipped=0 refused=0

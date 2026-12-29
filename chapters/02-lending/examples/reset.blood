@@ -1,0 +1,17 @@
+namespace hello
+
+fn raise(mut score: u64) {
+    score += 1
+}
+
+fn reset(mut scores: Vec<u64>) {
+    scores = []
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let best: u64 = 9
+    let scores: Vec<u64> = [7, 9]
+    raise(mut best)
+    reset(mut scores)
+    std.sys.Stdio.write_out("$best $scores\n")?
+}

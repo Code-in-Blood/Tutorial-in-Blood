@@ -1,0 +1,26 @@
+namespace hello
+
+fn position(titles: Vec<str>, wanted: str) -> Option<u64> {
+    for i in 0..titles.len() {
+        if titles[i] == wanted {
+            return .Some(i)
+        }
+    }
+    .None
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let titles: Vec<str> = ["Emma", "Persuasion"]
+
+    match position(titles, "Persuasion") {
+        .Some(i) => std.sys.Stdio.write_out("at $i\n")?
+        .None => std.sys.Stdio.write_out("not here\n")?
+    }
+
+    if position(titles, "Dune") is .Some(i) {
+        std.sys.Stdio.write_out("at $i\n")?
+    }
+
+    let place = position(titles, "Dune") ?? titles.len()
+    std.sys.Stdio.write_out("$place\n")?
+}

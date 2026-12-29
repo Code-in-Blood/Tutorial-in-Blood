@@ -1,0 +1,9 @@
+[access] rejected live_view: cannot mutate or move `queue` while view `next` borrows it (borrowed at expr 5) — finish using `next` first or `.clone()` it (hello:hello.main) at main.blood:6:5 (expr 9)
+ --> main.blood:6:5
+  |
+6 |     queue.push("Barbara")
+ at main.blood:5:16 (expr 5): `next` borrows `queue` here
+ --> main.blood:5:16
+  |
+5 |     let next = queue[0]
+error: 1 definition(s) refused

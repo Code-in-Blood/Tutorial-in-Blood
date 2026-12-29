@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The whole course · Tutorial in Blood</title>
+<meta name="description" content="Mixed practice on everything in the Blood course, with failures, services, ownership and tests in one larger exercise.">
+<meta property="og:title" content="The whole course · Tutorial in Blood">
+<meta property="og:description" content="Mixed practice on everything in the Blood course, with failures, services, ownership and tests in one larger exercise.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://code-in-blood.github.io/Tutorial-in-Blood/reviews/c/">
+<link rel="canonical" href="https://code-in-blood.github.io/Tutorial-in-Blood/reviews/c/">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+<script src="../../assets/course.js" defer></script>
+<noscript><style>.why[hidden]{display:block!important}form button{display:none}</style></noscript>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top"><a class="name" href="../../">Tutorial in Blood</a>
+<nav aria-label="Site"><a href="#contents">Contents</a><a href="../../about/">About</a><a href="https://blood-lang.org/">Blood</a></nav></header>
+<div class="layout">
+<main id="main">
+<p class="kicker">Review C</p><h1>The whole course</h1>
+<p class="lede">The last review. The final exercise is about as large as the word counter, and comes without a plan.</p>
+<div class="recall"><p class="lead">From memory, before you open the answers</p><details><summary>What does each part of this signature tell you? <code>fn save(path: str, mut log: Vec&lt;str&gt;) needs { std.sys.Fs } fails { std.sys.IoError }</code></summary><p>It reads <code>path</code>, may change <code>log</code>, uses the file system, can fail with an input or output error, and gives nothing back.</p></details><details><summary>What is the difference between a trap and a failure?</summary><p>A trap is a mistake in the program and stops it. A failure is something to expect. It stands in the signature and the caller answers it.</p></details><details><summary>Which of these can return a view of its argument: a function that borrows it, or a function that takes it by <code>move</code>?</summary><p>The one that borrows it. After a <code>move</code> the function is the owner, and what it owns ends with it unless it is returned whole.</p></details><details><summary>Why should a calculation have no <code>needs</code>?</summary><p>Its result then depends only on its arguments, and you can test it without providing anything.</p></details></div>
+<h2 id="two-bills">Two bills</h2>
+<form class="predict" id="p1"><fieldset><legend>Trace it</legend><p><code>seen</code> is shared by both calls. <code>price</code> doesn't know <code>wax</code>.</p>
+<figure class="listing"><figcaption><span>main.blood</span><a href="examples/trace.blood">whole file</a></figcaption><pre tabindex="0"><code><span class="ln"><span class="kw">namespace</span> hello</span>
+<span class="ln"></span>
+<span class="ln"><span class="kw">fn</span> price(item: str) -&gt; u64 <span class="kw">fails</span> { std.NotFound } {</span>
+<span class="ln">    <span class="kw">if</span> item == <span class="str">"ink"</span> { <span class="kw">return</span> <span class="num">4</span> }</span>
+<span class="ln">    <span class="kw">if</span> item == <span class="str">"paper"</span> { <span class="kw">return</span> <span class="num">6</span> }</span>
+<span class="ln">    <span class="kw">fail</span> std.NotFound {}</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln"><span class="kw">fn</span> bill(items: Vec&lt;str&gt;, <span class="kw">mut</span> seen: Vec&lt;str&gt;) -&gt; u64 <span class="kw">fails</span> { std.NotFound } {</span>
+<span class="ln">    <span class="kw">let</span> sum: u64 = <span class="num">0</span></span>
+<span class="ln">    <span class="kw">for</span> item <span class="kw">in</span> items {</span>
+<span class="ln">        sum += price(item)?</span>
+<span class="ln">        seen.push(item.clone())</span>
+<span class="ln">    }</span>
+<span class="ln">    sum</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln"><span class="kw">pub</span> <span class="kw">fn</span> main() <span class="kw">needs</span> { std.sys.Stdio } <span class="kw">fails</span> { std.sys.IoError } {</span>
+<span class="ln">    <span class="kw">let</span> seen: Vec&lt;str&gt; = []</span>
+<span class="ln">    <span class="kw">let</span> a = bill([<span class="str">"ink"</span>, <span class="str">"paper"</span>], <span class="kw">mut</span> seen) ?? <span class="num">0</span></span>
+<span class="ln">    <span class="kw">let</span> b = bill([<span class="str">"paper"</span>, <span class="str">"wax"</span>, <span class="str">"ink"</span>], <span class="kw">mut</span> seen) ?? <span class="num">0</span></span>
+<span class="ln">    std.sys.Stdio.write_out(<span class="str">"$a $b $seen\n"</span>)?</span>
+<span class="ln">}</span></code></pre></figure><label for="p1-in">What does it print?</label><textarea id="p1-in" rows="2" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea><ul class="known" hidden><li data-is="10 0 [ink, paper]">The second call starts with <code>paper</code>, which has a price. It is written down before <code>wax</code> fails.</li><li data-is="10 10 [ink, paper, paper, ink]"><code>?</code> leaves <code>bill</code> at <code>wax</code>. <code>ink</code> is never reached, and the sum so far is lost.</li><li data-is="10 6 [ink, paper, paper]">When <code>bill</code> fails it gives no value at all, not even a partial sum. <code>??</code> puts in 0.</li></ul><button type="submit">Check prediction</button><div class="fb" role="status"></div></fieldset><details><summary>Show the real output</summary><figure class="term"><figcaption><span>$ blood run</span></figcaption><pre tabindex="0">10 0 [ink, paper, paper]</pre></figure></details></form>
+<h2 id="a-setting">A setting</h2>
+<form class="quiz" id="q2"><fieldset><legend>Two problems</legend><figure class="listing"><figcaption><span>main.blood, part</span><a href="examples/settings.blood">whole file</a></figcaption><pre tabindex="0" style="counter-reset:ln 2"><code><span class="ln"><span class="kw">fn</span> setting(name: str) -&gt; str <span class="kw">fails</span> { std.NotFound } {</span>
+<span class="ln">    <span class="kw">let</span> text = std.sys.Fs.read_text(<span class="str">"settings.txt"</span>) ?? <span class="str">""</span></span>
+<span class="ln">    <span class="kw">for</span> line <span class="kw">in</span> text.lines() {</span>
+<span class="ln">        <span class="kw">if</span> line.starts_with(<span class="str">"$name="</span>) {</span>
+<span class="ln">            <span class="kw">return</span> line[name.len() + <span class="num">1..</span>line.len()].clone()</span>
+<span class="ln">        }</span>
+<span class="ln">    }</span>
+<span class="ln">    <span class="kw">fail</span> std.NotFound {}</span>
+<span class="ln">}</span></code></pre></figure>
+<figure class="term"><figcaption><span>$ blood check</span></figcaption><pre tabindex="0">[check] rejected service_wiring: this call needs `std.sys.Fs`, which the enclosing definition does not hold — write `needs { std.sys.Fs }` on it, or provide it at the root (hello.setting) at main.blood:4:16 (expr 2)
+ --&gt; main.blood:4:16
+  |
+4 |     let text = std.sys.Fs.read_text("settings.txt") ?? ""
+  hint: add `needs { std.sys.Fs }` after the return type (`fn f(...) -&gt; R needs { std.sys.Fs }`), or at `main` or `test` provide a layer (`provide { MyLayer } { ... }`) or an `extern service` directly
+error: 1 definition(s) refused</pre></figure>
+<p><code>starts_with</code> does what it does in Python. The refusal is about <code>needs</code>. A reviewer finds a second problem that the compiler doesn't mention. Which one?</p><div class="opt"><label><input type="radio" name="q2" value="0"><span><code>line</code> is a view, so it must not be used inside <code>if</code>.</span></label><p class="why" hidden><strong>Not this one.</strong> Using a view is what it is for. The clone is there because the result has to outlast the function.</p></div><div class="opt"><label><input type="radio" name="q2" value="1" data-right><span><code>?? ""</code> turns an unreadable file into "setting not found".</span></label><p class="why" hidden><strong>Right.</strong> Someone whose file is missing would be sent looking for a missing line. Passing the file error on tells them what is wrong.</p></div><div class="opt"><label><input type="radio" name="q2" value="2"><span><code>fail std.NotFound {}</code> should be a trap.</span></label><p class="why" hidden><strong>Not this one.</strong> A setting that isn't there is something to expect, not a mistake in the program.</p></div><div class="opt"><label><input type="radio" name="q2" value="3"><span><code>name</code> should be taken by <code>move</code>, because it is used in the loop.</span></label><p class="why" hidden><strong>Not this one.</strong> It is only read, as often as you like.</p></div><button type="submit">Check answer</button><div class="fb" role="status"></div></fieldset></form>
+<section class="try" aria-label="Exercise: Repair it"><h3>Repair it</h3><p>Repair <code>setting</code> so that both problems are gone and the part that searches can be tested without a file.</p>
+<details class="hint"><summary>Hint</summary><p>Split it in two, as in chapter 8. Which of the two keeps <code>needs</code>, and which failures does each one have?</p></details>
+<details class="solution"><summary>One solution</summary><figure class="listing"><figcaption><span>main.blood</span><a href="examples/settings_fixed.blood">whole file</a></figcaption><pre tabindex="0"><code><span class="ln"><span class="kw">namespace</span> hello</span>
+<span class="ln"></span>
+<span class="ln"><span class="kw">fn</span> find_setting(text: str, name: str) -&gt; str <span class="kw">fails</span> { std.NotFound } {</span>
+<span class="ln">    <span class="kw">for</span> line <span class="kw">in</span> text.lines() {</span>
+<span class="ln">        <span class="kw">if</span> line.starts_with(<span class="str">"$name="</span>) {</span>
+<span class="ln">            <span class="kw">return</span> line[name.len() + <span class="num">1..</span>line.len()].clone()</span>
+<span class="ln">        }</span>
+<span class="ln">    }</span>
+<span class="ln">    <span class="kw">fail</span> std.NotFound {}</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln"><span class="kw">fn</span> setting(name: str) -&gt; str <span class="kw">needs</span> { std.sys.Fs } <span class="kw">fails</span> { std.NotFound, std.sys.IoError, std.Malformed } {</span>
+<span class="ln">    find_setting(std.sys.Fs.read_text(<span class="str">"settings.txt"</span>)?, name)?</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln"><span class="kw">test</span> <span class="str">"finds one line among several"</span> {</span>
+<span class="ln">    <span class="kw">let</span> text: str = <span class="str">"colour=red\nsize=12\n"</span></span>
+<span class="ln">    <span class="kw">assert</span> find_setting(text, <span class="str">"size"</span>)? == <span class="str">"12"</span></span>
+<span class="ln">    <span class="kw">assert</span> (find_setting(text, <span class="str">"font"</span>) ?? <span class="str">"none"</span>) == <span class="str">"none"</span></span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln"><span class="kw">test</span> <span class="str">"reads the settings file"</span> {</span>
+<span class="ln">    <span class="kw">provide</span> { std.sys.MemFs } {</span>
+<span class="ln">        std.sys.write_text(<span class="str">"settings.txt"</span>, <span class="str">"colour=red\n"</span>)?</span>
+<span class="ln">        <span class="kw">assert</span> setting(<span class="str">"colour"</span>)? == <span class="str">"red"</span></span>
+<span class="ln">    }</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln"><span class="kw">pub</span> <span class="kw">fn</span> main() {}</span></code></pre></figure></details></section>
+<h2 id="choose-the-signature">Choose the signature</h2>
+<form class="quiz" id="q3"><fieldset><legend>Which one?</legend><p>A function gets a list of names and adds a greeting to a log for each of them. It writes nothing to the terminal. Which signature is the most honest?</p><div class="opt"><label><input type="radio" name="q3" value="0"><span><code>fn greet_all(move names: Vec&lt;str&gt;, move log: Vec&lt;str&gt;)</code></span></label><p class="why" hidden><strong>Not this one.</strong> The caller would lose both, and could never read the log.</p></div><div class="opt"><label><input type="radio" name="q3" value="1"><span><code>fn greet_all(mut names: Vec&lt;str&gt;, mut log: Vec&lt;str&gt;)</code></span></label><p class="why" hidden><strong>Not this one.</strong> The names are only read. <code>mut</code> would make every caller expect a change to them.</p></div><div class="opt"><label><input type="radio" name="q3" value="2" data-right><span><code>fn greet_all(names: Vec&lt;str&gt;, mut log: Vec&lt;str&gt;)</code></span></label><p class="why" hidden><strong>Right.</strong> It reads one list and changes the other. The greetings are new text, so nothing has to be taken from the caller.</p></div><div class="opt"><label><input type="radio" name="q3" value="3"><span><code>fn greet_all(names: Vec&lt;str&gt;, mut log: Vec&lt;str&gt;) needs { std.sys.Stdio }</code></span></label><p class="why" hidden><strong>Not this one.</strong> It would ask for a terminal it doesn't use.</p></div><button type="submit">Check answer</button><div class="fb" role="status"></div></fieldset></form>
+<section class="try" aria-label="Exercise: Write it: a ledger"><h3>Write it: a ledger</h3><p>A file has one expense per line, an item and a cost, with a colon between them:</p>
+<figure class="term"><pre tabindex="0">ink: 4
+paper: 6
+
+ink: 3</pre></figure>
+<p>Write the part of a program that reads such a file and gives the total for each item. Blank lines are allowed. A line without a colon, or with a cost that is not a number, makes the whole thing fail, and the caller can find out which of the two it was and what the bad text was.</p>
+<p>Make a plan like the one in chapter 9: which functions, and what each takes, gives, needs and fails with. Then write tests, and then the bodies.</p>
+<details class="hint"><summary>Hint 1</summary><p>Three functions are enough: one for a line, one for a text, one for a file.</p></details>
+<details class="hint"><summary>Hint 2</summary><p>The function for a line is close to <code>parse_score</code>. The function for the text adds numbers up in a map, as <code>tally</code> did.</p></details>
+<details class="hint"><summary>Hint 3</summary><p>The one for the file fails with three types of error: the two from <code>read_text</code> and your own.</p></details>
+<details class="solution"><summary>One solution</summary><figure class="listing"><figcaption><span>main.blood</span><a href="examples/ledger.blood">whole file</a></figcaption><pre tabindex="0"><code><span class="ln"><span class="kw">namespace</span> hello</span>
+<span class="ln"></span>
+<span class="ln"><span class="kw">enum</span> BadLine {</span>
+<span class="ln">    NoColon</span>
+<span class="ln">    NotANumber { text: str }</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln"><span class="kw">struct</span> Spend {</span>
+<span class="ln">    item: str</span>
+<span class="ln">    cost: u64</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln"><span class="kw">fn</span> parse_spend(line: str) -&gt; Spend <span class="kw">fails</span> { BadLine } {</span>
+<span class="ln">    <span class="kw">let</span> colon = line.find(<span class="str">":"</span>) <span class="kw">catch</span> { std.NotFound { .. } =&gt; <span class="kw">fail</span> .NoColon }</span>
+<span class="ln">    <span class="kw">let</span> text = line[colon + <span class="num">1..</span>line.len()].trim()</span>
+<span class="ln">    <span class="kw">let</span> cost = std.num.parse_u64(text) <span class="kw">catch</span> { _ =&gt; <span class="kw">fail</span> .NotANumber { text: text.clone() } }</span>
+<span class="ln">    Spend { item: line[<span class="num">0..</span>colon].trim(), cost }</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln"><span class="kw">fn</span> totals(text: str) -&gt; Map&lt;str, u64&gt; <span class="kw">fails</span> { BadLine } {</span>
+<span class="ln">    <span class="kw">let</span> sums: Map&lt;str, u64&gt; = Map.new()</span>
+<span class="ln">    <span class="kw">for</span> line <span class="kw">in</span> text.lines() {</span>
+<span class="ln">        <span class="kw">if</span> !line.trim().is_empty() {</span>
+<span class="ln">            <span class="kw">let</span> spend = parse_spend(line)?</span>
+<span class="ln">            <span class="kw">let</span> so_far = sums.lookup(spend.item) ?? <span class="num">0</span></span>
+<span class="ln">            sums.insert(spend.item.clone(), so_far + spend.cost)</span>
+<span class="ln">        }</span>
+<span class="ln">    }</span>
+<span class="ln">    sums</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln"><span class="kw">fn</span> totals_in(path: str) -&gt; Map&lt;str, u64&gt; <span class="kw">needs</span> { std.sys.Fs } <span class="kw">fails</span> { std.sys.IoError, std.Malformed, BadLine } {</span>
+<span class="ln">    totals(std.sys.Fs.read_text(path)?)?</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln"><span class="kw">test</span> <span class="str">"adds up each item"</span> {</span>
+<span class="ln">    <span class="kw">let</span> sums = totals(<span class="str">"ink: 4\npaper: 6\n\nink: 3\n"</span>)?</span>
+<span class="ln">    <span class="kw">assert</span> sums.lookup(<span class="str">"ink"</span>) == .Some(<span class="num">7</span>)</span>
+<span class="ln">    <span class="kw">assert</span> sums.lookup(<span class="str">"paper"</span>) == .Some(<span class="num">6</span>)</span>
+<span class="ln">    <span class="kw">assert</span> sums.len() == <span class="num">2</span></span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln"><span class="kw">test</span> <span class="str">"a bad line fails and says why"</span> {</span>
+<span class="ln">    <span class="kw">let</span> answer = <span class="kw">try</span> {</span>
+<span class="ln">        <span class="kw">let</span> _ = totals(<span class="str">"ink: 4\npaper: six\n"</span>)?</span>
+<span class="ln">        <span class="str">"no failure"</span></span>
+<span class="ln">    } <span class="kw">catch</span> {</span>
+<span class="ln">        BadLine.NoColon =&gt; <span class="str">"no colon"</span></span>
+<span class="ln">        BadLine.NotANumber { text } =&gt; <span class="str">"bad number $text"</span></span>
+<span class="ln">    }</span>
+<span class="ln">    <span class="kw">assert</span> answer == <span class="str">"bad number six"</span></span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln"><span class="kw">test</span> <span class="str">"reads the ledger from a file"</span> {</span>
+<span class="ln">    <span class="kw">provide</span> { std.sys.MemFs } {</span>
+<span class="ln">        std.sys.write_text(<span class="str">"ledger.txt"</span>, <span class="str">"ink: 4\n"</span>)?</span>
+<span class="ln">        <span class="kw">assert</span> totals_in(<span class="str">"ledger.txt"</span>)?.lookup(<span class="str">"ink"</span>) == .Some(<span class="num">4</span>)</span>
+<span class="ln">    }</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln"><span class="kw">pub</span> <span class="kw">fn</span> main() {}</span></code></pre></figure>
+<p>If your version differs, compare the signatures before the bodies. They show most of what matters.</p></details></section>
+<p>That is the end of the course. To go further, see the last section of <a href="../../chapters/09-word-counter/#where-to-go-from-here">chapter 9</a>.</p>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" class="prev" href="../../chapters/09-word-counter/"><span>Previous</span> 9. Build the word counter</a></nav>
+</main>
+<nav class="contents" id="contents" aria-label="Course contents"><h2>Contents</h2><ol><li><a href="../../chapters/00-setup/">0. Set up and run</a></li><li><a href="../../chapters/01-values/">1. Values and tests</a></li><li><a href="../../chapters/02-lending/">2. Lending a value</a></li><li><a href="../../chapters/03-shapes/">3. Shapes of data</a></li><li class="rev"><a href="../../reviews/a/">Review A: Chapters 0 to 3</a></li><li><a href="../../chapters/04-giving/">4. Giving a value away</a></li><li><a href="../../chapters/05-views/">5. Looking inside a value</a></li><li><a href="../../chapters/06-fixing/">6. Fixing ownership errors</a></li><li class="rev"><a href="../../reviews/b/">Review B: Chapters 2 to 6</a></li><li><a href="../../chapters/07-failures/">7. When things fail</a></li><li><a href="../../chapters/08-services/">8. Asking for services</a></li><li><a href="../../chapters/09-word-counter/">9. Build the word counter</a></li><li class="rev"><a href="../../reviews/c/" aria-current="page">Review C: The whole course</a><ol><li><a href="#two-bills">Two bills</a></li><li><a href="#a-setting">A setting</a></li><li><a href="#choose-the-signature">Choose the signature</a></li></ol></li></ol></nav>
+</div>
+<footer class="foot">
+<p>Blood is made by <a href="https://github.com/anomalyco/blood">the Blood project</a> and published under the MIT license. This is an independent tutorial about it, not an official Blood resource. Its examples were run with Blood 0.0.26.</p>
+<p><a href="https://github.com/anomalyco/blood">Blood on GitHub</a> · <a href="https://blood-lang.org/">blood-lang.org</a> · <a href="https://github.com/Code-in-Blood/Tutorial-in-Blood">Source of this tutorial</a> · Text under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
+</footer>
+</body>
+</html>

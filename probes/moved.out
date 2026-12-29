@@ -1,0 +1,9 @@
+[access] rejected use_after_move: use of moved value `name` (moved at expr 4) — `.clone()` `name` before moving it (hello:hello.main) at main.blood:8:30 (expr 12)
+ --> main.blood:8:30
+  |
+8 |     std.sys.Stdio.write_out("$name $loud\n")?
+ at main.blood:7:27 (expr 4): `name` moved here
+ --> main.blood:7:27
+  |
+7 |     let loud = shout(move name)
+error: 1 definition(s) refused

@@ -1,0 +1,13 @@
+namespace hello
+
+pub fn main() -> u8 needs { std.sys.Env, std.sys.Stdio } fails { std.sys.IoError } {
+    let args = std.os.args()
+    if args.is_empty() {
+        std.sys.Stdio.eprintln("usage: hello NAME...")
+        return 2
+    }
+    for name in args {
+        std.sys.Stdio.write_out("hello, $name\n")?
+    }
+    0
+}

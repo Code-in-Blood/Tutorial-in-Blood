@@ -1,0 +1,23 @@
+namespace hello
+
+fn price(item: str) -> u64 fails { std.NotFound } {
+    if item == "ink" { return 4 }
+    if item == "paper" { return 6 }
+    fail std.NotFound {}
+}
+
+fn bill(items: Vec<str>, mut seen: Vec<str>) -> u64 fails { std.NotFound } {
+    let sum: u64 = 0
+    for item in items {
+        sum += price(item)?
+        seen.push(item.clone())
+    }
+    sum
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let seen: Vec<str> = []
+    let a = bill(["ink", "paper"], mut seen) ?? 0
+    let b = bill(["paper", "wax", "ink"], mut seen) ?? 0
+    std.sys.Stdio.write_out("$a $b $seen\n")?
+}

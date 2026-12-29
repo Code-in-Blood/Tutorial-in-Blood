@@ -1,0 +1,41 @@
+namespace hello
+
+@derive(Eq, Show)
+enum Status {
+    Waiting
+    Reading { page: u64 }
+    Finished
+}
+
+struct Book {
+    title: str
+    pages: u64
+    status: Status
+}
+
+fn Book.turn_to(mut b: Book, page: u64) {
+    if page >= b.pages {
+        b.status = .Finished
+    } else {
+        b.status = .Reading { page }
+    }
+}
+
+fn Book.page(b: Book) -> Option<u64> {
+    match b.status {
+        .Reading { page } => .Some(page)
+        _ => .None
+    }
+}
+
+test "turning pages changes the status" {
+    let b = Book { title: "Emma", pages: 320, status: .Waiting }
+    assert b.page() == .None
+    b.turn_to(57)
+    assert b.status == .Reading { page: 57 }
+    assert b.page() == .Some(57)
+    b.turn_to(320)
+    assert b.status == .Finished
+}
+
+pub fn main() {}

@@ -1,0 +1,14 @@
+namespace hello
+
+fn add(mut scores: Vec<u64>, line: str)
+    fails { std.Malformed, std.Overflow } {
+    scores.push(std.num.parse_u64(line)?)
+}
+
+test "a line becomes a score" {
+    let scores: Vec<u64> = [7]
+    add(mut scores, "42")?
+    assert scores == [7, 42]
+}
+
+pub fn main() {}

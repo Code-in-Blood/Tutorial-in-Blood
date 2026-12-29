@@ -1,0 +1,19 @@
+namespace hello
+
+fn longest_len(words: Vec<str>) -> u64 {
+    let longest: u64 = 0
+    for w in words {
+        if w.len() > longest {
+            longest = w.len()
+        }
+    }
+    longest
+}
+
+test "length of the longest word" {
+    assert longest_len(["to", "the", "lighthouse"]) == 10
+    assert longest_len(["one"]) == 3
+    assert longest_len([]) == 0
+}
+
+pub fn main() {}

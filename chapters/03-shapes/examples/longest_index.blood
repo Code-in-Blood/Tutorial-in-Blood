@@ -1,0 +1,20 @@
+namespace hello
+
+fn longest(words: Vec<str>) -> Option<u64> {
+    let best: Option<u64> = .None
+    for i in 0..words.len() {
+        match best {
+            .None => best = .Some(i)
+            .Some(b) => if words[i].len() > words[b].len() { best = .Some(i) }
+        }
+    }
+    best
+}
+
+test "position of the longest word" {
+    assert longest(["to", "the", "lighthouse"]) == .Some(2)
+    assert longest(["same", "size"]) == .Some(0)
+    assert longest([]) == .None
+}
+
+pub fn main() {}

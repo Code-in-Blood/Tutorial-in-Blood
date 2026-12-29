@@ -1,0 +1,19 @@
+namespace hello
+
+fn average(scores: Vec<u64>) -> u64 {
+    let sum: u64 = 0
+    for s in scores {
+        sum += s
+    }
+    sum / scores.len()
+}
+
+test "average of two" {
+    assert average([2, 4]) == 3
+}
+
+test "average of nothing" {
+    assert average([]) == 0
+}
+
+pub fn main() {}

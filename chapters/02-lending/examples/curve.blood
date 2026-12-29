@@ -1,0 +1,34 @@
+namespace hello
+
+fn curve(mut scores: Vec<u64>, points: u64) {
+    for s in mut scores {
+        s += points
+        if s > 100 {
+            s = 100
+        }
+    }
+}
+
+fn count_over(scores: Vec<u64>, limit: u64) -> u64 {
+    let count: u64 = 0
+    for s in scores {
+        if s > limit {
+            count += 1
+        }
+    }
+    count
+}
+
+test "curve raises every score but stops at 100" {
+    let scores: Vec<u64> = [50, 95, 100]
+    curve(mut scores, 10)
+    assert scores == [60, 100, 100]
+}
+
+test "count_over leaves out the limit itself" {
+    let scores: Vec<u64> = [50, 95, 100]
+    assert count_over(scores, 95) == 1
+    assert count_over([], 0) == 0
+}
+
+pub fn main() {}

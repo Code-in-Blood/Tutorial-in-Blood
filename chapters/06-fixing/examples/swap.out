@@ -1,0 +1,5 @@
+[access] rejected aliased_call_arguments: argument 2 uses the same place argument 1 lends `mut` — pass two disjoint places, or `.clone()` the read side before the call; two arguments of this call reach the same `mut` owner: compute one into a local first (`let n = c.ns.clone(); f(mut c, move n)`) (hello:hello.main) at main.blood:11:5 (expr 5)
+  --> main.blood:11:5
+   |
+11 |     trade(mut scores[0], mut scores[1])
+error: 1 definition(s) refused

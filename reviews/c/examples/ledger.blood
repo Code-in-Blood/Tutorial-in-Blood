@@ -1,0 +1,61 @@
+namespace hello
+
+enum BadLine {
+    NoColon
+    NotANumber { text: str }
+}
+
+struct Spend {
+    item: str
+    cost: u64
+}
+
+fn parse_spend(line: str) -> Spend fails { BadLine } {
+    let colon = line.find(":") catch { std.NotFound { .. } => fail .NoColon }
+    let text = line[colon + 1..line.len()].trim()
+    let cost = std.num.parse_u64(text) catch { _ => fail .NotANumber { text: text.clone() } }
+    Spend { item: line[0..colon].trim(), cost }
+}
+
+fn totals(text: str) -> Map<str, u64> fails { BadLine } {
+    let sums: Map<str, u64> = Map.new()
+    for line in text.lines() {
+        if !line.trim().is_empty() {
+            let spend = parse_spend(line)?
+            let so_far = sums.lookup(spend.item) ?? 0
+            sums.insert(spend.item.clone(), so_far + spend.cost)
+        }
+    }
+    sums
+}
+
+fn totals_in(path: str) -> Map<str, u64> needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed, BadLine } {
+    totals(std.sys.Fs.read_text(path)?)?
+}
+
+test "adds up each item" {
+    let sums = totals("ink: 4\npaper: 6\n\nink: 3\n")?
+    assert sums.lookup("ink") == .Some(7)
+    assert sums.lookup("paper") == .Some(6)
+    assert sums.len() == 2
+}
+
+test "a bad line fails and says why" {
+    let answer = try {
+        let _ = totals("ink: 4\npaper: six\n")?
+        "no failure"
+    } catch {
+        BadLine.NoColon => "no colon"
+        BadLine.NotANumber { text } => "bad number $text"
+    }
+    assert answer == "bad number six"
+}
+
+test "reads the ledger from a file" {
+    provide { std.sys.MemFs } {
+        std.sys.write_text("ledger.txt", "ink: 4\n")?
+        assert totals_in("ledger.txt")?.lookup("ink") == .Some(4)
+    }
+}
+
+pub fn main() {}

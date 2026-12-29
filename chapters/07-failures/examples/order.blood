@@ -1,0 +1,22 @@
+namespace hello
+
+fn check(n: u64, mut log: Vec<u64>) -> u64 fails { std.NotFound } {
+    log.push(n)
+    if n == 2 {
+        fail std.NotFound {}
+    }
+    n * 10
+}
+
+fn all_three(mut log: Vec<u64>) -> u64 fails { std.NotFound } {
+    let a = check(1, mut log)?
+    let b = check(2, mut log)?
+    let c = check(3, mut log)?
+    a + b + c
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let log: Vec<u64> = []
+    let total = all_three(mut log) ?? 7
+    std.sys.Stdio.write_out("$total $log\n")?
+}

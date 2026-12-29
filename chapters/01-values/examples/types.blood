@@ -1,0 +1,11 @@
+namespace hello
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let title: str = "Emma"
+    let pages: u64 = 320
+    let change: i64 = -12
+    let price: f64 = 9.5
+    let lent: bool = false
+    std.sys.Stdio.write_out("$title: $pages pages, lent: $lent\n")?
+    std.sys.Stdio.write_out("next month: ${price + 0.5} ($change copies)\n")?
+}

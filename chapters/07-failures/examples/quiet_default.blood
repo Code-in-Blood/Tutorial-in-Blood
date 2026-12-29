@@ -1,0 +1,14 @@
+namespace hello
+
+fn total(lines: Vec<str>) -> u64 {
+    let sum: u64 = 0
+    for line in lines {
+        sum += std.num.parse_u64(line) ?? 0
+    }
+    sum
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let lines: Vec<str> = ["40", "1O", "2"]
+    std.sys.Stdio.write_out("${total(lines)}\n")?
+}

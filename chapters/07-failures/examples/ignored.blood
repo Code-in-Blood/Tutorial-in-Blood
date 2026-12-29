@@ -1,0 +1,6 @@
+namespace hello
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let points = std.num.parse_u64("42")
+    std.sys.Stdio.write_out("$points\n")?
+}

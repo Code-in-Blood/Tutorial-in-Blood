@@ -1,0 +1,5 @@
+[check] rejected cannot_mutate_immutable_borrow: this parameter is a read borrow, so it cannot be written through: declare it `mut` in the signature (`mut x: T`) and pass `mut x` at every call site, or mutate an owned `x.clone()` (hello.sell) at main.blood:9:5 (expr 2)
+ --> main.blood:9:5
+  |
+9 |     item.left -= 1
+error: 1 definition(s) refused

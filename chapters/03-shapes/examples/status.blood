@@ -1,0 +1,22 @@
+namespace hello
+
+enum Status {
+    Waiting
+    Reading { page: u64 }
+    Finished
+}
+
+fn describe(s: Status) -> str {
+    match s {
+        .Waiting => "not started"
+        .Reading { page } => "on page $page"
+        .Finished => "finished"
+    }
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let now: Status = .Reading { page: 57 }
+    std.sys.Stdio.write_out("${describe(now)}\n")?
+    now = .Finished
+    std.sys.Stdio.write_out("${describe(now)}\n")?
+}

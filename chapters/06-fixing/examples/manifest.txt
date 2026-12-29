@@ -1,0 +1,16 @@
+welcome refuse live_view
+welcome_moved run
+swap refuse aliased_call_arguments
+swap_fixed run
+clone_silences run
+requeue refuse aliased_loop_source
+requeue_fixed test
+retain test
+ranked run
+case_a refuse view_escapes
+case_a_fixed run
+case_b refuse use_after_move
+case_b_fixed run
+case_c refuse live_view
+case_c_fixed run
+podium test

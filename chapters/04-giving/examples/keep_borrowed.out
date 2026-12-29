@@ -1,0 +1,6 @@
+[check] rejected convention_mismatch: takes argument 2 by `move`, but this argument is `view`; the callee keeps this argument: write `move` on it, or `.clone()` it (hello.shelve) at main.blood:4:16 (expr 2)
+ --> main.blood:4:16
+  |
+4 |     shelf.push(title)
+  hint: pass `move <arg>` to transfer ownership, or `<arg>.clone()` to keep using it (if `<arg>` is a read parameter, change it to `move` or `.clone()` it)
+error: 1 definition(s) refused

@@ -1,0 +1,9 @@
+[access] rejected use_after_move: use of moved value `title` (moved at expr 13) — `.clone()` `title` before moving it (hello:hello.main) at main.blood:10:30 (expr 22)
+  --> main.blood:10:30
+   |
+10 |     std.sys.Stdio.write_out("$title $lent\n")?
+ at main.blood:8:24 (expr 13): `title` moved here
+ --> main.blood:8:24
+  |
+8 |         lent.push(move title)
+error: 1 definition(s) refused

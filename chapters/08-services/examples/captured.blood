@@ -1,0 +1,14 @@
+namespace hello
+
+fn report(sum: u64) needs { std.sys.Stdio } fails { std.sys.IoError } {
+    std.sys.Stdio.write_out("total: $sum\n")?
+}
+
+test "report prints one line" {
+    provide { std.sys.Stdio.Capture } {
+        report(42)?
+        assert std.sys.Stdio.CaptureControl.stdout_text()? == "total: 42\n"
+    }
+}
+
+pub fn main() {}

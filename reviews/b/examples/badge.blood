@@ -1,0 +1,8 @@
+namespace hello
+
+fn badge(name: str) -> view str {
+    let text = "[$name]"
+    text[0..text.len()]
+}
+
+pub fn main() {}

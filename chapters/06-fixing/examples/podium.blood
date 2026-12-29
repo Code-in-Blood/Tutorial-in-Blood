@@ -1,0 +1,35 @@
+namespace hello
+
+struct Entry {
+    name: str
+    score: u64
+}
+
+fn add_entry(mut entries: Vec<Entry>, move name: str, score: u64) {
+    entries.push(Entry { name, score })
+}
+
+fn podium(entries: Vec<Entry>) -> Vec<str> {
+    let sorted = entries.clone()
+    sorted.sort_by { (a: Entry, b: Entry) -> Ordering => b.score.cmp(a.score) }
+    let names: Vec<str> = []
+    for e in sorted {
+        if names.len() < 3 {
+            names.push(e.name.clone())
+        }
+    }
+    names
+}
+
+test "podium leaves the entry order alone" {
+    let entries: Vec<Entry> = []
+    add_entry(mut entries, "Ada", 7)
+    add_entry(mut entries, "Grace", 9)
+    add_entry(mut entries, "Barbara", 8)
+    add_entry(mut entries, "Radia", 6)
+    assert podium(entries) == ["Grace", "Barbara", "Ada"]
+    assert entries[0].name == "Ada"
+    assert entries.len() == 4
+}
+
+pub fn main() {}

@@ -1,0 +1,7 @@
+namespace hello
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let copies: u8 = 3
+    let pages: u64 = 320
+    std.sys.Stdio.write_out("${copies * pages}\n")?
+}

@@ -1,0 +1,9 @@
+[access] rejected live_view: cannot mutate or move `songs` while view `top` borrows it (borrowed at expr 6) — finish using `top` first or `.clone()` it (hello:hello.main) at main.blood:23:5 (expr 9)
+  --> main.blood:23:5
+   |
+23 |     songs.push(Song { title: "Hejira", plays: 0 })
+ at main.blood:22:15 (expr 6): `top` borrows `songs` here
+  --> main.blood:22:15
+   |
+22 |     let top = most_played(songs)
+error: 1 definition(s) refused

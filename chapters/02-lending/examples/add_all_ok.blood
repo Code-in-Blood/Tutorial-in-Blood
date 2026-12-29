@@ -1,0 +1,15 @@
+namespace hello
+
+fn add_all(mut scores: Vec<u64>, extra: Vec<u64>) {
+    for e in extra {
+        scores.push(e)
+    }
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let scores: Vec<u64> = [7, 9]
+    let late: Vec<u64> = [5]
+    add_all(mut scores, late)
+    add_all(mut scores, late)
+    std.sys.Stdio.write_out("$scores $late\n")?
+}

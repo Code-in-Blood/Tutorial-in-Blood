@@ -1,0 +1,16 @@
+namespace hello
+
+fn merge(mut shelf: Vec<str>, move box: Vec<str>) {
+    for title in move box {
+        shelf.push(title)
+    }
+}
+
+test "everything in the box ends up on the shelf" {
+    let shelf: Vec<str> = ["Emma"]
+    let box: Vec<str> = ["Dune", "Persuasion"]
+    merge(mut shelf, move box)
+    assert shelf == ["Emma", "Dune", "Persuasion"]
+}
+
+pub fn main() {}

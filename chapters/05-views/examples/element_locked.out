@@ -1,0 +1,9 @@
+[access] rejected live_view: cannot mutate or move `books` while view `first` borrows it (borrowed at expr 9) — finish using `first` first or `.clone()` it (hello:hello.main) at main.blood:11:5 (expr 13)
+  --> main.blood:11:5
+   |
+11 |     books[1].read = 30
+ at main.blood:10:17 (expr 9): `first` borrows `books` here
+  --> main.blood:10:17
+   |
+10 |     let first = books[0]
+error: 1 definition(s) refused

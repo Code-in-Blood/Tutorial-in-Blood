@@ -1,0 +1,9 @@
+[access] rejected use_after_move: use of moved value `a` (moved at expr 3) — `.clone()` `a` before moving it (hello:hello.main) at main.blood:7:32 (expr 15)
+ --> main.blood:7:32
+  |
+7 |     std.sys.Stdio.write_out("${a.len()} ${b.len()}\n")?
+ at main.blood:5:13 (expr 3): `a` moved here
+ --> main.blood:5:13
+  |
+5 |     let b = a
+error: 1 definition(s) refused

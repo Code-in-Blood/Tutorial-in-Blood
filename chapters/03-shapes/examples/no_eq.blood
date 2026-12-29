@@ -1,0 +1,14 @@
+namespace hello
+
+enum Status {
+    Waiting
+    Reading { page: u64 }
+    Finished
+}
+
+test "a new book is waiting" {
+    let s: Status = .Waiting
+    assert s == .Waiting
+}
+
+pub fn main() {}

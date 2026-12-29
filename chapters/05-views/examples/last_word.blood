@@ -1,0 +1,21 @@
+namespace hello
+
+fn last_word(line: str) -> str {
+    let last: view str = ""
+    for word in std.text.split_views(line, " ") {
+        if word.len() > 0 {
+            last = word
+        }
+    }
+    last.to_owned()
+}
+
+test "last word, owned" {
+    let line: str = "call me Ishmael  "
+    let word = last_word(line)
+    line.push("again")
+    assert word == "Ishmael"
+    assert last_word("") == ""
+}
+
+pub fn main() {}

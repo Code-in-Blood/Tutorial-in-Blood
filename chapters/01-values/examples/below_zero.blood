@@ -1,0 +1,7 @@
+namespace hello
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let pages: u64 = 320
+    let read: u64 = 321
+    std.sys.Stdio.write_out("${pages - read} pages left\n")?
+}

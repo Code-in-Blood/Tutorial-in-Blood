@@ -1,0 +1,12 @@
+namespace hello
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let pages: Vec<u64> = [320, 96, 210]
+    let total: u64 = 0
+    for p in pages {
+        if p > 100 {
+            total += p
+        }
+    }
+    std.sys.Stdio.write_out("$total of ${pages.len()}\n")?
+}

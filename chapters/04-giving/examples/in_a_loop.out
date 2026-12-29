@@ -1,0 +1,5 @@
+[access] rejected use_after_move: use of moved value `sticker` — `.clone()` `sticker` before moving it; the value was moved once already: move it once, at its last use, or `.clone()` it before the move (hello:hello.main) at main.blood:7:28 (expr 10)
+ --> main.blood:7:28
+  |
+7 |         stickers.push(move sticker)
+error: 1 definition(s) refused

@@ -1,0 +1,13 @@
+namespace hello
+
+struct Book {
+    title: str
+    read: u64
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let book = Book { title: "Emma", read: 0 }
+    let title = book.title
+    book.read += 30
+    std.sys.Stdio.write_out("$title ${book.read}\n")?
+}

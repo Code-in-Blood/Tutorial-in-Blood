@@ -1,0 +1,9 @@
+[access] rejected live_view: cannot mutate or move `line` while view `word` borrows it (borrowed at expr 3) — finish using `word` first or `.clone()` it (hello:hello.main) at main.blood:11:5 (expr 6)
+  --> main.blood:11:5
+   |
+11 |     line.push("!")
+ at main.blood:10:16 (expr 3): `word` borrows `line` here
+  --> main.blood:10:16
+   |
+10 |     let word = first_word(line)
+error: 1 definition(s) refused

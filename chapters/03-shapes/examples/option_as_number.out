@@ -1,0 +1,5 @@
+[check] rejected type_mismatch: expected `u64`, found another type (hello.main) at main.blood:14:18 (expr 5)
+  --> main.blood:14:18
+   |
+14 |     let i: u64 = position(titles, "Emma")
+error: 1 definition(s) refused

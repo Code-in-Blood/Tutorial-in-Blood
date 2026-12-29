@@ -1,0 +1,6 @@
+hello run
+hello_test test of=hello
+changed testfail hello.greets
+misspelled refuse unbound_name
+unused_mistake refuse type_mismatch
+solution test

@@ -1,0 +1,6 @@
+query-v2 test scope=workspace
+hello.average of nothing (depth 0, Direct) native
+  fail cases=1: blood trap: division_by_zero in hello:hello.average at main.blood:8
+
+  rerun: blood test 'hello.average of nothing' --engine native
+listed=0 picked=2 executed=2 passed=1 failed=1 skipped=0 refused=0

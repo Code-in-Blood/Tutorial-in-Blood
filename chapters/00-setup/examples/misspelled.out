@@ -1,0 +1,4 @@
+[load] rejected unbound_name: gret is not bound; did you mean hello.greet? (main.blood) at main.blood:8:29
+ --> main.blood:8:29
+  |
+8 |     std.sys.Stdio.write_out(gret())?

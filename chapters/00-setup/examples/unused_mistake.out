@@ -1,0 +1,5 @@
+[check] rejected type_mismatch: expected `u64`, found `str` (hello.never_called) at main.blood:4:5 (expr 0)
+ --> main.blood:4:5
+  |
+4 |     "four"
+error: 1 definition(s) refused

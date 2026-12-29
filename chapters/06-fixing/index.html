@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fixing ownership errors · Tutorial in Blood</title>
+<meta name="description" content="A four-step method for ownership errors in Blood, telling unsafe programs from ones the compiler merely refuses, and when clone is the right fix.">
+<meta property="og:title" content="Fixing ownership errors · Tutorial in Blood">
+<meta property="og:description" content="A four-step method for ownership errors in Blood, telling unsafe programs from ones the compiler merely refuses, and when clone is the right fix.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://code-in-blood.github.io/Tutorial-in-Blood/chapters/06-fixing/">
+<link rel="canonical" href="https://code-in-blood.github.io/Tutorial-in-Blood/chapters/06-fixing/">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+<script src="../../assets/course.js" defer></script>
+<noscript><style>.why[hidden]{display:block!important}form button{display:none}</style></noscript>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top"><a class="name" href="../../">Tutorial in Blood</a>
+<nav aria-label="Site"><a href="#contents">Contents</a><a href="../../about/">About</a><a href="https://blood-lang.org/">Blood</a></nav></header>
+<div class="layout">
+<main id="main">
+<p class="kicker">Chapter 6</p><h1>Fixing ownership errors</h1>
+<p class="lede">You know the rules. This chapter is about what to do when a program you care about breaks one of them.</p>
+<div class="recall"><p class="lead">From memory, before you open the answers</p><details><summary>Where does the borrow made by <code>let first = names[0]</code> end?</summary><p>At the last line that uses <code>first</code>.</p></details><details><summary>A function builds some text and wants to return part of it as a <code>view str</code>. What will the compiler say, and why?</summary><p><code>view_escapes</code>. The text belongs to the function and is gone once it returns.</p></details><details><summary><code>let b = books[0]</code>, then <code>b.read = 30</code>. What does <code>books[0].read</code> hold now?</summary><p>What it held before. The assignment went to a private copy.</p></details><details><summary>A signature says <code>mut log: Vec&lt;str&gt;, move note: str</code>. Which variable does the caller still have afterwards?</summary><p><code>log</code>, possibly changed. <code>note</code> was given away.</p></details></div>
+<p>When researchers asked people learning Rust to repair functions that the compiler had refused, most could say why it was refused, but fewer than half of the repairs were right. Some used <code>.clone()</code> in a way that satisfied the compiler and gave a function that did the wrong thing (<a href="https://doi.org/10.1145/3622841">Crichton and others, 2023</a>). That was Rust, but Blood's rules are similar enough to take the lesson.</p>
+<p>So work out what is wrong before changing anything. Four questions are enough, and the rest of this chapter asks them in the same order every time.</p>
+<ol><li><strong>Who owns it?</strong> Find the variable, field or list that the value belongs to.</li><li><strong>Who is borrowing it?</strong> The message names the view, or the call that borrows.</li><li><strong>Where is the last use?</strong> Draw the bar from chapter 5.</li><li><strong>What did you want to happen?</strong> Choose the fix that says that.</li></ol>
+<h2 id="worked-example-a-queue">Worked example: a queue</h2>
+<figure class="listing"><figcaption><span>main.blood</span><a href="examples/welcome.blood">whole file</a></figcaption><pre tabindex="0"><code><span class="ln"><span class="kw">namespace</span> hello</span>
+<span class="ln"></span>
+<span class="ln"><span class="kw">pub</span> <span class="kw">fn</span> main() <span class="kw">needs</span> { std.sys.Stdio } <span class="kw">fails</span> { std.sys.IoError } {</span>
+<span class="ln">    <span class="kw">let</span> queue: Vec&lt;str&gt; = [<span class="str">"Ada"</span>, <span class="str">"Grace"</span>]</span>
+<span class="ln">    <span class="kw">let</span> next = queue[<span class="num">0</span>]</span>
+<span class="ln">    queue.push(<span class="str">"Barbara"</span>)</span>
+<span class="ln">    std.sys.Stdio.write_out(<span class="str">"$next is next of ${queue.len()}\n"</span>)?</span>
+<span class="ln">}</span></code></pre></figure>
+<figure class="term"><figcaption><span>$ blood check</span></figcaption><pre tabindex="0">[access] rejected live_view: cannot mutate or move `queue` while view `next` borrows it (borrowed at expr 5) — finish using `next` first or `.clone()` it (hello:hello.main) at main.blood:6:5 (expr 9)
+ --&gt; main.blood:6:5
+  |
+6 |     queue.push("Barbara")
+ at main.blood:5:16 (expr 5): `next` borrows `queue` here
+ --&gt; main.blood:5:16
+  |
+5 |     let next = queue[0]
+error: 1 definition(s) refused</pre></figure>
+<p><strong>Who owns it?</strong> <code>queue</code> owns the names.</p>
+<p><strong>Who is borrowing it?</strong> <code>next</code>, a view of the first one, made on line 5.</p>
+<p><strong>Where is the last use?</strong> On line 7. The push on line 6 lies between the two.</p>
+<p><strong>What did you want to happen?</strong> Print the name at the front, along with the length after someone has joined. The name doesn't have to be looked up before the push, so make the view later:</p>
+<figure class="listing"><figcaption><span>main.blood</span><a href="examples/welcome_moved.blood">whole file</a></figcaption><pre tabindex="0"><code><span class="ln"><span class="kw">namespace</span> hello</span>
+<span class="ln"></span>
+<span class="ln"><span class="kw">pub</span> <span class="kw">fn</span> main() <span class="kw">needs</span> { std.sys.Stdio } <span class="kw">fails</span> { std.sys.IoError } {</span>
+<span class="ln">    <span class="kw">let</span> queue: Vec&lt;str&gt; = [<span class="str">"Ada"</span>, <span class="str">"Grace"</span>]</span>
+<span class="ln">    queue.push(<span class="str">"Barbara"</span>)</span>
+<span class="ln">    <span class="kw">let</span> next = queue[<span class="num">0</span>]</span>
+<span class="ln">    std.sys.Stdio.write_out(<span class="str">"$next is next of ${queue.len()}\n"</span>)?</span>
+<span class="ln">}</span></code></pre></figure>
+<figure class="term"><figcaption><span>$ blood run</span></figcaption><pre tabindex="0">Ada is next of 3</pre></figure>
+<p>This fix costs nothing and changes no signature. <code>queue[0].clone()</code> would have worked as well, at the price of a copy the program has no use for. Moving a line is the first thing to try whenever a view is involved.</p>
+<h2 id="unsafe-or-only-refused">Unsafe, or only refused</h2>
+<p>The queue program was unsafe. With a full list, the push would have left <code>next</code> looking at old memory. Compare it with this one, which trades two scores:</p>
+<figure class="listing"><figcaption><span>main.blood</span><a href="examples/swap.blood">whole file</a></figcaption><pre tabindex="0"><code><span class="ln"><span class="kw">namespace</span> hello</span>
+<span class="ln"></span>
+<span class="ln"><span class="kw">fn</span> trade(<span class="kw">mut</span> a: u64, <span class="kw">mut</span> b: u64) {</span>
+<span class="ln">    <span class="kw">let</span> old = a</span>
+<span class="ln">    a = b</span>
+<span class="ln">    b = old</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln"><span class="kw">pub</span> <span class="kw">fn</span> main() <span class="kw">needs</span> { std.sys.Stdio } <span class="kw">fails</span> { std.sys.IoError } {</span>
+<span class="ln">    <span class="kw">let</span> scores: Vec&lt;u64&gt; = [<span class="num">7</span>, <span class="num">9</span>]</span>
+<span class="ln">    trade(<span class="kw">mut</span> scores[<span class="num">0</span>], <span class="kw">mut</span> scores[<span class="num">1</span>])</span>
+<span class="ln">    std.sys.Stdio.write_out(<span class="str">"$scores\n"</span>)?</span>
+<span class="ln">}</span></code></pre></figure>
+<figure class="term"><figcaption><span>$ blood check</span></figcaption><pre tabindex="0">[access] rejected aliased_call_arguments: argument 2 uses the same place argument 1 lends `mut` — pass two disjoint places, or `.clone()` the read side before the call; two arguments of this call reach the same `mut` owner: compute one into a local first (`let n = c.ns.clone(); f(mut c, move n)`) (hello:hello.main) at main.blood:11:5 (expr 5)
+  --&gt; main.blood:11:5
+   |
+11 |     trade(mut scores[0], mut scores[1])
+error: 1 definition(s) refused</pre></figure>
+<form class="quiz" id="q1"><fieldset><legend>Unsafe or only refused?</legend><p>What would happen if the compiler let this call through?</p><div class="opt"><label><input type="radio" name="q1" value="0"><span>One parameter could be left looking at memory the list has given back.</span></label><p class="why" hidden><strong>Not this one.</strong> Nothing here can make the list move. <code>trade</code> can only write to the two numbers it was lent.</p></div><div class="opt"><label><input type="radio" name="q1" value="1"><span>Both scores would end up as 9.</span></label><p class="why" hidden><strong>Not this one.</strong> <code>old</code> keeps the first number while the second is written. You can trace it by hand.</p></div><div class="opt"><label><input type="radio" name="q1" value="2" data-right><span>It would work, and print <code>[9, 7]</code>.</span></label><p class="why" hidden><strong>Right.</strong> The two elements are different places. The compiler sees two <code>mut</code> borrows of <code>scores</code> and does not compare the positions, so it refuses.</p></div><div class="opt"><label><input type="radio" name="q1" value="3"><span>It would trap, because a list can't be lent twice.</span></label><p class="why" hidden><strong>Not this one.</strong> Borrows are checked before the program runs. Nothing checks them while it is running.</p></div><button type="submit">Check answer</button><div class="fb" role="status"></div></fieldset></form>
+<p>The compiler has to answer for every program, and some questions it can't settle. <code>trade(mut scores[i], mut scores[j])</code> is fine when <code>i</code> and <code>j</code> differ and not when they are equal, and in general it can't know. So it refuses anything it can't show to be safe. Being refused means one of two things:</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Table"><table><thead><tr><th scope="col"></th><th scope="col">Unsafe</th><th scope="col">Only refused</th></tr></thead><tbody><tr><td>What would happen</td><td>A view would be used after its memory was given back or changed</td><td>Nothing bad</td></tr><tr><td>What you need</td><td>A different order, a different signature or a separate value</td><td>Another way to write the same thing</td></tr><tr><td>Seen in</td><td><code>welcome</code>, <code>escape</code> in chapter 5</td><td><code>swap</code>, <code>element_locked</code> in chapter 5</td></tr></tbody></table></div>
+<p>For the second kind, look for an operation that does the whole job in one call. Lists have <code>swap</code>:</p>
+<figure class="listing"><figcaption><span>main.blood</span><a href="examples/swap_fixed.blood">whole file</a></figcaption><pre tabindex="0"><code><span class="ln"><span class="kw">namespace</span> hello</span>
+<span class="ln"></span>
+<span class="ln"><span class="kw">pub</span> <span class="kw">fn</span> main() <span class="kw">needs</span> { std.sys.Stdio } <span class="kw">fails</span> { std.sys.IoError } {</span>
+<span class="ln">    <span class="kw">let</span> scores: Vec&lt;u64&gt; = [<span class="num">7</span>, <span class="num">9</span>]</span>
+<span class="ln">    scores.swap(<span class="num">0</span>, <span class="num">1</span>)</span>
+<span class="ln">    std.sys.Stdio.write_out(<span class="str">"$scores\n"</span>)?</span>
+<span class="ln">}</span></code></pre></figure>
+<figure class="term"><figcaption><span>$ blood run</span></figcaption><pre tabindex="0">[9, 7]</pre></figure>
+<p>It borrows the list once and gets the two positions as plain numbers.</p>
+<h2 id="changing-a-list-you-are-walking-through">Changing a list you are walking through</h2>
+<p>Finished tasks that repeat should go back on the list:</p>
+<figure class="listing"><figcaption><span>main.blood, part</span><a href="examples/requeue.blood">whole file</a></figcaption><pre tabindex="0" style="counter-reset:ln 2"><code><span class="ln"><span class="kw">struct</span> Task {</span>
+<span class="ln">    name: str</span>
+<span class="ln">    done: bool</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln"><span class="kw">fn</span> repeat_done(<span class="kw">mut</span> tasks: Vec&lt;Task&gt;) {</span>
+<span class="ln">    <span class="kw">for</span> t <span class="kw">in</span> tasks {</span>
+<span class="ln">        <span class="kw">if</span> t.done {</span>
+<span class="ln">            tasks.push(Task { name: t.name.clone(), done: <span class="kw">false</span> })</span>
+<span class="ln">        }</span>
+<span class="ln">    }</span>
+<span class="ln">}</span></code></pre></figure>
+<figure class="term"><figcaption><span>$ blood check</span></figcaption><pre tabindex="0">[access] rejected aliased_loop_source: cannot mutate `tasks` while iterating over it (borrowed at expr 1) — collect edits or iterate over a `.clone()` (hello:hello.repeat_done) at main.blood:11:13 (expr 5)
+  --&gt; main.blood:11:13
+   |
+11 |             tasks.push(Task { name: t.name.clone(), done: false })
+ at main.blood:9:14 (expr 1): borrows `tasks` here
+ --&gt; main.blood:9:14
+  |
+9 |     for t in tasks {
+error: 1 definition(s) refused</pre></figure>
+<p>The owner is <code>tasks</code>. The loop is borrowing it, and its last use is the last time round, so every line in the body is inside the bar. You can't move the push out, because it needs <code>t</code>. What you wanted, though, was to add tasks to the list as it stood before the loop. Say that by collecting them first:</p>
+<figure class="listing"><figcaption><span>main.blood, part</span><a href="examples/requeue_fixed.blood">whole file</a></figcaption><pre tabindex="0" style="counter-reset:ln 2"><code><span class="ln"><span class="kw">struct</span> Task {</span>
+<span class="ln">    name: str</span>
+<span class="ln">    done: bool</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln"><span class="kw">fn</span> repeat_done(<span class="kw">mut</span> tasks: Vec&lt;Task&gt;) {</span>
+<span class="ln">    <span class="kw">let</span> again: Vec&lt;Task&gt; = []</span>
+<span class="ln">    <span class="kw">for</span> t <span class="kw">in</span> tasks {</span>
+<span class="ln">        <span class="kw">if</span> t.done {</span>
+<span class="ln">            again.push(Task { name: t.name.clone(), done: <span class="kw">false</span> })</span>
+<span class="ln">        }</span>
+<span class="ln">    }</span>
+<span class="ln">    <span class="kw">for</span> t <span class="kw">in</span> <span class="kw">move</span> again {</span>
+<span class="ln">        tasks.push(t)</span>
+<span class="ln">    }</span>
+<span class="ln">}</span></code></pre></figure>
+<p>By the second loop the borrow of the first is over. <code>again</code> is not needed afterwards, so <code>for t in move again</code> gives its tasks away and only the names are cloned.</p>
+<p>Removing things has a ready-made operation, <code>retain</code>, which keeps the elements that pass a test:</p>
+<figure class="listing"><figcaption><span>main.blood, part</span><a href="examples/retain.blood">whole file</a></figcaption><pre tabindex="0" style="counter-reset:ln 2"><code><span class="ln"><span class="kw">struct</span> Task {</span>
+<span class="ln">    name: str</span>
+<span class="ln">    done: bool</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln"><span class="kw">fn</span> prune(<span class="kw">mut</span> tasks: Vec&lt;Task&gt;) {</span>
+<span class="ln">    tasks.retain { t =&gt; !t.done }</span>
+<span class="ln">}</span></code></pre></figure>
+<p>The part in braces after <code>retain</code> is a <strong>closure</strong>, a small function without a name, like Python's <code>lambda t: not t.done</code>. The name before <code>=&gt;</code> is its parameter, and what follows is its result. <code>retain</code> calls it once for each task.</p>
+<h2 id="when-a-clone-is-wrong-and-when-it-is-right">When a clone is wrong, and when it is right</h2>
+<form class="predict" id="p2"><fieldset><legend>Predict the output</legend><p>The first version of <code>add_bonus</code> changed <code>scores</code> and was refused with <code>cannot_mutate_immutable_borrow</code>. The message mentioned that you could change a clone, so someone did.</p>
+<figure class="listing"><figcaption><span>main.blood</span><a href="examples/clone_silences.blood">whole file</a></figcaption><pre tabindex="0"><code><span class="ln"><span class="kw">namespace</span> hello</span>
+<span class="ln"></span>
+<span class="ln"><span class="kw">fn</span> add_bonus(scores: Vec&lt;u64&gt;, bonus: u64) {</span>
+<span class="ln">    <span class="kw">let</span> mine = scores.clone()</span>
+<span class="ln">    <span class="kw">for</span> s <span class="kw">in</span> <span class="kw">mut</span> mine {</span>
+<span class="ln">        s += bonus</span>
+<span class="ln">    }</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln"><span class="kw">pub</span> <span class="kw">fn</span> main() <span class="kw">needs</span> { std.sys.Stdio } <span class="kw">fails</span> { std.sys.IoError } {</span>
+<span class="ln">    <span class="kw">let</span> scores: Vec&lt;u64&gt; = [<span class="num">7</span>, <span class="num">9</span>]</span>
+<span class="ln">    add_bonus(scores, <span class="num">10</span>)</span>
+<span class="ln">    std.sys.Stdio.write_out(<span class="str">"$scores\n"</span>)?</span>
+<span class="ln">}</span></code></pre></figure><label for="p2-in">What does it print?</label><textarea id="p2-in" rows="2" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea><ul class="known" hidden><li data-is="[17, 19]">That is what was wanted. The loop changes <code>mine</code>, a separate list, and it is thrown away when the function ends.</li></ul><button type="submit">Check prediction</button><div class="fb" role="status"></div></fieldset><details><summary>Show the real output</summary><figure class="term"><figcaption><span>$ blood run</span></figcaption><pre tabindex="0">[7, 9]</pre></figure></details></form>
+<p>It compiles, it runs, and the bonus is lost. The fourth question would have caught it. The caller's list was supposed to change, so the function has to borrow it with <code>mut</code>, and the call has to say so.</p>
+<p>A clone is right when you really do want a second, independent value. Here the ranking must not disturb the order in which people entered:</p>
+<figure class="listing"><figcaption><span>main.blood</span><a href="examples/ranked.blood">whole file</a></figcaption><pre tabindex="0"><code><span class="ln"><span class="kw">namespace</span> hello</span>
+<span class="ln"></span>
+<span class="ln"><span class="kw">struct</span> Entry {</span>
+<span class="ln">    name: str</span>
+<span class="ln">    score: u64</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln"><span class="kw">fn</span> ranked(entries: Vec&lt;Entry&gt;) -&gt; Vec&lt;Entry&gt; {</span>
+<span class="ln">    <span class="kw">let</span> sorted = entries.clone()</span>
+<span class="ln">    sorted.sort_by { (a: Entry, b: Entry) -&gt; Ordering =&gt; b.score.cmp(a.score) }</span>
+<span class="ln">    sorted</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln"><span class="kw">pub</span> <span class="kw">fn</span> main() <span class="kw">needs</span> { std.sys.Stdio } <span class="kw">fails</span> { std.sys.IoError } {</span>
+<span class="ln">    <span class="kw">let</span> entries: Vec&lt;Entry&gt; = [</span>
+<span class="ln">        Entry { name: <span class="str">"Ada"</span>, score: <span class="num">7</span> },</span>
+<span class="ln">        Entry { name: <span class="str">"Grace"</span>, score: <span class="num">9</span> },</span>
+<span class="ln">    ]</span>
+<span class="ln">    <span class="kw">for</span> e <span class="kw">in</span> ranked(entries) {</span>
+<span class="ln">        std.sys.Stdio.write_out(<span class="str">"${e.name} "</span>)?</span>
+<span class="ln">    }</span>
+<span class="ln">    std.sys.Stdio.write_out(<span class="str">"| first to enter: ${entries[0].name}\n"</span>)?</span>
+<span class="ln">}</span></code></pre></figure>
+<figure class="term"><figcaption><span>$ blood run</span></figcaption><pre tabindex="0">Grace Ada | first to enter: Ada</pre></figure>
+<p><code>sort_by</code> puts the list itself in a new order, so sorting <code>entries</code> would lose the original one. The closure takes two entries and says which comes first: <code>b.score.cmp(a.score)</code> compares the scores, and naming <code>b</code> first puts the highest at the top. With two parameters, a closure needs their types and the type of its result, <code>Ordering</code>.</p>
+<form class="quiz" id="q3"><fieldset><legend>Choose a fix</legend><p><code>report</code> only prints the entries. A colleague's version starts with <code>let mine = entries.clone()</code>, "to be on the safe side". What do you say?</p><div class="opt"><label><input type="radio" name="q3" value="0"><span>Keep it. A clone can never do any harm.</span></label><p class="why" hidden><strong>Not this one.</strong> It can hide a lost change, as above, and it copies every name for nothing.</p></div><div class="opt"><label><input type="radio" name="q3" value="1" data-right><span>Take it out. A read borrow already guarantees that <code>report</code> can't change the list.</span></label><p class="why" hidden><strong>Right.</strong> The signature does the job that the clone was meant to do, at no cost.</p></div><div class="opt"><label><input type="radio" name="q3" value="2"><span>Replace it with <code>move</code>, which is cheaper.</span></label><p class="why" hidden><strong>Not this one.</strong> Then the caller would lose the list because it was printed.</p></div><div class="opt"><label><input type="radio" name="q3" value="3"><span>Replace it with <code>mut</code>, so that no one else can use the list meanwhile.</span></label><p class="why" hidden><strong>Not this one.</strong> Every caller would then see <code>mut</code> and expect a change that never comes.</p></div><button type="submit">Check answer</button><div class="fb" role="status"></div></fieldset></form>
+<h2 id="three-to-repair">Three to repair</h2>
+<p>Work through the four questions before you open an answer. For each program, also say whether it was unsafe or only refused.</p>
+<section class="try" aria-label="Exercise: Repair 1: a greeting"><h3>Repair 1: a greeting</h3><figure class="listing"><figcaption><span>main.blood</span><a href="examples/case_a.blood">whole file</a></figcaption><pre tabindex="0"><code><span class="ln"><span class="kw">namespace</span> hello</span>
+<span class="ln"></span>
+<span class="ln"><span class="kw">fn</span> greeting(name: str) -&gt; <span class="kw">view</span> str {</span>
+<span class="ln">    <span class="kw">let</span> text = <span class="str">"Hello, $name!"</span></span>
+<span class="ln">    text[<span class="num">0..</span>text.len()]</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln"><span class="kw">pub</span> <span class="kw">fn</span> main() <span class="kw">needs</span> { std.sys.Stdio } <span class="kw">fails</span> { std.sys.IoError } {</span>
+<span class="ln">    std.sys.Stdio.write_out(<span class="str">"${greeting("Ada")}\n"</span>)?</span>
+<span class="ln">}</span></code></pre></figure>
+<figure class="term"><figcaption><span>$ blood check</span></figcaption><pre tabindex="0">[access] rejected view_escapes: borrowed view (borrowed at expr 12) (hello:hello.greeting) at main.blood:5:5 (expr 11)
+ --&gt; main.blood:5:5
+  |
+5 |     text[0..text.len()]
+ at main.blood:5:5 (expr 12): borrows `text` here
+ --&gt; main.blood:5:5
+  |
+5 |     text[0..text.len()]
+  hint: the view borrows local `text` past its scope: write `.clone()` where the view is kept (a local cannot escape via `from`), or `move` `text` if it is owned, or declare `from {}` on the service or trait op when its result owns what it returns
+error: 1 definition(s) refused</pre></figure>
+<details class="hint"><summary>Hint</summary><p>Who owns <code>text</code> when <code>main</code> gets the result?</p></details>
+<details class="solution"><summary>One solution</summary><p><code>greeting</code> owns <code>text</code>, the result is a view of it, and the last use is in <code>main</code>, after the owner has gone. This one was unsafe, and no order of lines helps. You wanted a new piece of text, so hand over the whole value:</p>
+<figure class="listing"><figcaption><span>main.blood, part</span><a href="examples/case_a_fixed.blood">whole file</a></figcaption><pre tabindex="0" style="counter-reset:ln 2"><code><span class="ln"><span class="kw">fn</span> greeting(name: str) -&gt; str {</span>
+<span class="ln">    <span class="str">"Hello, $name!"</span></span>
+<span class="ln">}</span></code></pre></figure>
+<p><code>text[0..text.len()].clone()</code> compiles too. It builds the text, copies it and throws the first one away.</p></details></section>
+<section class="try" aria-label="Exercise: Repair 2: an order"><h3>Repair 2: an order</h3><figure class="listing"><figcaption><span>main.blood</span><a href="examples/case_b.blood">whole file</a></figcaption><pre tabindex="0"><code><span class="ln"><span class="kw">namespace</span> hello</span>
+<span class="ln"></span>
+<span class="ln"><span class="kw">struct</span> Order {</span>
+<span class="ln">    item: str</span>
+<span class="ln">    count: u64</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln"><span class="kw">fn</span> describe(<span class="kw">move</span> order: Order) -&gt; str {</span>
+<span class="ln">    <span class="str">"${order.count} x ${order.item}"</span></span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln"><span class="kw">pub</span> <span class="kw">fn</span> main() <span class="kw">needs</span> { std.sys.Stdio } <span class="kw">fails</span> { std.sys.IoError } {</span>
+<span class="ln">    <span class="kw">let</span> order = Order { item: <span class="str">"ink"</span>, count: <span class="num">3</span> }</span>
+<span class="ln">    std.sys.Stdio.write_out(<span class="str">"${describe(move order)}\n"</span>)?</span>
+<span class="ln">    std.sys.Stdio.write_out(<span class="str">"packing ${order.count}\n"</span>)?</span>
+<span class="ln">}</span></code></pre></figure>
+<figure class="term"><figcaption><span>$ blood check</span></figcaption><pre tabindex="0">[access] rejected use_after_move: use of moved value `order` (moved at expr 13) — `.clone()` `order` before moving it (hello:hello.main) at main.blood:15:40 (expr 26)
+  --&gt; main.blood:15:40
+   |
+15 |     std.sys.Stdio.write_out("packing ${order.count}\n")?
+ at main.blood:14:46 (expr 13): `order` moved here
+  --&gt; main.blood:14:46
+   |
+14 |     std.sys.Stdio.write_out("${describe(move order)}\n")?
+error: 1 definition(s) refused</pre></figure>
+<details class="hint"><summary>Hint</summary><p>The message suggests a clone. Before you agree, look at what <code>describe</code> does with the order.</p></details>
+<details class="solution"><summary>One solution</summary><p><code>describe</code> only reads the order, so it had no reason to own it. The mistake is in the signature:</p>
+<figure class="listing"><figcaption><span>main.blood, part</span><a href="examples/case_b_fixed.blood">whole file</a></figcaption><pre tabindex="0" style="counter-reset:ln 7"><code><span class="ln"><span class="kw">fn</span> describe(order: Order) -&gt; str {</span>
+<span class="ln">    <span class="str">"${order.count} x ${order.item}"</span></span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln"><span class="kw">pub</span> <span class="kw">fn</span> main() <span class="kw">needs</span> { std.sys.Stdio } <span class="kw">fails</span> { std.sys.IoError } {</span>
+<span class="ln">    <span class="kw">let</span> order = Order { item: <span class="str">"ink"</span>, count: <span class="num">3</span> }</span>
+<span class="ln">    std.sys.Stdio.write_out(<span class="str">"${describe(order)}\n"</span>)?</span>
+<span class="ln">    std.sys.Stdio.write_out(<span class="str">"packing ${order.count}\n"</span>)?</span>
+<span class="ln">}</span></code></pre></figure>
+<p>With <code>move</code>, using <code>order</code> afterwards was a real error, since <code>describe</code> had finished with it and its text was given back. Cloning the order at the call would repair this program and leave the same surprise for the next caller.</p></details></section>
+<section class="try" aria-label="Exercise: Repair 3: two books"><h3>Repair 3: two books</h3><figure class="listing"><figcaption><span>main.blood</span><a href="examples/case_c.blood">whole file</a></figcaption><pre tabindex="0"><code><span class="ln"><span class="kw">namespace</span> hello</span>
+<span class="ln"></span>
+<span class="ln"><span class="kw">struct</span> Book {</span>
+<span class="ln">    title: str</span>
+<span class="ln">    read: u64</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln"><span class="kw">pub</span> <span class="kw">fn</span> main() <span class="kw">needs</span> { std.sys.Stdio } <span class="kw">fails</span> { std.sys.IoError } {</span>
+<span class="ln">    <span class="kw">let</span> books: Vec&lt;Book&gt; = [Book { title: <span class="str">"Emma"</span>, read: <span class="num">0</span> }, Book { title: <span class="str">"Dune"</span>, read: <span class="num">0</span> }]</span>
+<span class="ln">    <span class="kw">let</span> emma = books[<span class="num">0</span>]</span>
+<span class="ln">    <span class="kw">let</span> dune = books[<span class="num">1</span>]</span>
+<span class="ln">    books[<span class="num">1</span>].read = <span class="num">30</span></span>
+<span class="ln">    std.sys.Stdio.write_out(<span class="str">"${emma.title}, ${dune.title}\n"</span>)?</span>
+<span class="ln">}</span></code></pre></figure>
+<figure class="term"><figcaption><span>$ blood check</span></figcaption><pre tabindex="0">[access] rejected live_view: cannot mutate or move `books` while view `emma` borrows it (borrowed at expr 9) — finish using `emma` first or `.clone()` it (hello:hello.main) at main.blood:12:5 (expr 17)
+  --&gt; main.blood:12:5
+   |
+12 |     books[1].read = 30
+ at main.blood:10:16 (expr 9): `emma` borrows `books` here
+  --&gt; main.blood:10:16
+   |
+10 |     let emma = books[0]
+error: 1 definition(s) refused</pre></figure>
+<details class="hint"><summary>Hint</summary><p>Which of the two views does the message mention, and would the write have harmed it? What about the other one?</p></details>
+<details class="solution"><summary>One solution</summary><p><code>books</code> is the owner, and <code>emma</code> and <code>dune</code> both borrow it until the last line. The write changes a number inside the second book. No text moves, and only titles are read afterwards, so it was only refused. The views don't have to exist yet when the write happens:</p>
+<figure class="listing"><figcaption><span>main.blood, part</span><a href="examples/case_c_fixed.blood">whole file</a></figcaption><pre tabindex="0" style="counter-reset:ln 7"><code><span class="ln"><span class="kw">pub</span> <span class="kw">fn</span> main() <span class="kw">needs</span> { std.sys.Stdio } <span class="kw">fails</span> { std.sys.IoError } {</span>
+<span class="ln">    <span class="kw">let</span> books: Vec&lt;Book&gt; = [Book { title: <span class="str">"Emma"</span>, read: <span class="num">0</span> }, Book { title: <span class="str">"Dune"</span>, read: <span class="num">0</span> }]</span>
+<span class="ln">    books[<span class="num">1</span>].read = <span class="num">30</span></span>
+<span class="ln">    <span class="kw">let</span> emma = books[<span class="num">0</span>]</span>
+<span class="ln">    <span class="kw">let</span> dune = books[<span class="num">1</span>]</span>
+<span class="ln">    std.sys.Stdio.write_out(<span class="str">"${emma.title}, ${dune.title}\n"</span>)?</span>
+<span class="ln">}</span></code></pre></figure>
+<p>If you clone only <code>emma</code>, because that is the one the message names, the next check reports <code>dune</code>.</p></details></section>
+<section class="try" aria-label="Exercise: Write it: a podium"><h3>Write it: a podium</h3><p>Write two functions. <code>add_entry</code> puts a name and a score at the end of a list of entries. <code>podium</code> gives the names of the three best, in order, as a <code>Vec&lt;str&gt;</code> that the caller can keep. The list must stay in the order people entered. Decide on each parameter before you write a body.</p>
+<details class="hint"><summary>Hint 1</summary><p>Which of the two functions keeps something it is given? Which one changes the list?</p></details>
+<details class="hint"><summary>Hint 2</summary><p><code>podium</code> needs a sorted copy, as in <code>ranked</code>. The names it returns must not be views of that copy, because the copy ends with the function.</p></details>
+<details class="solution"><summary>One solution</summary><figure class="listing"><figcaption><span>main.blood</span><a href="examples/podium.blood">whole file</a></figcaption><pre tabindex="0"><code><span class="ln"><span class="kw">namespace</span> hello</span>
+<span class="ln"></span>
+<span class="ln"><span class="kw">struct</span> Entry {</span>
+<span class="ln">    name: str</span>
+<span class="ln">    score: u64</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln"><span class="kw">fn</span> add_entry(<span class="kw">mut</span> entries: Vec&lt;Entry&gt;, <span class="kw">move</span> name: str, score: u64) {</span>
+<span class="ln">    entries.push(Entry { name, score })</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln"><span class="kw">fn</span> podium(entries: Vec&lt;Entry&gt;) -&gt; Vec&lt;str&gt; {</span>
+<span class="ln">    <span class="kw">let</span> sorted = entries.clone()</span>
+<span class="ln">    sorted.sort_by { (a: Entry, b: Entry) -&gt; Ordering =&gt; b.score.cmp(a.score) }</span>
+<span class="ln">    <span class="kw">let</span> names: Vec&lt;str&gt; = []</span>
+<span class="ln">    <span class="kw">for</span> e <span class="kw">in</span> sorted {</span>
+<span class="ln">        <span class="kw">if</span> names.len() &lt; <span class="num">3</span> {</span>
+<span class="ln">            names.push(e.name.clone())</span>
+<span class="ln">        }</span>
+<span class="ln">    }</span>
+<span class="ln">    names</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln"><span class="kw">test</span> <span class="str">"podium leaves the entry order alone"</span> {</span>
+<span class="ln">    <span class="kw">let</span> entries: Vec&lt;Entry&gt; = []</span>
+<span class="ln">    add_entry(<span class="kw">mut</span> entries, <span class="str">"Ada"</span>, <span class="num">7</span>)</span>
+<span class="ln">    add_entry(<span class="kw">mut</span> entries, <span class="str">"Grace"</span>, <span class="num">9</span>)</span>
+<span class="ln">    add_entry(<span class="kw">mut</span> entries, <span class="str">"Barbara"</span>, <span class="num">8</span>)</span>
+<span class="ln">    add_entry(<span class="kw">mut</span> entries, <span class="str">"Radia"</span>, <span class="num">6</span>)</span>
+<span class="ln">    <span class="kw">assert</span> podium(entries) == [<span class="str">"Grace"</span>, <span class="str">"Barbara"</span>, <span class="str">"Ada"</span>]</span>
+<span class="ln">    <span class="kw">assert</span> entries[<span class="num">0</span>].name == <span class="str">"Ada"</span></span>
+<span class="ln">    <span class="kw">assert</span> entries.len() == <span class="num">4</span></span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln"><span class="kw">pub</span> <span class="kw">fn</span> main() {}</span></code></pre></figure>
+<p>There are two clones here. The first keeps the order of entry, and the second lets the names outlive <code>sorted</code>. <code>Entry { name, score }</code> is short for <code>Entry { name: name, score: score }</code>.</p></details></section>
+<h2 id="what-acceptance-does-not-prove">What acceptance does not prove</h2>
+<p>The checker is young, and Blood's authors say that it <a href="https://github.com/anomalyco/blood/blob/v0.0.26/.github/SECURITY.md#what-blood-does-and-doesnt-protect">still accepts some unsafe programs</a>. They ask you to report code that crashes or corrupts memory without using any unsafe features. So treat a refusal as information, and acceptance as good evidence rather than proof. The habit of naming the owner and drawing the bar is useful even where the compiler says nothing.</p>
+<p><a href="../../reviews/b/">Review B</a> mixes lending, giving and looking. Leave a day before you try it.</p>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" class="prev" href="../../chapters/05-views/"><span>Previous</span> 5. Looking inside a value</a><a rel="next" class="next" href="../../reviews/b/"><span>Next</span> Review B: Chapters 2 to 6</a></nav>
+</main>
+<nav class="contents" id="contents" aria-label="Course contents"><h2>Contents</h2><ol><li><a href="../../chapters/00-setup/">0. Set up and run</a></li><li><a href="../../chapters/01-values/">1. Values and tests</a></li><li><a href="../../chapters/02-lending/">2. Lending a value</a></li><li><a href="../../chapters/03-shapes/">3. Shapes of data</a></li><li class="rev"><a href="../../reviews/a/">Review A: Chapters 0 to 3</a></li><li><a href="../../chapters/04-giving/">4. Giving a value away</a></li><li><a href="../../chapters/05-views/">5. Looking inside a value</a></li><li><a href="../../chapters/06-fixing/" aria-current="page">6. Fixing ownership errors</a><ol><li><a href="#worked-example-a-queue">Worked example: a queue</a></li><li><a href="#unsafe-or-only-refused">Unsafe, or only refused</a></li><li><a href="#changing-a-list-you-are-walking-through">Changing a list you are walking through</a></li><li><a href="#when-a-clone-is-wrong-and-when-it-is-right">When a clone is wrong, and when it is right</a></li><li><a href="#three-to-repair">Three to repair</a></li><li><a href="#what-acceptance-does-not-prove">What acceptance does not prove</a></li></ol></li><li class="rev"><a href="../../reviews/b/">Review B: Chapters 2 to 6</a></li><li><a href="../../chapters/07-failures/">7. When things fail</a></li><li><a href="../../chapters/08-services/">8. Asking for services</a></li><li><a href="../../chapters/09-word-counter/">9. Build the word counter</a></li><li class="rev"><a href="../../reviews/c/">Review C: The whole course</a></li></ol></nav>
+</div>
+<footer class="foot">
+<p>Blood is made by <a href="https://github.com/anomalyco/blood">the Blood project</a> and published under the MIT license. This is an independent tutorial about it, not an official Blood resource. Its examples were run with Blood 0.0.26.</p>
+<p><a href="https://github.com/anomalyco/blood">Blood on GitHub</a> · <a href="https://blood-lang.org/">blood-lang.org</a> · <a href="https://github.com/Code-in-Blood/Tutorial-in-Blood">Source of this tutorial</a> · Text under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
+</footer>
+</body>
+</html>

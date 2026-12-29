@@ -1,0 +1,13 @@
+namespace hello
+
+fn number(text: str) -> u64 {
+    try {
+        std.num.parse_u64(text)?
+    } catch {
+        std.Malformed { .. } => 0
+    }
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    std.sys.Stdio.write_out("${number("42")}\n")?
+}

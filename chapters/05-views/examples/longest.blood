@@ -1,0 +1,21 @@
+namespace hello
+
+fn longest(words: Vec<str>) -> view str {
+    let best: view str = ""
+    for w in words {
+        if w.len() > best.len() {
+            best = w
+        }
+    }
+    best
+}
+
+test "the longest word" {
+    let words: Vec<str> = ["to", "the", "lighthouse"]
+    assert longest(words) == "lighthouse"
+    words.push("undiscovered")
+    assert longest(words) == "undiscovered"
+    assert longest([]) == ""
+}
+
+pub fn main() {}

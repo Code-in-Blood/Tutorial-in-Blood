@@ -1,0 +1,9 @@
+[access] rejected use_after_move: use of moved value `title` (moved at expr 7) — `.clone()` `title` before moving it (hello:hello.main) at main.blood:11:30 (expr 15)
+  --> main.blood:11:30
+   |
+11 |     std.sys.Stdio.write_out("$title is on $shelf\n")?
+ at main.blood:10:28 (expr 7): `title` moved here
+  --> main.blood:10:28
+   |
+10 |     shelve(mut shelf, move title)
+error: 1 definition(s) refused

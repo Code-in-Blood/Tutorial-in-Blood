@@ -1,0 +1,23 @@
+namespace hello
+
+struct Task {
+    name: str
+    done: bool
+}
+
+fn prune(mut tasks: Vec<Task>) {
+    tasks.retain { t => !t.done }
+}
+
+test "finished tasks are removed" {
+    let tasks: Vec<Task> = [
+        Task { name: "read", done: true },
+        Task { name: "write", done: false },
+        Task { name: "test", done: true },
+    ]
+    prune(mut tasks)
+    assert tasks.len() == 1
+    assert tasks[0].name == "write"
+}
+
+pub fn main() {}

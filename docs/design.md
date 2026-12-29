@@ -2,6 +2,8 @@
 
 Dec 28, 2026
 
+This is the plan the course was built from, corrected where building it proved the plan wrong. [Blood](https://github.com/anomalyco/blood) is made by the Blood project ([blood-lang.org](https://blood-lang.org/)). This is an independent course about it. The full list of sources is on the [About page](../about/), and [authoring.md](authoring.md) explains how to change a page.
+
 ## Who it is for
 
 The reader can already program in Python or a similar language: variables, functions, lists, dictionaries, loops. They have never had to think about memory, and have not used Rust or C.
@@ -21,14 +23,14 @@ The two project papers tell us how to explain ownership and what to ask. They do
 
 | Finding | What the tutorial does |
 | --- | --- |
-| Learners could say why Rust rejects a program but often not what would go wrong if it ran. Teaching that raised scores from 48% to 57% ([Crichton 2023](https://doi.org/10.1145/3622841)). | Every ownership rule comes with a step-by-step memory drawing of the damage it prevents. |
+| Learners could say why Rust rejects a program but often not what would go wrong if it ran. Readers of a chapter that taught it scored 57%, against 48% before the change ([Crichton 2023](https://doi.org/10.1145/3622841)). | Every ownership rule comes with a step-by-step memory drawing of the damage it prevents. |
 | The same chapter starts from a working program, then makes the smallest change that breaks it ([Crichton 2023](https://doi.org/10.1145/3622841)). | Examples come in pairs: one that runs, one that is a line away and fails, with the real compiler message. |
 | Most readers who tried the Rust book stopped by the ownership chapter; 2% reached the end ([Crichton 2024](https://doi.org/10.1145/3649812)). | Ownership is split over four short chapters with an easier one in between. |
 | “Why does this fail?” separates understanding from guessing better than “does this compile?” ([Crichton 2024](https://doi.org/10.1145/3649812)). | Questions ask why, or which fix is best. Wrong options are real misconceptions. |
 | Habits from a known language often mislead: 276 of 450 sampled Stack Overflow posts showed it ([Shrestha 2020](https://par.nsf.gov//servlets/purl/10139116)). | Each chapter opens with the Python habit and says whether it still holds. |
-| Recalling from memory (g = 0.50) and spacing reviews out (g = 0.74) both improve learning on average ([Yan 2023](https://pmc.ncbi.nlm.nih.gov/articles/PMC10950551)). | Chapters start with recall questions on older chapters, and three mixed reviews are meant for later days. |
-| Recall does little when people cannot answer and get no feedback ([Yan 2023](https://pmc.ncbi.nlm.nih.gov/articles/PMC10950551)). | Every question explains its answer, and early ones carry hints. |
-| Labelling the steps of worked examples raised early quiz scores (48% against 41%), but not exam averages ([Margulieux 2020](https://link.springer.com/content/pdf/10.1186/s40594-020-00222-7.pdf)). | Worked fixes use the same named steps each time. |
+| Recalling from memory (g = 0.50) and spacing reviews out (g = 0.74) both improve learning on average ([Yang 2021](https://doi.org/10.1037/bul0000309), [Latimier 2021](https://doi.org/10.1007/s10648-020-09572-8)). | Chapters start with recall questions on older chapters, and three mixed reviews are meant for later days. |
+| Recall does little when people cannot answer and get no feedback ([Yan 2024](https://doi.org/10.1177/23727322231218906)). | Every question explains its answer, and early ones carry hints. |
+| Labelled steps in worked examples went with higher quiz averages (48% against 41%); the difference in exam averages was not significant ([Margulieux 2020](https://link.springer.com/content/pdf/10.1186/s40594-020-00222-7.pdf)). | Worked fixes use the same named steps each time. |
 
 The g values are average effects in standard deviations. They vary widely between studies, and none of those averages are specific to programming.
 
@@ -38,7 +40,7 @@ Blood’s behaviour below was checked by running small programs with Blood 0.0.2
 
 | Python habit | What Blood does | Compiler or runtime code |
 | --- | --- | --- |
-| `b = a` gives a second name for the same list | Moves the list to `b`; using `a` again is refused | `use_after_move` |
+| `b = a` gives a second name for the same list | If `b` then changes the list, it has moved, and using `a` again is refused. If `b` only reads, it borrows and both work. `move a` always moves | `use_after_move` |
 | Any function can change a list it is given | Refused unless the parameter is marked `mut` | `cannot_mutate_immutable_borrow` |
 | Nothing at the call shows that a list may change | The caller must write `mut` too: `add(mut a)` | `convention_mismatch` |
 | Keep `first = names[0]`, then append to `names` | Refused while `first` is still used later | `live_view` |
@@ -53,7 +55,7 @@ Blood also refuses some harmless programs. Swapping `xs[0]` and `xs[1]` through 
 
 ## Chapter outline
 
-Ten short chapters build towards one program: a word counter that reads a file. I built a small version, and it runs and passes its tests.
+Ten short chapters build towards one program: a word counter that reads a file. It is finished, and passes its tests.
 
 | # | Chapter | New idea | Recalled from earlier |
 | --- | --- | --- | --- |
@@ -68,7 +70,7 @@ Ten short chapters build towards one program: a word counter that reads a file. 
 | 8 | Asking for services | `needs`, `provide`, a pretend file system | `fails` (7), `mut` (2) |
 | 9 | Build the word counter | Putting it together | Everything |
 
-Mixed reviews follow chapters 3, 6 and 9. Each suggests coming back the next day, a few days later and a week later. Those gaps are my judgement; the research supports spacing but gives no single best schedule.
+Mixed reviews follow chapters 3, 6 and 9. Each suggests coming back the next day, a few days later and a week later. Those gaps are a judgement. The research supports spacing, but gives no single best schedule and shows no clear advantage for growing gaps over even ones.
 
 ### How a chapter runs
 
@@ -109,12 +111,13 @@ If WSL 2 won’t start, the fallback is Ubuntu in a virtual machine app such as 
 ## Keeping it correct
 
 - **One version.** Everything targets Blood 0.0.26. Blood promises [no backward compatibility before 1.0](https://github.com/anomalyco/blood/blob/HEAD/README.md), so moving to a newer version means re-running every example.
-- **Every example is run.** Programs meant to work must pass. Programs meant to fail must fail with the error shown.
+- **Every example is run.** Programs meant to work must pass. Programs meant to fail must fail with the error shown. `tools/verify.py` does this, and the pages take their output from its recordings.
 - **The checker has gaps.** Blood’s authors say it [still accepts some unsafe programs](https://github.com/anomalyco/blood/blob/HEAD/.github/SECURITY.md). The tutorial will not claim that code is safe just because it compiles.
-- **Memory drawings are made by hand.** The Rust book generates its drawings with a Rust-only tool. Ours need checking against Blood’s ownership guide.
+- **Memory drawings are made by hand.** The Rust book generates its drawings with a Rust-only tool. Ours are simplified, and the pages say so.
 
-## Decisions to confirm
+## Decisions made
 
-- [ ] **Format:** a website like the Brown Rust book, built with mdBook and its [quiz add-on](https://github.com/cognitive-engineering-lab/mdbook-quiz), set up so no answers are sent anywhere.
-- [ ] **Pilot:** write chapter 5 (views) first, since it is likely the hardest, or start at chapter 0 so you can learn in order.
-- [ ] **Final project:** a word counter, or something you would enjoy more.
+- **Format.** Plain HTML pages, built from `src/` by a small Python script. mdBook and its quiz add-on were the first idea. The script replaced them because chapter 0 was already plain HTML, it lets every listing and message come from a file that has been run, and it needs nothing installed.
+- **Order.** Written and read from chapter 0 on, since each chapter uses only what came before.
+- **Final project.** The word counter. It needs every idea in the course and still fits on one page.
+- **Numbers.** Chapters run from 0 to 9, so that the address of chapter 0 stays the same.

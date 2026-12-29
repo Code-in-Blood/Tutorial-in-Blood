@@ -1,0 +1,20 @@
+namespace hello
+
+fn clock(minutes: u64) -> str {
+    let hours = minutes / 60
+    let rest = minutes % 60
+    if rest < 10 { "$hours:0$rest" } else { "$hours:$rest" }
+}
+
+test "two digits after the colon" {
+    assert clock(150) == "2:30"
+    assert clock(125) == "2:05"
+}
+
+test "under an hour" {
+    assert clock(0) == "0:00"
+    assert clock(59) == "0:59"
+    assert clock(60) == "1:00"
+}
+
+pub fn main() {}

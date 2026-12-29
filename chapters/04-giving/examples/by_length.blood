@@ -1,0 +1,19 @@
+namespace hello
+
+fn by_length(words: Vec<str>) -> Map<u64, u64> {
+    let counts: Map<u64, u64> = Map.new()
+    for w in words {
+        let so_far = counts.lookup(w.len()) ?? 0
+        counts.insert(w.len(), so_far + 1)
+    }
+    counts
+}
+
+test "how many words have each length" {
+    let counts = by_length(["the", "cat", "sat", "down"])
+    assert counts.lookup(3) == .Some(3)
+    assert counts.lookup(4) == .Some(1)
+    assert counts.lookup(9) == .None
+}
+
+pub fn main() {}

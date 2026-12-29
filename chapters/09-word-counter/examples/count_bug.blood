@@ -1,0 +1,24 @@
+namespace hello
+
+fn count_words(text: str) -> Map<str, u64> {
+    let counts: Map<str, u64> = Map.new()
+    for word in std.text.split_views(text, " ") {
+        let so_far = counts.lookup(word) ?? 0
+        counts.insert(word.to_owned(), so_far + 1)
+    }
+    counts
+}
+
+test "counts repeated words" {
+    let counts = count_words("the cat the dog")
+    assert counts.lookup("the") == .Some(2)
+    assert counts.len() == 3
+}
+
+test "a new line separates words too" {
+    let counts = count_words("the cat\nthe dog\n")
+    assert counts.lookup("the") == .Some(2)
+    assert counts.len() == 3
+}
+
+pub fn main() {}

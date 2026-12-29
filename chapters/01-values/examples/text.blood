@@ -1,0 +1,9 @@
+namespace hello
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let title: str = "Emma"
+    let label = "$title by Jane Austen"
+    label.push(" (1815)")
+    std.sys.Stdio.write_out("$label\n")?
+    std.sys.Stdio.write_out("${label.contains("Austen")} ${label.lower()}\n")?
+}

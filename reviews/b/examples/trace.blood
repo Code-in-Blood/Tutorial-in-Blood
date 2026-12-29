@@ -1,0 +1,16 @@
+namespace hello
+
+fn stamp(mut log: Vec<str>, move text: str) {
+    text.push("!")
+    log.push(text)
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let log: Vec<str> = []
+    let note: str = "open"
+    stamp(mut log, note.clone())
+    note.push("ed")
+    stamp(mut log, move note)
+    let first = log[0]
+    std.sys.Stdio.write_out("$first ${log.len()} ${log[1]}\n")?
+}

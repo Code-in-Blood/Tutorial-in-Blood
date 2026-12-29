@@ -1,0 +1,9 @@
+namespace hello
+
+fn size(path: str) -> u64 fails { std.sys.IoError, std.Malformed } {
+    provide { std.sys.Host } {
+        std.sys.Fs.read_text(path)?.len()
+    }
+}
+
+pub fn main() {}

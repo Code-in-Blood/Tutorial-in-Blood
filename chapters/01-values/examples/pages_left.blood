@@ -1,0 +1,13 @@
+namespace hello
+
+fn pages_left(pages: u64, read: u64) -> u64 {
+    if read > pages { 0 } else { pages - read }
+}
+
+test "pages left" {
+    assert pages_left(320, 100) == 220
+    assert pages_left(320, 320) == 0
+    assert pages_left(320, 321) == 0
+}
+
+pub fn main() {}

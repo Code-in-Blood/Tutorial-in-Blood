@@ -1,0 +1,5 @@
+[check] rejected missing_struct_field: read (hello.main) at main.blood:10:16 (expr 1)
+  --> main.blood:10:16
+   |
+10 |     let book = Book { title: "Emma", pages: 320 }
+error: 1 definition(s) refused

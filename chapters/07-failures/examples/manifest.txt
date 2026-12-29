@@ -1,0 +1,10 @@
+parse run
+ignored refuse unhandled_failure
+passed_on run
+order run
+uncaught run exit=1
+explain run
+arm_missing refuse non_exhaustive_match
+quiet_default run
+testing test
+minutes test

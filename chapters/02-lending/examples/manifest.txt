@@ -1,0 +1,11 @@
+total run
+add_refused refuse cannot_mutate_immutable_borrow
+add_half refuse convention_mismatch
+add run
+reset run
+loop_push refuse aliased_loop_source
+add_all refuse aliased_call_arguments
+add_all_ok run
+passed_on refuse cannot_mutate_immutable_borrow
+in_place run
+curve test

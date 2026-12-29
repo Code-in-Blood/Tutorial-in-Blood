@@ -1,0 +1,11 @@
+namespace hello
+
+fn total_in(path: str) -> u64 needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {
+    std.sys.Fs.read_text(path)?.len()
+}
+
+test "reads the real disk" {
+    assert total_in("scores.txt")? == 6
+}
+
+pub fn main() {}
