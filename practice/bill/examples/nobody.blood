@@ -1,0 +1,15 @@
+namespace hello
+
+/// Splits a bill, in cents, between people.
+pub fn shares(total: u64, people: u64) -> Vec<u64> requires people > 0 {
+    let out: Vec<u64> = []
+    let extra = total % people
+    for i in 0..people {
+        out.push(total / people + if i < extra { 1 } else { 0 })
+    }
+    out
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    std.sys.Stdio.write_out("${shares(900, 0)}\n")?
+}

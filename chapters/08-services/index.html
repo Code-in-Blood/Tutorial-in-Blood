@@ -18,7 +18,7 @@
 <body>
 <a class="skip" href="#main">Skip to the text</a>
 <header class="top"><a class="name" href="../../">Tutorial in Blood</a>
-<nav aria-label="Site"><a href="#contents">Contents</a><a href="../../about/">About</a><a href="https://blood-lang.org/">Blood</a></nav></header>
+<nav aria-label="Site"><a href="#contents">Contents</a><a href="../../why/">Why Blood</a><a href="../../about/">About</a><a href="https://blood-lang.org/">Blood</a></nav></header>
 <div class="layout">
 <main id="main">
 <p class="kicker">Chapter 8</p><h1>Asking for services</h1>
@@ -197,6 +197,25 @@ hello, Grace</pre></figure>
 <p><code>args[0]</code> is the first argument and not the name of the program, which stands first in Python's <code>sys.argv</code>. With no arguments the program explains itself:</p>
 <figure class="term"><figcaption><span>$ blood run</span></figcaption><pre tabindex="0">usage: hello NAME...</pre></figure>
 <p><code>eprintln</code> writes to the error output, so the message stays out of the way when someone sends the result to a file. This <code>main</code> returns a <code>u8</code>, its exit status. By convention 0 means success and anything else means that something went wrong.</p>
+<p>Here is the first program again, now with a name that the user may leave out:</p>
+<figure class="listing"><figcaption><span>main.blood</span><a href="examples/greet.blood">whole file</a></figcaption><pre tabindex="0"><code><span class="ln"><span class="kw">namespace</span> hello</span>
+<span class="ln"></span>
+<span class="ln"><span class="com">/// Builds the greeting. It takes text in and gives text back, so it is easy to test.</span></span>
+<span class="ln"><span class="kw">pub</span> <span class="kw">fn</span> greet(name: str) -&gt; str {</span>
+<span class="ln">    <span class="str">"Hello, $name!\n"</span></span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln"><span class="kw">pub</span> <span class="kw">fn</span> main() <span class="kw">needs</span> { std.sys.Stdio, std.sys.Env } <span class="kw">fails</span> { std.sys.IoError } {</span>
+<span class="ln">    <span class="kw">let</span> args = std.os.args()</span>
+<span class="ln">    <span class="kw">let</span> name = <span class="kw">if</span> args.len() &gt; <span class="num">0</span> { args[<span class="num">0</span>].clone() } <span class="kw">else</span> { <span class="str">"world"</span> }</span>
+<span class="ln">    std.sys.Stdio.write_out(greet(name))?</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln"><span class="kw">test</span> <span class="str">"greets by name"</span> {</span>
+<span class="ln">    <span class="kw">assert</span> greet(<span class="str">"Ada"</span>) == <span class="str">"Hello, Ada!\n"</span></span>
+<span class="ln">}</span></code></pre></figure>
+<figure class="term"><figcaption><span>$ blood run -- Ada</span></figcaption><pre tabindex="0">Hello, Ada!</pre></figure>
+<p><code>greet</code> takes a text and gives a text back, so its test needs no terminal. Only <code>main</code> deals with the outside. The clone gives <code>name</code> a text of its own. Blood accepts the program without it too, because nothing changes <code>args</code> while <code>name</code> is in use. Text in a <code>///</code> line describes the function below it.</p>
 <details class="optional"><summary>Optional: a service of your own</summary><p>You can define a service yourself. <code>service</code> lists what it can do, and <code>layer</code> gives one way of doing it. This is useful for anything you want to exchange in tests, such as a price list that normally comes from a server:</p>
 <figure class="listing"><figcaption><span>main.blood</span><a href="examples/own_service.blood">whole file</a></figcaption><pre tabindex="0"><code><span class="ln"><span class="kw">namespace</span> hello</span>
 <span class="ln"></span>
@@ -265,7 +284,7 @@ hello, Grace</pre></figure>
 <p><code>let line = line.trim()</code> reuses the name for the shorter text, which is allowed. The test for <code>tidy_file</code> checks both files, because "keeps the first" is part of what was asked.</p></details></section>
 <nav class="pager" aria-label="Previous and next"><a rel="prev" class="prev" href="../../chapters/07-failures/"><span>Previous</span> 7. When things fail</a><a rel="next" class="next" href="../../chapters/09-word-counter/"><span>Next</span> 9. Build the word counter</a></nav>
 </main>
-<nav class="contents" id="contents" aria-label="Course contents"><h2>Contents</h2><ol><li><a href="../../chapters/00-setup/">0. Set up and run</a></li><li><a href="../../chapters/01-values/">1. Values and tests</a></li><li><a href="../../chapters/02-lending/">2. Lending a value</a></li><li><a href="../../chapters/03-shapes/">3. Shapes of data</a></li><li class="rev"><a href="../../reviews/a/">Review A: Chapters 0 to 3</a></li><li><a href="../../chapters/04-giving/">4. Giving a value away</a></li><li><a href="../../chapters/05-views/">5. Looking inside a value</a></li><li><a href="../../chapters/06-fixing/">6. Fixing ownership errors</a></li><li class="rev"><a href="../../reviews/b/">Review B: Chapters 2 to 6</a></li><li><a href="../../chapters/07-failures/">7. When things fail</a></li><li><a href="../../chapters/08-services/" aria-current="page">8. Asking for services</a><ol><li><a href="#needs">needs</a></li><li><a href="#provide">provide</a></li><li><a href="#the-real-thing">The real thing</a></li><li><a href="#keep-the-calculation-separate">Keep the calculation separate</a></li><li><a href="#arguments-from-the-command-line">Arguments from the command line</a></li></ol></li><li><a href="../../chapters/09-word-counter/">9. Build the word counter</a></li><li class="rev"><a href="../../reviews/c/">Review C: The whole course</a></li></ol></nav>
+<nav class="contents" id="contents" aria-label="Course contents"><h2>Contents</h2><ol><li><a href="../../chapters/00-setup/">0. Set up and run</a></li><li><a href="../../chapters/01-values/">1. Values and tests</a></li><li><a href="../../chapters/02-lending/">2. Lending a value</a></li><li><a href="../../chapters/03-shapes/">3. Shapes of data</a></li><li class="rev"><a href="../../reviews/a/">Review A: Chapters 0 to 3</a></li><li><a href="../../chapters/04-giving/">4. Giving a value away</a></li><li><a href="../../chapters/05-views/">5. Looking inside a value</a></li><li><a href="../../chapters/06-fixing/">6. Fixing ownership errors</a></li><li class="rev"><a href="../../reviews/b/">Review B: Chapters 2 to 6</a></li><li><a href="../../chapters/07-failures/">7. When things fail</a></li><li><a href="../../chapters/08-services/" aria-current="page">8. Asking for services</a><ol><li><a href="#needs">needs</a></li><li><a href="#provide">provide</a></li><li><a href="#the-real-thing">The real thing</a></li><li><a href="#keep-the-calculation-separate">Keep the calculation separate</a></li><li><a href="#arguments-from-the-command-line">Arguments from the command line</a></li></ol></li><li><a href="../../chapters/09-word-counter/">9. Build the word counter</a></li><li class="rev"><a href="../../practice/bill/">Practice: Splitting a bill</a></li><li class="rev"><a href="../../reviews/c/">Review C: The whole course</a></li></ol></nav>
 </div>
 <footer class="foot">
 <p>Blood is made by <a href="https://github.com/anomalyco/blood">the Blood project</a> and published under the MIT license. This is an independent tutorial about it, not an official Blood resource. Its examples were run with Blood 0.0.26.</p>

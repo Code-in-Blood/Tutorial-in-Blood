@@ -194,4 +194,4 @@ After that, go to the source. The [Blood repository](https://github.com/anomalyc
 
 Blood is made by a small project at an early stage. If this course was useful to you, [their repository](https://github.com/anomalyco/blood) is the place to follow the language, report a problem or leave a star.
 
-[Review C](../../reviews/c/) covers the whole course. Give it a few days.
+A second program, [splitting a bill](../../practice/bill/), adds rules for arguments and tests that make up their own input. [Review C](../../reviews/c/) covers the whole course. Give it a few days.

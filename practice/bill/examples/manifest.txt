@@ -1,0 +1,11 @@
+bill run files=bill.txt caps=.Fs,.Stdio
+bill_test test of=bill caps=.Fs,.Stdio
+no_fs refuse service_wiring of=bill caps=.Stdio
+lossy testfail assertion_failed
+nobody refuse contract_violation_static
+nobody_yet trap requires_violation
+fair test
+party run files=bill.txt args=3
+party_test test of=party
+party_zero run files=bill.txt of=party args=0 exit=2
+round_trip test

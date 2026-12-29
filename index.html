@@ -18,7 +18,7 @@
 <body>
 <a class="skip" href="#main">Skip to the text</a>
 <header class="top"><a class="name" href="./" aria-current="page">Tutorial in Blood</a>
-<nav aria-label="Site"><a href="#contents">Contents</a><a href="about/">About</a><a href="https://blood-lang.org/">Blood</a></nav></header>
+<nav aria-label="Site"><a href="#contents">Contents</a><a href="why/">Why Blood</a><a href="about/">About</a><a href="https://blood-lang.org/">Blood</a></nav></header>
 <div class="layout">
 <main id="main">
 <h1>Tutorial in Blood</h1>
@@ -30,6 +30,9 @@
 <span class="ln">}</span></code></pre></figure>
 <p>It may change <code>scores</code>, only reads <code>line</code>, can fail in two ways, and doesn't touch a file or the terminal. After chapter 8 you will read a line like the first one as easily as a sentence.</p>
 <p><a href="chapters/00-setup/"><strong>Start with chapter 0</strong></a>, which installs Blood and runs a first program.</p>
+<h2 id="why-learn-it">Why learn it?</h2>
+<p>A Blood signature answers questions that you would settle in Python by reading the body, and the compiler checks the answers. That is worth something when you read other people's code, and perhaps more when the code was written by an AI agent. Blood is also a gentle way into ownership, which Rust programmers use every day.</p>
+<p><a href="why/">Why Blood?</a> compares it with Python, Go and Rust, looks at the case for AI agents, and says what speaks against it today.</p>
 <h2 id="the-chapters">The chapters</h2>
 <ol class="toc">
 <li><span class="n">Chapter 0</span><a href="chapters/00-setup/">Set up and run</a><p>Install Blood on Linux or Windows, run a test, read two errors.</p></li>
@@ -44,6 +47,7 @@
 <li><span class="n">Chapter 7</span><a href="chapters/07-failures/">When things fail</a><p><code>fails</code>, <code>?</code>, <code>??</code> and <code>catch</code> instead of exceptions.</p></li>
 <li><span class="n">Chapter 8</span><a href="chapters/08-services/">Asking for services</a><p>Files and output as something a function must ask for, and a test can replace.</p></li>
 <li><span class="n">Chapter 9</span><a href="chapters/09-word-counter/">Build the word counter</a><p>A complete command-line program, with less help at each step.</p></li>
+<li><span class="n">Practice</span><a href="practice/bill/">Splitting a bill</a><p>A second program, with rules for arguments and tests that make up their own input.</p></li>
 <li><span class="n">Review C</span><a href="reviews/c/">The whole course</a><p>A last set of problems and one larger exercise.</p></li>
 </ol>
 <h2 id="before-you-start">Before you start</h2>
@@ -63,7 +67,7 @@
 <p>Blood is the work of <a href="https://github.com/anomalyco/blood">the Blood project</a> and its contributors, who publish it under the MIT license. This tutorial exists because they made the language. It is written independently of them, and is not an official or endorsed resource. For the language itself, go to the <a href="https://github.com/anomalyco/blood">repository</a>, the <a href="https://github.com/anomalyco/blood/blob/v0.0.26/docs/guide/README.md">guides</a> and <a href="https://blood-lang.org/">blood-lang.org</a>. If you like what you find, a star on their repository helps other people find it too.</p>
 
 </main>
-<nav class="contents" id="contents" aria-label="Course contents"><h2>Contents</h2><ol><li><a href="chapters/00-setup/">0. Set up and run</a></li><li><a href="chapters/01-values/">1. Values and tests</a></li><li><a href="chapters/02-lending/">2. Lending a value</a></li><li><a href="chapters/03-shapes/">3. Shapes of data</a></li><li class="rev"><a href="reviews/a/">Review A: Chapters 0 to 3</a></li><li><a href="chapters/04-giving/">4. Giving a value away</a></li><li><a href="chapters/05-views/">5. Looking inside a value</a></li><li><a href="chapters/06-fixing/">6. Fixing ownership errors</a></li><li class="rev"><a href="reviews/b/">Review B: Chapters 2 to 6</a></li><li><a href="chapters/07-failures/">7. When things fail</a></li><li><a href="chapters/08-services/">8. Asking for services</a></li><li><a href="chapters/09-word-counter/">9. Build the word counter</a></li><li class="rev"><a href="reviews/c/">Review C: The whole course</a></li></ol></nav>
+<nav class="contents" id="contents" aria-label="Course contents"><h2>Contents</h2><ol><li><a href="chapters/00-setup/">0. Set up and run</a></li><li><a href="chapters/01-values/">1. Values and tests</a></li><li><a href="chapters/02-lending/">2. Lending a value</a></li><li><a href="chapters/03-shapes/">3. Shapes of data</a></li><li class="rev"><a href="reviews/a/">Review A: Chapters 0 to 3</a></li><li><a href="chapters/04-giving/">4. Giving a value away</a></li><li><a href="chapters/05-views/">5. Looking inside a value</a></li><li><a href="chapters/06-fixing/">6. Fixing ownership errors</a></li><li class="rev"><a href="reviews/b/">Review B: Chapters 2 to 6</a></li><li><a href="chapters/07-failures/">7. When things fail</a></li><li><a href="chapters/08-services/">8. Asking for services</a></li><li><a href="chapters/09-word-counter/">9. Build the word counter</a></li><li class="rev"><a href="practice/bill/">Practice: Splitting a bill</a></li><li class="rev"><a href="reviews/c/">Review C: The whole course</a></li></ol></nav>
 </div>
 <footer class="foot">
 <p>Blood is made by <a href="https://github.com/anomalyco/blood">the Blood project</a> and published under the MIT license. This is an independent tutorial about it, not an official Blood resource. Its examples were run with Blood 0.0.26.</p>

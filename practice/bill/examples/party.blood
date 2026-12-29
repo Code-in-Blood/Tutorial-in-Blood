@@ -1,0 +1,53 @@
+namespace hello
+
+/// Splits a bill, in cents, between people.
+pub fn shares(total: u64, people: u64) -> Vec<u64> requires people > 0 {
+    let out: Vec<u64> = []
+    let extra = total % people
+    for i in 0..people {
+        out.push(total / people + if i < extra { 1 } else { 0 })
+    }
+    out
+}
+
+/// Adds up one amount per line.
+pub fn read_total(path: str) -> u64
+    needs { std.sys.Fs }
+    fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let text = std.sys.Fs.read_text(path)?
+    let total: u64 = 0
+    for line in text.lines() {
+        total += std.num.parse_u64(line)?
+    }
+    total
+}
+
+/// How many people pay: a whole number above 0.
+fn people_in(text: str) -> Option<u64> {
+    let n = std.num.parse_u64(text) ?? 0
+    if n > 0 { .Some(n) } else { .None }
+}
+
+test "only a number above 0 will do" {
+    assert people_in("4") == .Some(4)
+    assert people_in("0") == .None
+    assert people_in("four") == .None
+}
+
+pub fn main() -> u8
+    needs { std.sys.Env, std.sys.Fs, std.sys.Stdio }
+    fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let args = std.os.args()
+    if args.is_empty() {
+        std.sys.Stdio.eprintln("usage: hello PEOPLE")
+        return 2
+    }
+    if people_in(args[0]) is .Some(people) {
+        for s in shares(read_total("bill.txt")?, people) {
+            std.sys.Stdio.write_out("$s\n")?
+        }
+        return 0
+    }
+    std.sys.Stdio.eprintln("${args[0]} is not a number of people")
+    2
+}

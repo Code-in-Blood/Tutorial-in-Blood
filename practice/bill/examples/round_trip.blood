@@ -1,0 +1,30 @@
+namespace hello
+
+fn clock(minutes: u64) -> str {
+    let hours = minutes / 60
+    let rest = minutes % 60
+    if rest < 10 { "$hours:0$rest" } else { "$hours:$rest" }
+}
+
+enum BadTime {
+    NoColon
+    NotANumber
+    TooManyMinutes
+}
+
+fn parse_minutes(text: str) -> u64 fails { BadTime } {
+    let colon = text.find(":") catch { std.NotFound { .. } => fail .NoColon }
+    let hours = std.num.parse_u64(text[0..colon]) catch { _ => fail .NotANumber }
+    let minutes = std.num.parse_u64(text[colon + 1..text.len()]) catch { _ => fail .NotANumber }
+    if minutes > 59 {
+        fail .TooManyMinutes
+    }
+    hours * 60 + minutes
+}
+
+test "reading a time gives back what was written" (seed: u64, mut random: std.Tape) {
+    let minutes = random.pick(10_000)
+    assert parse_minutes(clock(minutes))? == minutes
+}
+
+pub fn main() {}
