@@ -1,6 +1,7 @@
 ---
 title: Build the word counter
-description: A guided project that combines the whole course into a tested command-line program that counts the words in a file.
+search: Build a word counter in Blood
+description: A guided project in Blood that combines the whole course into a tested command-line program that counts the words in a file.
 lede: You have every piece you need. This chapter puts them into one program, and gives you less help with each step.
 ---
 {recall From memory, before you open the answers}

@@ -1,5 +1,6 @@
 ---
 title: When things fail
+search: Error handling in Blood: fails, ? and catch
 description: Failures in Blood, with fails, the question mark, the double question mark and catch, compared with Python exceptions.
 lede: A Python exception can come out of any line. In Blood, a function that can fail says so in its signature, and the caller has to answer.
 ---

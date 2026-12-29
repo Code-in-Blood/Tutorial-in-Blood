@@ -14,7 +14,7 @@ Without `--record`, `verify.py` changes nothing and fails if any output differs.
 
 ## The source format
 
-A page starts with a title, a description and a lede between two `---` lines. The rest is a small part of Markdown: `##` and `###` headings, paragraphs, lists, tables, fenced blocks, links, bold, italics and inline code. Lines that start with an HTML tag are passed through. These directives each stand on a line of their own:
+A page starts with a title, a search title, a description and a lede between two `---` lines. The search title is what browser tabs and search results show, so it should make sense to someone who has not seen the course and contain the word Blood. The build also writes `sitemap.xml`. To prove to Google or Bing that the site is yours, add `google: CODE` or `bing: CODE` to the top of `src/index.md`; a verification file goes in the top folder of the repository. The rest is a small part of Markdown: `##` and `###` headings, paragraphs, lists, tables, fenced blocks, links, bold, italics and inline code. Lines that start with an HTML tag are passed through. These directives each stand on a line of their own:
 
 | Directive | Result |
 | --- | --- |

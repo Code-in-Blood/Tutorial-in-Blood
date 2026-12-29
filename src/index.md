@@ -1,5 +1,6 @@
 ---
 title: Tutorial in Blood
+search: Tutorial in Blood: the Blood programming language for Python programmers
 description: A free course in the Blood programming language for people who know Python and have never managed memory, borrowed or owned a value.
 lede: A course in the Blood programming language for people who know Python, or something like it, and have never had to think about memory.
 ---
