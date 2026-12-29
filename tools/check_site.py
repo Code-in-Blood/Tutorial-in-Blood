@@ -14,7 +14,7 @@ from pathlib import Path
 from urllib.parse import unquote, urldefrag
 
 ROOT = Path(__file__).resolve().parent.parent
-PAGES = sorted([ROOT / "index.html", ROOT / "about/index.html", *ROOT.glob("chapters/*/index.html"), *ROOT.glob("reviews/*/index.html")])
+PAGES = sorted([ROOT / "index.html", ROOT / "about/index.html", ROOT / "why/index.html", *ROOT.glob("practice/*/index.html"), *ROOT.glob("chapters/*/index.html"), *ROOT.glob("reviews/*/index.html")])
 VOID = set("area base br col embed hr img input link meta source track wbr path line rect circle polyline polygon use ellipse".split())
 # Hosts that refuse scripts but work in a browser.
 REFUSES_SCRIPTS = ("doi.org",)

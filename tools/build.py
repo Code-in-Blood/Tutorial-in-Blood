@@ -36,13 +36,14 @@ PAGES = [
     ("chapters/07-failures", "7", "When things fail"),
     ("chapters/08-services", "8", "Asking for services"),
     ("chapters/09-word-counter", "9", "Build the word counter"),
+    ("practice/bill", "Practice", "Splitting a bill"),
     ("reviews/c", "Review C", "The whole course"),
 ]
-EXTRA = ["", "about"]
+EXTRA = ["", "why", "about"]
 
 KEYWORDS = set(
     "assert break catch continue derive else enum fail fails false fn for if in is layer let loop "
-    "match move mut namespace needs priv provide pub return service struct test true try type view "
+    "match move mut namespace needs priv provide pub requires return service struct test true try type view "
     "where while".split()
 )
 TOKEN = re.compile(
@@ -237,7 +238,7 @@ class Page:
             if line.startswith(wanted):
                 one_line = line.endswith("}")
                 b = a if one_line else next(j for j in range(a, len(lines)) if lines[j] == "}")
-                while a and lines[a - 1].startswith("@"):
+                while a and lines[a - 1].startswith(("@", "///")):
                     a -= 1
                 return a, b + 1
         raise SystemExit(f"{self.folder}: {name} has no line starting with {wanted!r}")
@@ -362,6 +363,7 @@ class Page:
         full = "Tutorial in Blood" if not self.folder else f"{m['title']} · Tutorial in Blood"
         lede = f'<p class="lede">{inline(m["lede"])}</p>' if "lede" in m else ""
         home = ' aria-current="page"' if not self.folder else ""
+        why = ' aria-current="page"' if self.folder == "why" else ""
         about = ' aria-current="page"' if self.folder == "about" else ""
         aside = f'<nav class="contents" id="contents" aria-label="Course contents"><h2>Contents</h2>{self.contents()}</nav>'
         script = f'<script src="{r}assets/course.js" defer></script>'
@@ -385,7 +387,7 @@ class Page:
 <body>
 <a class="skip" href="#main">Skip to the text</a>
 <header class="top"><a class="name" href="{r or './'}"{home}>Tutorial in Blood</a>
-<nav aria-label="Site"><a href="#contents">Contents</a><a href="{r}about/"{about}>About</a><a href="{SITE}">Blood</a></nav></header>
+<nav aria-label="Site"><a href="#contents">Contents</a><a href="{r}why/"{why}>Why Blood</a><a href="{r}about/"{about}>About</a><a href="{SITE}">Blood</a></nav></header>
 <div class="layout">
 <main id="main">
 {kicker}<h1>{inline(m['title'])}</h1>

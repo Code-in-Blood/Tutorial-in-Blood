@@ -111,6 +111,14 @@ Blood passes on what comes after `--`:
 
 `eprintln` writes to the error output, so the message stays out of the way when someone sends the result to a file. This `main` returns a `u8`, its exit status. By convention 0 means success and anything else means that something went wrong.
 
+Here is the first program again, now with a name that the user may leave out:
+
+{code greet}
+
+{output greet}
+
+`greet` takes a text and gives a text back, so its test needs no terminal. Only `main` deals with the outside. The clone gives `name` a text of its own. Blood accepts the program without it too, because nothing changes `args` while `name` is in use. Text in a `///` line describes the function below it.
+
 {optional a service of your own}
 You can define a service yourself. `service` lists what it can do, and `layer` gives one way of doing it. This is useful for anything you want to exchange in tests, such as a price list that normally comes from a server:
 

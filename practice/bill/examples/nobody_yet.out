@@ -1,0 +1,2 @@
+blood blame: caller hello:hello.main (expr 9)
+blood trap: requires_violation in hello:hello.shares at main.blood:4

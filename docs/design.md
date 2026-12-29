@@ -115,6 +115,11 @@ If WSL 2 won’t start, the fallback is Ubuntu in a virtual machine app such as 
 - **The checker has gaps.** Blood’s authors say it [still accepts some unsafe programs](https://github.com/anomalyco/blood/blob/HEAD/.github/SECURITY.md). The tutorial will not claim that code is safe just because it compiles.
 - **Memory drawings are made by hand.** The Rust book generates its drawings with a Rust-only tool. Ours are simplified, and the pages say so.
 
+## Added later
+
+- **Practice: splitting a bill.** A second program for after chapter 9. It adds `requires`, tests on random input and `caps`, which the ten chapters leave out.
+- **Why Blood?** Compares the language with Python, Go and Rust, and weighs the case for code written by AI agents. It keeps apart what was tested here, what Blood's authors aim for, and what nobody has measured. The Rust example was checked with rustc 1.100.1 and the Go row with Go 1.27.5.
+
 ## Decisions made
 
 - **Format.** Plain HTML pages, built from `src/` by a small Python script. mdBook and its quiz add-on were the first idea. The script replaced them because chapter 0 was already plain HTML, it lets every listing and message come from a file that has been run, and it needs nothing installed.

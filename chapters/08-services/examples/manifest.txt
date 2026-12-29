@@ -10,3 +10,5 @@ arguments run args=Ada,Grace
 arguments_none run exit=2
 own_service test
 tidy_file test
+greet run args=Ada
+greet_test test of=greet

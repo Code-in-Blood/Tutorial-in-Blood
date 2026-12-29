@@ -11,6 +11,12 @@ It may change `scores`, only reads `line`, can fail in two ways, and doesn't tou
 
 <p><a href="chapters/00-setup/"><strong>Start with chapter 0</strong></a>, which installs Blood and runs a first program.</p>
 
+## Why learn it?
+
+A Blood signature answers questions that you would settle in Python by reading the body, and the compiler checks the answers. That is worth something when you read other people's code, and perhaps more when the code was written by an AI agent. Blood is also a gentle way into ownership, which Rust programmers use every day.
+
+[Why Blood?](why/) compares it with Python, Go and Rust, looks at the case for AI agents, and says what speaks against it today.
+
 ## The chapters
 
 <ol class="toc">
@@ -26,6 +32,7 @@ It may change `scores`, only reads `line`, can fail in two ways, and doesn't tou
 <li><span class="n">Chapter 7</span><a href="chapters/07-failures/">When things fail</a><p><code>fails</code>, <code>?</code>, <code>??</code> and <code>catch</code> instead of exceptions.</p></li>
 <li><span class="n">Chapter 8</span><a href="chapters/08-services/">Asking for services</a><p>Files and output as something a function must ask for, and a test can replace.</p></li>
 <li><span class="n">Chapter 9</span><a href="chapters/09-word-counter/">Build the word counter</a><p>A complete command-line program, with less help at each step.</p></li>
+<li><span class="n">Practice</span><a href="practice/bill/">Splitting a bill</a><p>A second program, with rules for arguments and tests that make up their own input.</p></li>
 <li><span class="n">Review C</span><a href="reviews/c/">The whole course</a><p>A last set of problems and one larger exercise.</p></li>
 </ol>
 

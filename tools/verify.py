@@ -4,10 +4,10 @@
     python3 tools/verify.py            compare with the recorded output
     python3 tools/verify.py --record   run everything and record the output
 
-Each examples/manifest.txt line is: NAME MODE [expected-code] [args=a,b] [files=x,y] [of=NAME] [exit=N]
+Each examples/manifest.txt line is: NAME MODE [expected-code] [args=a,b] [files=x,y] [of=NAME] [exit=N] [caps=.X,.Y]
 
     of=NAME runs the source of another example in a different way; exit=N is the
-    status a run must end with.
+    status a run must end with; caps= limits the package to those services.
 
     run       builds, runs and exits 0          test      every test passes
     trap      stops while running with CODE     testfail  at least one test fails
@@ -49,7 +49,8 @@ def run_example(job):
     with tempfile.TemporaryDirectory() as tmp:
         project = Path(tmp) / "hello"
         project.mkdir()
-        (project / "package.blood").write_text(PACKAGE)
+        caps = "    caps: [%s]\n}" % opts["caps"].replace(",", ", ") if "caps" in opts else "}"
+        (project / "package.blood").write_text(PACKAGE.replace("}", caps))
         shutil.copy(source, project / "main.blood")
         for extra in filter(None, opts.get("files", "").split(",")):
             shutil.copy(folder / extra, project / extra)

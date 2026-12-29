@@ -30,7 +30,10 @@ The course is based on lessons from two studies of how people learn Rust: [A Gro
 | 7 | [When things fail](chapters/07-failures/) |
 | 8 | [Asking for services](chapters/08-services/) |
 | 9 | [Build the word counter](chapters/09-word-counter/) |
+| | [Practice: splitting a bill](practice/bill/) |
 | | [Review C](reviews/c/) |
+
+[Why Blood?](why/) compares the language with Python, Go and Rust, and looks at the case for code written by AI agents.
 
 On GitHub these links lead to folders. To read the course from a copy on your computer, open `index.html` in a browser.
 
@@ -61,7 +64,7 @@ python3 tools/check_site.py    # check links, headings, ids and labels
 | Folder | Contents |
 | --- | --- |
 | [`src/`](src) | The text of every page |
-| `chapters/*/examples/`, `reviews/*/examples/` | The programs, their recorded output, and a manifest saying how each should behave |
+| `chapters/*/examples/`, `reviews/*/examples/`, `practice/*/examples/` | The programs, their recorded output, and a manifest saying how each should behave |
 | [`tools/`](tools) | The page builder, the diagrams, and the two checkers |
 | [`assets/`](assets) | One style sheet and one script |
 | [`docs/design.md`](docs/design.md) | Who the course is for, and why it is built this way |

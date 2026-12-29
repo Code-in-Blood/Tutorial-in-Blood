@@ -1,0 +1,25 @@
+query-v2 test scope=workspace
+hello.no cent is lost (depth 0, Direct) vm
+  fail cases=2 seed=1: assertion_failed: 22460 != 22465
+  original: bt1_21_hello.no cent is lost_1_22465_19
+  shrink: 31/192 probes
+  reduced: bt1_21_hello.no cent is lost_1_1_1
+  rerun: blood test --replay 'bt1_21_hello.no cent is lost_1_1_1' --engine vm
+  stack:
+  hello:hello.no cent is lost
+    local0 = 1
+    local1 = {14 fields}
+    local2 = 22465
+    local3 = 20
+    local4 = 22460
+    local6 = [20 items]
+    local7 = 20
+    local8 = 20
+    local9 = 20
+    local10 = 1123
+    local11 = 1123
+  entry.report
+    idx = 0
+    w0 = 1
+    case0 a1 = {0 fields}
+listed=0 picked=2 executed=2 passed=1 failed=1 skipped=0 refused=0

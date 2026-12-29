@@ -1,0 +1,24 @@
+namespace hello
+
+/// Splits a bill, in cents, between people.
+pub fn shares(total: u64, people: u64) -> Vec<u64> requires people > 0 {
+    let out: Vec<u64> = []
+    let extra = total % people
+    for i in 0..people {
+        out.push(total / people + if i < extra { 1 } else { 0 })
+    }
+    out
+}
+
+test "nobody pays over a cent more than anyone else" (seed: u64, mut random: std.Tape) {
+    let total = random.pick(100_000)
+    let people = random.pick(20) + 1
+    let parts = shares(total, people)
+    for a in parts {
+        for b in parts {
+            assert a <= b + 1
+        }
+    }
+}
+
+pub fn main() {}

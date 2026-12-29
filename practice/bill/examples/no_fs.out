@@ -1,0 +1,8 @@
+[check] rejected service_wiring: cannot provide `std.sys.Fs`: package does not declare capability `.Fs` (hello.main) at main.blood:28:5 (expr 0)
+  --> main.blood:28:5
+   |
+28 |     for s in shares(read_total("bill.txt")?, 4) {
+29 |         std.sys.Stdio.write_out("$s\n")?
+30 |     }
+  hint: add the missing capability to `caps: [...]` in `package.blood`, or provide only the needed layers
+error: 1 definition(s) refused
