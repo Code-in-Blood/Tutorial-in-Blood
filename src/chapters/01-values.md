@@ -1,5 +1,6 @@
 ---
 title: Values and tests
+search: Blood numbers, text, lists and tests
 description: Number types and their limits, text, lists and writing tests in Blood, for programmers who know Python.
 lede: A Python integer grows until memory runs out. A Blood integer has a fixed size, and you choose it.
 ---

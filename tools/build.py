@@ -41,6 +41,10 @@ PAGES = [
 ]
 EXTRA = ["", "why", "about"]
 
+# Codes that show Google and Bing who owns the site: add "google: CODE" or
+# "bing: CODE" to the top of src/index.md.
+PROOFS = {"google": "google-site-verification", "bing": "msvalidate.01"}
+
 KEYWORDS = set(
     "assert break catch continue derive else enum fail fails false fn for if in is layer let loop "
     "match move mut namespace needs priv provide pub requires return service struct test true try type view "
@@ -360,7 +364,8 @@ class Page:
         m, r = self.meta, self.root
         label = next((l for f, l, _ in PAGES if f == self.folder), None)
         kicker = f'<p class="kicker">{"Chapter " + label if label.isdigit() else label}</p>' if label else ""
-        full = "Tutorial in Blood" if not self.folder else f"{m['title']} · Tutorial in Blood"
+        full = m["search"] if self.folder in ("", "why", "about") else f"{m['search']} · Tutorial in Blood"
+        proofs = "".join(f'<meta name="{name}" content="{html.escape(m[key])}">\n' for key, name in PROOFS.items() if key in m)
         lede = f'<p class="lede">{inline(m["lede"])}</p>' if "lede" in m else ""
         home = ' aria-current="page"' if not self.folder else ""
         why = ' aria-current="page"' if self.folder == "why" else ""
@@ -374,7 +379,7 @@ class Page:
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{esc(full)}</title>
 <meta name="description" content="{html.escape(m['description'])}">
-<meta property="og:title" content="{html.escape(full)}">
+{proofs}<meta property="og:title" content="{html.escape(full)}">
 <meta property="og:description" content="{html.escape(m['description'])}">
 <meta property="og:type" content="website">
 <meta property="og:url" content="{PUBLIC}{self.folder + '/' if self.folder else ''}">
@@ -406,14 +411,24 @@ class Page:
 """
 
 
+def sitemap():
+    """The list of pages for search engines."""
+    urls = (PUBLIC + (folder + "/" if folder else "") for folder in EXTRA + [p[0] for p in PAGES])
+    rows = "".join(f"  <url><loc>{esc(url)}</loc></url>\n" for url in urls)
+    return ('<?xml version="1.0" encoding="UTF-8"?>\n'
+            f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{rows}</urlset>\n')
+
+
 def main():
-    check, stale = "--check" in sys.argv, []
+    check, stale, files = "--check" in sys.argv, [], {}
     for folder in EXTRA + [p[0] for p in PAGES]:
         page = Page(folder)
         unused = set(page.examples.modes) - page.examples.used
         if unused:
             print(f"note: {folder}: examples not shown on the page: {', '.join(sorted(unused))}")
-        target, text = ROOT / folder / "index.html", page.render()
+        files[ROOT / folder / "index.html"] = page.render()
+    files[ROOT / "sitemap.xml"] = sitemap()
+    for target, text in files.items():
         if check:
             if not target.exists() or target.read_text() != text:
                 stale.append(str(target.relative_to(ROOT)))

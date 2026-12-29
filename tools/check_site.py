@@ -117,6 +117,15 @@ def check(page, pages):
     return found
 
 
+def check_search(pages):
+    """Every page is in the sitemap once, under its canonical address, with its own title."""
+    listed = re.findall(r"<loc>(.*?)</loc>", (ROOT / "sitemap.xml").read_text())
+    canonical = [re.search(r'rel="canonical" href="([^"]*)"', p.read_text())[1] for p in pages]
+    titles = [re.search(r"<title>(.*?)</title>", p.read_text())[1] for p in pages]
+    found = [] if sorted(listed) == sorted(canonical) else ["sitemap.xml: does not match the canonical addresses"]
+    return found + [f"title used twice: {t}" for t in set(titles) if titles.count(t) > 1]
+
+
 def request(url):
     try:
         ask = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 link check"})
@@ -134,6 +143,9 @@ def main():
         for problem in check(page, pages):
             bad += 1
             print(f"{path.relative_to(ROOT)}: {problem}")
+    for problem in check_search(pages):
+        bad += 1
+        print(problem)
     links = sum(len(p.links) for p in pages.values())
     print(f"{len(pages)} pages, {links} links, {bad} problems")
     if "--external" in sys.argv:

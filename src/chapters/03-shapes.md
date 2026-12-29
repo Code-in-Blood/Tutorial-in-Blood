@@ -1,5 +1,6 @@
 ---
 title: Shapes of data
+search: Structs, enums, match and Option in Blood
 description: Structs, methods, enums, match and Option in Blood, and how they replace dictionaries, status strings and None.
 lede: Where Python code often passes around a dictionary, a status string or None, Blood code usually defines a type.
 ---

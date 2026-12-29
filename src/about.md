@@ -1,6 +1,7 @@
 ---
 title: About this course
-description: The research behind the Blood tutorial, what it does and does not show, how the examples are checked, and what has not been tested.
+search: About the Blood programming tutorial: research and testing
+description: The research behind this tutorial for the Blood programming language, what it does and does not show, how the examples are checked, and what has not been tested.
 lede: What the design rests on, how far that evidence reaches, and how the programs were checked.
 ---
 ## Who made what

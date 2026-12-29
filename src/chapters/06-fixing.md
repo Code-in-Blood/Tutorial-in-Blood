@@ -1,5 +1,6 @@
 ---
 title: Fixing ownership errors
+search: Fixing ownership errors in Blood
 description: A four-step method for ownership errors in Blood, telling unsafe programs from ones the compiler merely refuses, and when clone is the right fix.
 lede: You know the rules. This chapter is about what to do when a program you care about breaks one of them.
 ---

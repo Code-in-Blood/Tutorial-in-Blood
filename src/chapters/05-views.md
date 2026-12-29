@@ -1,5 +1,6 @@
 ---
 title: Looking inside a value
+search: Views and borrow lifetimes in Blood
 description: Views into lists, text and structs in Blood, how to find where a borrow ends, and why a view cannot outlive what it looks at.
 lede: Taking one item out of a list to look at it does not copy it. It borrows the list, and the borrow lasts as long as you keep looking.
 ---

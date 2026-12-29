@@ -1,5 +1,6 @@
 ---
 title: Lending a value
+search: Borrowing and mut in Blood
 description: How Blood functions borrow their arguments, when mut is needed and where, and what goes wrong when a list changes while something reads it.
 lede: In Python, any function you pass a list to can change it. In Blood, a function can change only what its signature says it can.
 ---

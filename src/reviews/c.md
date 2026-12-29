@@ -1,5 +1,6 @@
 ---
 title: The whole course
+search: Blood exercises: the whole course
 description: Mixed practice on everything in the Blood course, with failures, services, ownership and tests in one larger exercise.
 lede: The last review. The final exercise is about as large as the word counter, and comes without a plan.
 ---

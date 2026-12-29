@@ -1,5 +1,6 @@
 ---
 title: Asking for services
+search: Files, output and testing in Blood: needs and provide
 description: How Blood functions declare the files, terminal and other services they use with needs, and how provide replaces them in tests.
 lede: A Python function can read a file, print or check the clock without its caller knowing. A Blood function has to ask.
 ---

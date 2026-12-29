@@ -1,5 +1,6 @@
 ---
 title: Why Blood?
+search: Why learn the Blood programming language? Compared with Rust, Go, Python
 description: How Blood differs from Python, Go and Rust, why it is interesting for code written by AI agents, and what speaks against it today.
 lede: Other languages have libraries, jobs and decades of answers to your questions. Blood has little of that so far. What it has is signatures that tell you a great deal, and a compiler that holds you to them.
 ---

@@ -1,5 +1,6 @@
 ---
 title: Set up Blood and run your first program
+search: Install the Blood programming language and run a first program
 description: Install Blood 0.0.26 on Linux, or on Windows through WSL 2, then create, test and run a first program and read two kinds of error.
 lede: Python reads your file and starts running it. Blood checks your file first, then builds a separate program, then runs that.
 ---

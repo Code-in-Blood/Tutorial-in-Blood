@@ -1,5 +1,6 @@
 ---
 title: Chapters 2 to 6
+search: Blood exercises: ownership, moves and views
 description: Mixed practice on borrowing, moves, views and fixing ownership errors in Blood.
 lede: Lending, giving and looking, mixed together. The first question each time is which of the three you have in front of you.
 ---
