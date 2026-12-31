@@ -1,0 +1,7 @@
+namespace hello
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let name: str = "Ada"
+    let greeting = "hello, " + name
+    std.sys.Stdio.write_out("$greeting\n")?
+}

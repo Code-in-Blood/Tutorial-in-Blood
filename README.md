@@ -37,6 +37,8 @@ The course is based on lessons from two studies of how people learn Rust: [A Gro
 
 [Why Blood?](why/) compares the language with Python, Go and Rust, and looks at the case for code written by AI agents.
 
+Two pages are for looking things up: [Blood for Python programmers](python/) and [compiler errors in Blood](errors/).
+
 On GitHub these links lead to folders. To read the course from a copy on your computer, open `index.html` in a browser.
 
 Everything is written for **Blood 0.0.26**. Blood is early pre-alpha software, and other versions may behave differently.
@@ -47,7 +49,7 @@ Every program in the course was run with Blood 0.0.26 on Linux, including the on
 
 The Windows steps (WSL 2, or Blood directly on Windows) have not been tried on a Windows PC. macOS, ARM processors, Fedora and Arch have not been tried either.
 
-The pages use no trackers and store no answers. The research behind the course, with its limits, is on the [About page](about/).
+The pages use no trackers and store no answers. The [Accessibility page](accessibility/) says what was tested and what was not. The research behind the course, with its limits, is on the [About page](about/).
 
 ## License
 
@@ -63,11 +65,17 @@ python3 tools/build.py         # rebuild the pages
 python3 tools/check_site.py    # check links, headings, ids and labels
 ```
 
+A fourth check opens every page in a browser and looks for accessibility problems. It needs Node and Chrome, and runs on every pull request:
+
+```
+cd tools/accessibility && npm ci && npm test
+```
+
 | Folder | Contents |
 | --- | --- |
 | [`src/`](src) | The text of every page |
-| `chapters/*/examples/`, `reviews/*/examples/`, `practice/*/examples/` | The programs, their recorded output, and a manifest saying how each should behave |
-| [`tools/`](tools) | The page builder, the diagrams, and the two checkers |
+| `*/examples/` in `chapters`, `errors`, `practice`, `python` and `reviews` | The programs, their recorded output, and a manifest saying how each should behave |
+| [`tools/`](tools) | The page builder, the diagrams, the checkers, and the script that tells search engines which pages changed |
 | [`assets/`](assets) | One style sheet and one script |
 | [`docs/design.md`](docs/design.md) | Who the course is for, and why it is built this way |
 | [`docs/authoring.md`](docs/authoring.md) | How to write or change a page |

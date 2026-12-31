@@ -1,0 +1,10 @@
+[access] rejected view_escapes: borrowed view (borrowed at expr 12) (hello:hello.shout) at main.blood:5:5 (expr 11)
+ --> main.blood:5:5
+  |
+5 |     loud[0..loud.len()]
+ at main.blood:5:5 (expr 12): borrows `loud` here
+ --> main.blood:5:5
+  |
+5 |     loud[0..loud.len()]
+  hint: the view borrows local `loud` past its scope: write `.clone()` where the view is kept (a local cannot escape via `from`), or `move` `loud` if it is owned, or declare `from {}` on the service or trait op when its result owns what it returns
+error: 1 definition(s) refused

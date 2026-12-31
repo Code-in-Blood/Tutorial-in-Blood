@@ -1,0 +1,86 @@
+namespace hello
+
+@derive(std.Eq, std.Show)
+struct Book {
+    title: str
+    pages: u64
+}
+
+fn describe(book: Book) -> str {
+    "${book.title}, ${book.pages} pages"
+}
+
+fn add_all(mut target: Vec<u64>, extra: Vec<u64>) {
+    for n in extra {
+        target.push(n)
+    }
+}
+
+test "text" {
+    let name: str = "Ada"
+    let line = "hello, $name"
+    assert line == "hello, Ada"
+    assert line[0..5] == "hello"
+    assert line.len() == 10
+    assert std.text.split_whitespace("a b  c").len() == 3
+    line.push("!")
+    assert line == "hello, Ada!"
+}
+
+test "lists" {
+    let xs: Vec<u64> = [3, 1, 2]
+    xs.push(9)
+    assert xs.len() == 4
+    assert xs[xs.len() - 1] == 9
+    let doubled = xs.map { x => x * 2 }
+    assert doubled == [6, 2, 4, 18]
+    xs.retain { x => x > 1 }
+    assert xs == [3, 2, 9]
+    let ys = xs.clone()
+    ys.push(0)
+    assert xs.len() == 3
+    add_all(mut xs, ys)
+    assert xs.len() == 7
+}
+
+test "dictionaries" {
+    let ages: Map<str, u64> = Map.new()
+    ages.insert("Ada", 36)
+    assert (ages.lookup("Ada") ?? 0) == 36
+    assert (ages.lookup("Alan") ?? 0) == 0
+}
+
+test "numbers" {
+    let minutes: u64 = 150
+    assert minutes / 60 == 2
+    assert minutes % 60 == 30
+    let size: str = if minutes > 60 { "long" } else { "short" }
+    assert size == "long" && !(minutes == 0)
+    assert std.num.parse_u64("42")? == 42
+    assert (std.num.parse_u64("forty") ?? 0) == 0
+}
+
+test "loops" {
+    let total: u64 = 0
+    for i in 0..4 {
+        total += i
+    }
+    assert total == 6
+}
+
+test "structs" {
+    let book = Book { title: "Emma", pages: 320 }
+    assert describe(book) == "Emma, 320 pages"
+    assert book == Book { title: "Emma", pages: 320 }
+}
+
+test "files" {
+    provide { std.sys.MemFs } {
+        std.sys.write_text("notes.txt", "buy ink")?
+        assert std.sys.Fs.read_text("notes.txt")? == "buy ink"
+    }
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    std.sys.Stdio.write_out("run blood test\n")?
+}

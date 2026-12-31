@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blood compiler errors explained: causes and fixes for each error code</title>
+<meta name="description" content="A list of Blood compiler error codes such as use_after_move, live_view and type_mismatch, each with a tested example, its cause and its fix.">
+<meta property="og:title" content="Blood compiler errors explained: causes and fixes for each error code">
+<meta property="og:description" content="A list of Blood compiler error codes such as use_after_move, live_view and type_mismatch, each with a tested example, its cause and its fix.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Tutorial in Blood">
+<meta property="og:image" content="https://code-in-blood.github.io/Tutorial-in-Blood/assets/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Tutorial in Blood: a free course in the Blood programming language for people who know Python">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:url" content="https://code-in-blood.github.io/Tutorial-in-Blood/errors/">
+<link rel="canonical" href="https://code-in-blood.github.io/Tutorial-in-Blood/errors/">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "TechArticle", "headline": "Blood compiler errors explained: causes and fixes for each error code", "url": "https://code-in-blood.github.io/Tutorial-in-Blood/errors/", "description": "A list of Blood compiler error codes such as use_after_move, live_view and type_mismatch, each with a tested example, its cause and its fix.", "inLanguage": "en", "datePublished": "2026-12-31", "dateModified": "2026-12-31", "author": {"@type": "Organization", "name": "Tutorial in Blood contributors", "url": "https://github.com/Code-in-Blood/Tutorial-in-Blood"}, "license": "https://creativecommons.org/licenses/by/4.0/", "isAccessibleForFree": true, "about": {"@type": "ComputerLanguage", "name": "Blood", "url": "https://blood-lang.org/"}, "image": "https://code-in-blood.github.io/Tutorial-in-Blood/assets/share.png", "isPartOf": {"@type": "Course", "@id": "https://code-in-blood.github.io/Tutorial-in-Blood/#course", "name": "Tutorial in Blood", "url": "https://code-in-blood.github.io/Tutorial-in-Blood/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Tutorial in Blood", "item": "https://code-in-blood.github.io/Tutorial-in-Blood/"}, {"@type": "ListItem", "position": 2, "name": "Compiler errors in Blood", "item": "https://code-in-blood.github.io/Tutorial-in-Blood/errors/"}]}]}</script>
+<script src="../assets/course.js" defer></script>
+<noscript><style>.why[hidden]{display:block!important}form button{display:none}</style></noscript>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top"><a class="name" href="../">Tutorial in Blood</a>
+<nav aria-label="Site"><a href="#contents">Contents</a><a href="../python/">From Python</a><a href="../errors/" aria-current="page">Errors</a><a href="../why/">Why Blood</a><a href="../about/">About</a><a href="https://blood-lang.org/">Blood</a></nav></header>
+<div class="layout">
+<main id="main">
+<h1>Compiler errors in Blood</h1>
+<p class="lede">Find the word after <code>rejected</code> in your message. Each page has a small program that causes the error, says why Blood refuses it, and shows how to fix it.</p>
+<p class="checked">Last checked with Blood 0.0.26. Page updated <time datetime="2026-12-31">31 December 2026</time>.</p>
+
+<p>A message starts like this one, where the code is <code>use_after_move</code>:</p>
+<figure class="term" aria-label="Output of blood check"><figcaption><span>$ blood check</span></figcaption><pre>[access] rejected use_after_move: use of moved value `letter` (moved at expr 4) — `.clone()` `letter` before moving it (hello:hello.main) at main.blood:10:35 (expr 12)
+  --&gt; main.blood:10:35
+   |
+10 |     std.sys.Stdio.write_out("sent $letter, $size bytes\n")?
+ at main.blood:9:26 (expr 4): `letter` moved here
+ --&gt; main.blood:9:26
+  |
+9 |     let size = send(move letter)
+error: 1 definition(s) refused</pre></figure>
+<p>Below it are the file, the line and the column. The numbers after <code>expr</code> are for people who work on the compiler.</p>
+<ul class="toc codes"><li><a href="../errors/use_after_move/"><code>use_after_move</code></a><p>A value is used after it was given away</p></li><li><a href="../errors/live_view/"><code>live_view</code></a><p>Something changes while a view of it is still in use</p></li><li><a href="../errors/view_escapes/"><code>view_escapes</code></a><p>A view would outlive the value it looks at</p></li><li><a href="../errors/aliased_call_arguments/"><code>aliased_call_arguments</code></a><p>Two arguments of one call reach the same value, and one may change it</p></li><li><a href="../errors/aliased_loop_source/"><code>aliased_loop_source</code></a><p>A list changes while a loop is walking through it</p></li><li><a href="../errors/cannot_mutate_immutable_borrow/"><code>cannot_mutate_immutable_borrow</code></a><p>A function changes a parameter that it may only read</p></li><li><a href="../errors/convention_mismatch/"><code>convention_mismatch</code></a><p>A call leaves out <code>mut</code> or <code>move</code></p></li><li><a href="../errors/type_mismatch/"><code>type_mismatch</code></a><p>A value has another type than the one expected</p></li><li><a href="../errors/untyped_literal/"><code>untyped_literal</code></a><p>A number or an empty list does not say its type</p></li><li><a href="../errors/invalid_operator/"><code>invalid_operator</code></a><p>An operator such as <code>+</code> does not exist for this type</p></li><li><a href="../errors/unbound_name/"><code>unbound_name</code></a><p>Nothing has this name</p></li><li><a href="../errors/missing_struct_field/"><code>missing_struct_field</code></a><p>A struct is created without one of its fields</p></li><li><a href="../errors/non_exhaustive_match/"><code>non_exhaustive_match</code></a><p>A <code>match</code> or <code>catch</code> leaves out a case</p></li><li><a href="../errors/trait_impl/"><code>trait_impl</code></a><p>A type lacks an ability such as comparing or printing</p></li><li><a href="../errors/unhandled_failure/"><code>unhandled_failure</code></a><p>A call can fail, and nothing answers that</p></li><li><a href="../errors/service_wiring/"><code>service_wiring</code></a><p>A function uses a file, the terminal or another service without asking</p></li><li><a href="../errors/contract_violation_static/"><code>contract_violation_static</code></a><p>A value breaks a <code>requires</code> or <code>where</code> rule</p></li><li><a href="../errors/traps/">Traps</a><p>Errors that stop a running program, such as <code>integer_overflow</code></p></li></ul>
+<p>These are the errors that readers of this course are most likely to meet, not all that Blood has. <code>blood guide traps</code> and <code>blood guide effects</code> list others.</p>
+<h2 id="how-to-read-any-of-them">How to read any of them</h2>
+<ol><li><strong>Find the place.</strong> <code>main.blood:10:35</code> is line 10, character 35.</li><li><strong>Look for a second place.</strong> For ownership errors, the message also shows where the value was borrowed or moved. The decision was usually made there.</li><li><strong>Decide what you wanted to happen.</strong> The hint is one possible change, not always the right one. A <code>.clone()</code> can satisfy the compiler and lose the change you meant to make.</li><li><strong>Change one thing and run <code>blood check</code> again.</strong></li></ol>
+<p><a href="../chapters/06-fixing/">Chapter 6</a> teaches this for ownership errors, with exercises.</p>
+
+
+</main>
+<nav class="contents" id="contents" aria-label="Course contents"><h2>Contents</h2><ol><li><a href="../chapters/00-setup/">0. Set up and run</a></li><li><a href="../chapters/01-values/">1. Values and tests</a></li><li><a href="../chapters/02-lending/">2. Lending a value</a></li><li><a href="../chapters/03-shapes/">3. Shapes of data</a></li><li class="rev"><a href="../reviews/a/">Review A: Chapters 0 to 3</a></li><li><a href="../chapters/04-giving/">4. Giving a value away</a></li><li><a href="../chapters/05-views/">5. Looking inside a value</a></li><li><a href="../chapters/06-fixing/">6. Fixing ownership errors</a></li><li class="rev"><a href="../reviews/b/">Review B: Chapters 2 to 6</a></li><li><a href="../chapters/07-failures/">7. When things fail</a></li><li><a href="../chapters/08-services/">8. Asking for services</a></li><li class="rev"><a href="../practice/agent/">Practice: Reviewing an agent's changes</a></li><li class="part">Going further</li><li><a href="../chapters/09-word-counter/">9. Build the word counter</a></li><li class="rev"><a href="../practice/bill/">Practice: Splitting a bill</a></li><li class="rev"><a href="../reviews/c/">Review C: The whole course</a></li></ol></nav>
+</div>
+<footer class="foot">
+<p>Blood is made by <a href="https://github.com/anomalyco/blood">the Blood project</a> and published under the MIT license. This is an independent tutorial about it, not an official Blood resource. Its examples were run with Blood 0.0.26.</p>
+<p><a href="https://github.com/anomalyco/blood">Blood on GitHub</a> · <a href="https://blood-lang.org/">blood-lang.org</a> · <a href="https://github.com/Code-in-Blood/Tutorial-in-Blood">Source of this tutorial</a> · <a href="../accessibility/">Accessibility</a> · Text under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
+</footer>
+</body>
+</html>

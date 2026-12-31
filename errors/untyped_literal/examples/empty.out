@@ -1,0 +1,9 @@
+[check] rejected type_mismatch: found `?0`; type variable ?0 is still open here; its type came from the slot type: annotate that type (hello.main) at main.blood:4:17 (expr 1)
+ --> main.blood:4:17
+  |
+4 |     let names = []
+[check] rejected type_argument: cannot infer the implementing type `Self` for this call — annotate the value's type (hello.main) at main.blood:5:32 (expr 8)
+ --> main.blood:5:32
+  |
+5 |     std.sys.Stdio.write_out("${names.len()}\n")?
+error: 1 definition(s) refused

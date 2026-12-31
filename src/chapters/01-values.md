@@ -3,6 +3,9 @@ title: Values and tests
 search: Blood numbers, text, lists and tests
 description: Number types and their limits, text, lists and writing tests in Blood, for programmers who know Python.
 lede: A Python integer grows until memory runs out. A Blood integer has a fixed size, and you choose it.
+published: 2026-12-28
+updated: 2026-12-31
+summary: Blood numbers have a fixed size: `u64` is a whole number from 0 up, `i64` can be negative, and `f64` has a fraction. A calculation that does not fit its type stops the program with a trap, but a conversion such as `.to_u8()` silently keeps only the part that fits. Text is joined with `"$a$b"` and not with `+`, `len` and slices count bytes, and a list is a `Vec`.
 ---
 Answer these from memory before you read on. They are from the setup chapter.
 

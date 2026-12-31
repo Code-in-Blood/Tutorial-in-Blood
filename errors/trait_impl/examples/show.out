@@ -1,0 +1,6 @@
+[check] rejected trait_impl: no impl of `std.Show` for `hello.Point` (hello.main) at main.blood:10:30 (expr 10)
+  --> main.blood:10:30
+   |
+10 |     std.sys.Stdio.write_out("$a\n")?
+  hint: add `@derive(std.Show)` on `hello.Point`, or write `impl std.Show for hello.Point { ... }`
+error: 1 definition(s) refused

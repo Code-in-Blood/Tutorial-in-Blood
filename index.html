@@ -4,27 +4,36 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tutorial in Blood: the Blood programming language for Python programmers</title>
-<meta name="description" content="A free course in the Blood programming language for people who know Python and have never managed memory, borrowed or owned a value.">
+<meta name="description" content="A free course in the Blood programming language for people who know Python. Learn to read Blood, fix ownership errors, and judge code written by AI agents.">
 <meta property="og:title" content="Tutorial in Blood: the Blood programming language for Python programmers">
-<meta property="og:description" content="A free course in the Blood programming language for people who know Python and have never managed memory, borrowed or owned a value.">
+<meta property="og:description" content="A free course in the Blood programming language for people who know Python. Learn to read Blood, fix ownership errors, and judge code written by AI agents.">
 <meta property="og:type" content="website">
+<meta property="og:site_name" content="Tutorial in Blood">
+<meta property="og:image" content="https://code-in-blood.github.io/Tutorial-in-Blood/assets/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Tutorial in Blood: a free course in the Blood programming language for people who know Python">
+<meta name="twitter:card" content="summary_large_image">
 <meta property="og:url" content="https://code-in-blood.github.io/Tutorial-in-Blood/">
 <link rel="canonical" href="https://code-in-blood.github.io/Tutorial-in-Blood/">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Course", "@id": "https://code-in-blood.github.io/Tutorial-in-Blood/#course", "name": "Tutorial in Blood", "url": "https://code-in-blood.github.io/Tutorial-in-Blood/", "provider": {"@type": "Organization", "name": "Tutorial in Blood contributors", "url": "https://github.com/Code-in-Blood/Tutorial-in-Blood"}, "description": "A free course in the Blood programming language for people who know Python. Learn to read Blood, fix ownership errors, and judge code written by AI agents.", "inLanguage": "en", "datePublished": "2026-12-28", "dateModified": "2026-12-31", "author": {"@type": "Organization", "name": "Tutorial in Blood contributors", "url": "https://github.com/Code-in-Blood/Tutorial-in-Blood"}, "license": "https://creativecommons.org/licenses/by/4.0/", "isAccessibleForFree": true, "about": {"@type": "ComputerLanguage", "name": "Blood", "url": "https://blood-lang.org/"}, "image": "https://code-in-blood.github.io/Tutorial-in-Blood/assets/share.png"}]}</script>
 <script src="assets/course.js" defer></script>
 <noscript><style>.why[hidden]{display:block!important}form button{display:none}</style></noscript>
 </head>
 <body>
 <a class="skip" href="#main">Skip to the text</a>
 <header class="top"><a class="name" href="./" aria-current="page">Tutorial in Blood</a>
-<nav aria-label="Site"><a href="#contents">Contents</a><a href="why/">Why Blood</a><a href="about/">About</a><a href="https://blood-lang.org/">Blood</a></nav></header>
+<nav aria-label="Site"><a href="#contents">Contents</a><a href="python/">From Python</a><a href="errors/">Errors</a><a href="why/">Why Blood</a><a href="about/">About</a><a href="https://blood-lang.org/">Blood</a></nav></header>
 <div class="layout">
 <main id="main">
 <h1>Tutorial in Blood</h1>
 <p class="lede">A course in the Blood programming language for people who know Python, or something like it, and have never had to think about memory. You learn to read Blood and to judge it, whether you, a colleague or an AI agent wrote it.</p>
+<p class="checked">Last checked with Blood 0.0.26. Page updated <time datetime="2026-12-31">31 December 2026</time>.</p>
+
 <p><a href="https://github.com/anomalyco/blood">Blood</a> is a compiled language with no garbage collector. Its compiler works out when each value can be freed, and refuses programs in which one part could change data that another is still reading. A function has to say in its signature what it may change, how it can fail and which outside services it uses. Here is a small one:</p>
-<figure class="listing"><figcaption><span>main.blood, part</span><a href="examples/signature.blood">whole file</a></figcaption><pre tabindex="0" style="counter-reset:ln 2"><code><span class="ln"><span class="kw">fn</span> add(<span class="kw">mut</span> scores: Vec&lt;u64&gt;, line: str)</span>
+<figure class="listing" aria-label="Program signature.blood"><figcaption><span>main.blood, part</span><a href="examples/signature.blood">whole file<span class="vh">, signature.blood</span></a></figcaption><pre data-name="Program signature.blood" style="counter-reset:ln 2"><code><span class="ln"><span class="kw">fn</span> add(<span class="kw">mut</span> scores: Vec&lt;u64&gt;, line: str)</span>
 <span class="ln">    <span class="kw">fails</span> { std.Malformed, std.Overflow } {</span>
 <span class="ln">    scores.push(std.num.parse_u64(line)?)</span>
 <span class="ln">}</span></code></pre></figure>
@@ -56,6 +65,8 @@
 <li><span class="n">Practice</span><a href="practice/bill/">Splitting a bill</a><p>A second program, with rules for arguments and tests that make up their own input.</p></li>
 <li><span class="n">Review C</span><a href="reviews/c/">The whole course</a><p>A last set of problems and one larger exercise.</p></li>
 </ol>
+<h2 id="looking-something-up">Looking something up</h2>
+<ul><li><a href="python/">Blood for Python programmers</a> puts common Python code next to the Blood equivalent, on one page.</li><li><a href="errors/">Compiler errors in Blood</a> explains error codes such as <code>use_after_move</code> and <code>live_view</code>, each with its cause and its fix.</li></ul>
 <h2 id="before-you-start">Before you start</h2>
 <p>You should be able to write a Python program with functions, lists, dictionaries and loops. You don't need Rust or C. Terms such as <em>borrow</em> and <em>owner</em> are explained where they first come up.</p>
 <p>You need a computer with Linux, or Windows 10 or 11 with Linux running inside it, which chapter 0 sets up. Blood also runs on Macs with Apple Silicon. This course has not been tried there, so follow Blood's own <a href="https://github.com/anomalyco/blood/blob/v0.0.26/README.md#get-started">installation notes</a>.</p>
@@ -73,12 +84,13 @@
 <h2 id="credit">Credit</h2>
 <p>Blood is the work of <a href="https://github.com/anomalyco/blood">the Blood project</a> and its contributors, who publish it under the MIT license. This tutorial exists because they made the language. It is written independently of them, and is not an official or endorsed resource. For the language itself, go to the <a href="https://github.com/anomalyco/blood">repository</a>, the <a href="https://github.com/anomalyco/blood/blob/v0.0.26/docs/guide/README.md">guides</a> and <a href="https://blood-lang.org/">blood-lang.org</a>. If you like what you find, a star on their repository helps other people find it too.</p>
 
+
 </main>
 <nav class="contents" id="contents" aria-label="Course contents"><h2>Contents</h2><ol><li><a href="chapters/00-setup/">0. Set up and run</a></li><li><a href="chapters/01-values/">1. Values and tests</a></li><li><a href="chapters/02-lending/">2. Lending a value</a></li><li><a href="chapters/03-shapes/">3. Shapes of data</a></li><li class="rev"><a href="reviews/a/">Review A: Chapters 0 to 3</a></li><li><a href="chapters/04-giving/">4. Giving a value away</a></li><li><a href="chapters/05-views/">5. Looking inside a value</a></li><li><a href="chapters/06-fixing/">6. Fixing ownership errors</a></li><li class="rev"><a href="reviews/b/">Review B: Chapters 2 to 6</a></li><li><a href="chapters/07-failures/">7. When things fail</a></li><li><a href="chapters/08-services/">8. Asking for services</a></li><li class="rev"><a href="practice/agent/">Practice: Reviewing an agent's changes</a></li><li class="part">Going further</li><li><a href="chapters/09-word-counter/">9. Build the word counter</a></li><li class="rev"><a href="practice/bill/">Practice: Splitting a bill</a></li><li class="rev"><a href="reviews/c/">Review C: The whole course</a></li></ol></nav>
 </div>
 <footer class="foot">
 <p>Blood is made by <a href="https://github.com/anomalyco/blood">the Blood project</a> and published under the MIT license. This is an independent tutorial about it, not an official Blood resource. Its examples were run with Blood 0.0.26.</p>
-<p><a href="https://github.com/anomalyco/blood">Blood on GitHub</a> · <a href="https://blood-lang.org/">blood-lang.org</a> · <a href="https://github.com/Code-in-Blood/Tutorial-in-Blood">Source of this tutorial</a> · Text under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
+<p><a href="https://github.com/anomalyco/blood">Blood on GitHub</a> · <a href="https://blood-lang.org/">blood-lang.org</a> · <a href="https://github.com/Code-in-Blood/Tutorial-in-Blood">Source of this tutorial</a> · <a href="accessibility/">Accessibility</a> · Text under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
 </footer>
 </body>
 </html>

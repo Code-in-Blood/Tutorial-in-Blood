@@ -3,6 +3,9 @@ title: Asking for services
 search: Files, output and testing in Blood: needs and provide
 description: How Blood functions declare the files, terminal and other services they use with needs, and how provide replaces them in tests.
 lede: A Python function can read a file, print or check the clock without its caller knowing. A Blood function has to ask.
+published: 2026-12-28
+updated: 2026-12-31
+summary: A Blood function that uses the terminal, files or another service declares it with `needs`, and so does every caller up to `main`. A test supplies a stand-in with `provide`, such as `std.sys.MemFs`, a file system in memory. Only `main` and tests may provide the real machine. Keep calculations in functions without `needs`, so they are easy to test.
 ---
 {recall From memory, before you open the answers}
 What does the `?` in `parse_u64(a)?` do when the call fails? || It leaves the function at once and passes the same error to the caller. The error has to be in the `fails` list.

@@ -1,0 +1,5 @@
+[check] rejected invalid_operator: found `str`; `str` has no `+`: interpolate, `"${a}${b}"` or `"${a}y"`, or append to an owned copy, `let s = a.clone(); s.push(b)` (hello.main) at main.blood:5:20 (expr 3)
+ --> main.blood:5:20
+  |
+5 |     let greeting = "hello, " + name
+error: 1 definition(s) refused

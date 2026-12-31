@@ -1,0 +1,11 @@
+namespace hello
+
+fn add_guest(mut guests: Vec<str>, name: str) {
+    guests.push(name.clone())
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let guests: Vec<str> = ["Ada"]
+    add_guest(mut guests, "Alan")
+    std.sys.Stdio.write_out("$guests\n")?
+}

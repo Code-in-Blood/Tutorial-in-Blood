@@ -3,10 +3,12 @@ title: Why Blood?
 search: Why learn the Blood programming language? Compared with Rust, Go, Python
 description: How Blood differs from Python, Go and Rust, why it is interesting for code written by AI agents, and what speaks against it today.
 lede: Other languages have libraries, jobs and decades of answers to your questions. Blood has little of that so far. What it has is signatures that tell you a great deal, and a compiler that holds you to them.
+published: 2026-12-29
+updated: 2026-12-31
 ---
 ## Compared with languages you may know
 
-| | Blood | Rust | Go | Python |
+| Question | Blood | Rust | Go | Python |
 | --- | --- | --- | --- | --- |
 | When memory is given back | Worked out by the compiler | Worked out by the compiler | While running, by a garbage collector | While running, by counting and a garbage collector |
 | Can a function change the list you pass? | Only with `mut`, in the signature and at the call | Only with `&mut`, in the signature and at the call | It can change the elements, and nothing shows it | Yes, and nothing shows it |

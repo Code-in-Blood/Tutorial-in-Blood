@@ -3,6 +3,9 @@ title: Giving a value away
 search: Ownership, move and clone in Blood
 description: Ownership and moves in Blood, with move and clone, and why one list cannot have two owners.
 lede: Every value in Blood has one owner. When the owner is finished with it, its memory is given back.
+published: 2026-12-28
+updated: 2026-12-31
+summary: Every Blood value has one owner. `move` passes ownership on, and the old variable can't be used until it gets a new value. A function takes its argument by `move` when it keeps it, as `push` does. `.clone()` makes a second, independent value. Numbers and `bool` are simply copied. `let b = a` borrows if `b` only reads, and moves if `b` changes the value.
 ---
 {recall From memory, before you open the answers}
 A function has the parameter `b: Book`. What may it do with the book? || Read it. To change it, the parameter needs `mut`.

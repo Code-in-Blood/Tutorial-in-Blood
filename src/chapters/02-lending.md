@@ -3,6 +3,9 @@ title: Lending a value
 search: Borrowing and mut in Blood
 description: How Blood functions borrow their arguments, when mut is needed and where, and what goes wrong when a list changes while something reads it.
 lede: In Python, any function you pass a list to can change it. In Blood, a function can change only what its signature says it can.
+published: 2026-12-28
+updated: 2026-12-31
+summary: Passing a value to a Blood function lends it, and nothing is copied. An unmarked parameter can only be read. To change the caller's value, write `mut` in the signature and again at the call. A value can have many readers or one writer, but not both at once, so a list can't grow while a loop is reading it.
 ---
 {recall From memory, before you open the answers}
 What happens when `a - b` would go below zero and both are `u64`? || The program stops at that line with an `integer_overflow` trap.

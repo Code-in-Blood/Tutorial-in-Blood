@@ -1,0 +1,7 @@
+overflow trap integer_overflow
+overflow_fixed run
+bounds trap bounds_check
+bounds_fixed run
+division trap division_by_zero
+utf8 trap utf8_boundary
+requires trap requires_violation

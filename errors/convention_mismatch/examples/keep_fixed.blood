@@ -1,0 +1,11 @@
+namespace hello
+
+fn remember(mut notes: Vec<str>, move note: str) {
+    notes.push(note)
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let notes: Vec<str> = []
+    remember(mut notes, "buy ink")
+    std.sys.Stdio.write_out("$notes\n")?
+}

@@ -1,0 +1,6 @@
+namespace hello
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let total: u64 = 7
+    std.sys.Stdio.write_out("${totl + 1}\n")?
+}

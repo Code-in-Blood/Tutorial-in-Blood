@@ -1,0 +1,6 @@
+namespace hello
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let age = std.num.parse_u64("41") ?? 0
+    std.sys.Stdio.write_out("${age + 1}\n")?
+}

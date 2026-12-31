@@ -1,0 +1,9 @@
+namespace hello
+
+fn share(total: u64, people: u64) -> u64 requires people > 0 {
+    total / people
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    std.sys.Stdio.write_out("${share(900, 0)}\n")?
+}

@@ -7,33 +7,42 @@
 <meta name="description" content="Failures in Blood, with fails, the question mark, the double question mark and catch, compared with Python exceptions.">
 <meta property="og:title" content="Error handling in Blood: fails, ? and catch · Tutorial in Blood">
 <meta property="og:description" content="Failures in Blood, with fails, the question mark, the double question mark and catch, compared with Python exceptions.">
-<meta property="og:type" content="website">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Tutorial in Blood">
+<meta property="og:image" content="https://code-in-blood.github.io/Tutorial-in-Blood/assets/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Tutorial in Blood: a free course in the Blood programming language for people who know Python">
+<meta name="twitter:card" content="summary_large_image">
 <meta property="og:url" content="https://code-in-blood.github.io/Tutorial-in-Blood/chapters/07-failures/">
 <link rel="canonical" href="https://code-in-blood.github.io/Tutorial-in-Blood/chapters/07-failures/">
 <link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../../assets/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "TechArticle", "headline": "Error handling in Blood: fails, ? and catch · Tutorial in Blood", "url": "https://code-in-blood.github.io/Tutorial-in-Blood/chapters/07-failures/", "description": "Failures in Blood, with fails, the question mark, the double question mark and catch, compared with Python exceptions.", "inLanguage": "en", "datePublished": "2026-12-28", "dateModified": "2026-12-31", "author": {"@type": "Organization", "name": "Tutorial in Blood contributors", "url": "https://github.com/Code-in-Blood/Tutorial-in-Blood"}, "license": "https://creativecommons.org/licenses/by/4.0/", "isAccessibleForFree": true, "about": {"@type": "ComputerLanguage", "name": "Blood", "url": "https://blood-lang.org/"}, "image": "https://code-in-blood.github.io/Tutorial-in-Blood/assets/share.png", "isPartOf": {"@type": "Course", "@id": "https://code-in-blood.github.io/Tutorial-in-Blood/#course", "name": "Tutorial in Blood", "url": "https://code-in-blood.github.io/Tutorial-in-Blood/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Tutorial in Blood", "item": "https://code-in-blood.github.io/Tutorial-in-Blood/"}, {"@type": "ListItem", "position": 2, "name": "When things fail", "item": "https://code-in-blood.github.io/Tutorial-in-Blood/chapters/07-failures/"}]}]}</script>
 <script src="../../assets/course.js" defer></script>
 <noscript><style>.why[hidden]{display:block!important}form button{display:none}</style></noscript>
 </head>
 <body>
 <a class="skip" href="#main">Skip to the text</a>
 <header class="top"><a class="name" href="../../">Tutorial in Blood</a>
-<nav aria-label="Site"><a href="#contents">Contents</a><a href="../../why/">Why Blood</a><a href="../../about/">About</a><a href="https://blood-lang.org/">Blood</a></nav></header>
+<nav aria-label="Site"><a href="#contents">Contents</a><a href="../../python/">From Python</a><a href="../../errors/">Errors</a><a href="../../why/">Why Blood</a><a href="../../about/">About</a><a href="https://blood-lang.org/">Blood</a></nav></header>
 <div class="layout">
 <main id="main">
 <p class="kicker">Chapter 7</p><h1>When things fail</h1>
 <p class="lede">A Python exception can come out of any line. In Blood, a function that can fail says so in its signature, and the caller has to answer.</p>
+<p class="checked">Last checked with Blood 0.0.26. Page updated <time datetime="2026-12-31">31 December 2026</time>.</p>
+<details class="summary"><summary>Summary of this chapter, for looking things up (gives away some answers)</summary><p>A Blood function lists its possible failures after <code>fails</code>, and the caller must answer them. <code>??</code> replaces a failure with a value, <code>?</code> passes it on, and <code>try</code> with <code>catch</code> handles each kind. A failure is something a correct program expects, such as a missing file. A trap means the program has a mistake, and can't be caught.</p></details>
 <div class="recall"><p class="lead">From memory, before you open the answers</p><details><summary>What are the four questions for an ownership error?</summary><p>Who owns it, who is borrowing it, where is the last use, and what did you want to happen?</p></details><details><summary>A refused program might have been harmless. Name one that was.</summary><p>Swapping two elements through two <code>mut</code> arguments, or changing one element while viewing another.</p></details><details><summary><code>position</code> returns <code>Option&lt;u64&gt;</code>. What does <code>position(...) ?? 0</code> give?</summary><p>The number inside <code>.Some</code>, or 0 for <code>.None</code>.</p></details><details><summary>When may a function return a <code>view str</code>?</summary><p>When the text it looks at belongs to the caller and not to the function.</p></details></div>
 <p>You have been copying <code>fails { std.sys.IoError }</code> and the <code>?</code> after <code>write_out</code> since chapter 0. This chapter explains them.</p>
 <h2 id="a-call-that-can-fail">A call that can fail</h2>
 <p><code>std.num.parse_u64</code> turns text into a number. Not every text is a number, and some numbers are too large for a <code>u64</code>. In Python, <code>int("forty")</code> raises an exception, and nothing where you call <code>int</code> reminds you of that. Here is the same carelessness in Blood:</p>
-<figure class="listing"><figcaption><span>main.blood</span><a href="examples/ignored.blood">whole file</a></figcaption><pre tabindex="0"><code><span class="ln"><span class="kw">namespace</span> hello</span>
+<figure class="listing" aria-label="Program ignored.blood"><figcaption><span>main.blood</span><a href="examples/ignored.blood">whole file<span class="vh">, ignored.blood</span></a></figcaption><pre data-name="Program ignored.blood"><code><span class="ln"><span class="kw">namespace</span> hello</span>
 <span class="ln"></span>
 <span class="ln"><span class="kw">pub</span> <span class="kw">fn</span> main() <span class="kw">needs</span> { std.sys.Stdio } <span class="kw">fails</span> { std.sys.IoError } {</span>
 <span class="ln">    <span class="kw">let</span> points = std.num.parse_u64(<span class="str">"42"</span>)</span>
 <span class="ln">    std.sys.Stdio.write_out(<span class="str">"$points\n"</span>)?</span>
 <span class="ln">}</span></code></pre></figure>
-<figure class="term"><figcaption><span>$ blood check</span></figcaption><pre tabindex="0">[check] rejected unhandled_failure: `std.num.parse_u64` raises `std.Overflow`, `std.Malformed`, which are not handled here — write `try ...`, or handle them with `catch` (hello.main) at main.blood:4:18 (expr 1)
+<figure class="term" aria-label="Output of blood check"><figcaption><span>$ blood check</span></figcaption><pre>[check] rejected unhandled_failure: `std.num.parse_u64` raises `std.Overflow`, `std.Malformed`, which are not handled here — write `try ...`, or handle them with `catch` (hello.main) at main.blood:4:18 (expr 1)
  --&gt; main.blood:4:18
   |
 4 |     let points = std.num.parse_u64("42")
@@ -42,7 +51,7 @@ error: 1 definition(s) refused</pre></figure>
 <p>The text is <code>"42"</code> and would convert without trouble. As with <code>Option</code>, the check goes by the signature. <code>parse_u64</code> lists two failures, <code>std.Malformed</code> for text that isn't a number and <code>std.Overflow</code> for a number that is too large, and <code>main</code> has said nothing about either.</p>
 <p>You can answer a failure in three ways: replace it with a value, pass it on, or look at what went wrong.</p>
 <h2 id="replace-it-or-pass-it-on">Replace it, or pass it on</h2>
-<figure class="listing"><figcaption><span>main.blood</span><a href="examples/passed_on.blood">whole file</a></figcaption><pre tabindex="0"><code><span class="ln"><span class="kw">namespace</span> hello</span>
+<figure class="listing" aria-label="Program passed_on.blood"><figcaption><span>main.blood</span><a href="examples/passed_on.blood">whole file<span class="vh">, passed_on.blood</span></a></figcaption><pre data-name="Program passed_on.blood"><code><span class="ln"><span class="kw">namespace</span> hello</span>
 <span class="ln"></span>
 <span class="ln"><span class="kw">fn</span> sum_of(a: str, b: str) -&gt; u64 <span class="kw">fails</span> { std.Malformed, std.Overflow } {</span>
 <span class="ln">    std.num.parse_u64(a)? + std.num.parse_u64(b)?</span>
@@ -52,12 +61,12 @@ error: 1 definition(s) refused</pre></figure>
 <span class="ln">    std.sys.Stdio.write_out(<span class="str">"${sum_of("40", "2") ?? 0}\n"</span>)?</span>
 <span class="ln">    std.sys.Stdio.write_out(<span class="str">"${sum_of("40", "two") ?? 0}\n"</span>)?</span>
 <span class="ln">}</span></code></pre></figure>
-<figure class="term"><figcaption><span>$ blood run</span></figcaption><pre tabindex="0">42
+<figure class="term" aria-label="Output of blood run"><figcaption><span>$ blood run</span></figcaption><pre>42
 0</pre></figure>
 <p><code>??</code> you know from <code>Option</code>. It works the same way here: if the call on its left fails, use the value on its right.</p>
 <p>The <code>?</code> in <code>sum_of</code> passes a failure on. If <code>parse_u64</code> fails, <code>sum_of</code> stops there and fails with the same error, and its caller has to answer in turn. For that to be allowed, <code>sum_of</code> lists both errors after <code>fails</code>. So you can read in a signature what may come out of a function, and <code>?</code> marks each place where it may leave early.</p>
 <form class="predict" id="p1"><fieldset><legend>Trace it</legend><p><code>check</code> writes down each number it sees and fails on 2. What does <code>main</code> print?</p>
-<figure class="listing"><figcaption><span>main.blood</span><a href="examples/order.blood">whole file</a></figcaption><pre tabindex="0"><code><span class="ln"><span class="kw">namespace</span> hello</span>
+<figure class="listing" aria-label="Program order.blood"><figcaption><span>main.blood</span><a href="examples/order.blood">whole file<span class="vh">, order.blood</span></a></figcaption><pre data-name="Program order.blood"><code><span class="ln"><span class="kw">namespace</span> hello</span>
 <span class="ln"></span>
 <span class="ln"><span class="kw">fn</span> check(n: u64, <span class="kw">mut</span> log: Vec&lt;u64&gt;) -&gt; u64 <span class="kw">fails</span> { std.NotFound } {</span>
 <span class="ln">    log.push(n)</span>
@@ -78,22 +87,22 @@ error: 1 definition(s) refused</pre></figure>
 <span class="ln">    <span class="kw">let</span> log: Vec&lt;u64&gt; = []</span>
 <span class="ln">    <span class="kw">let</span> total = all_three(<span class="kw">mut</span> log) ?? <span class="num">7</span></span>
 <span class="ln">    std.sys.Stdio.write_out(<span class="str">"$total $log\n"</span>)?</span>
-<span class="ln">}</span></code></pre></figure><label for="p1-in">What does it print?</label><textarea id="p1-in" rows="2" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea><ul class="known" hidden><li data-is="7 [1, 2, 3]">The <code>?</code> after <code>check(2, ...)</code> leaves <code>all_three</code> at once. The third call never happens.</li><li data-is="7 [1]"><code>check</code> pushes the number before it tests it, so 2 is written down before the failure.</li><li data-is="7 []">A failure does not undo anything. What was pushed before it stays.</li><li data-is="40 [1, 2, 3]">When one step fails there is no total. <code>all_three</code> gives no value at all, and <code>??</code> supplies the 7.</li></ul><button type="submit">Check prediction</button><div class="fb" role="status"></div></fieldset><details><summary>Show the real output</summary><figure class="term"><figcaption><span>$ blood run</span></figcaption><pre tabindex="0">7 [1, 2]</pre></figure></details></form>
+<span class="ln">}</span></code></pre></figure><label for="p1-in">What does it print?</label><textarea id="p1-in" rows="2" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea><ul class="known" hidden><li data-is="7 [1, 2, 3]">The <code>?</code> after <code>check(2, ...)</code> leaves <code>all_three</code> at once. The third call never happens.</li><li data-is="7 [1]"><code>check</code> pushes the number before it tests it, so 2 is written down before the failure.</li><li data-is="7 []">A failure does not undo anything. What was pushed before it stays.</li><li data-is="40 [1, 2, 3]">When one step fails there is no total. <code>all_three</code> gives no value at all, and <code>??</code> supplies the 7.</li></ul><button type="submit">Check prediction</button><div class="fb" role="status"></div></fieldset><details><summary>Show the real output</summary><figure class="term" aria-label="Output of blood run"><figcaption><span>$ blood run</span></figcaption><pre>7 [1, 2]</pre></figure></details></form>
 <p>The list keeps what was pushed before the failure. If a function has changed something and then fails, the change remains, which matters when you decide what to do first.</p>
 <p>If a failure is passed on all the way out of <code>main</code>, the program ends with it:</p>
-<figure class="listing"><figcaption><span>main.blood</span><a href="examples/uncaught.blood">whole file</a></figcaption><pre tabindex="0"><code><span class="ln"><span class="kw">namespace</span> hello</span>
+<figure class="listing" aria-label="Program uncaught.blood"><figcaption><span>main.blood</span><a href="examples/uncaught.blood">whole file<span class="vh">, uncaught.blood</span></a></figcaption><pre data-name="Program uncaught.blood"><code><span class="ln"><span class="kw">namespace</span> hello</span>
 <span class="ln"></span>
 <span class="ln"><span class="kw">pub</span> <span class="kw">fn</span> main() <span class="kw">needs</span> { std.sys.Stdio } <span class="kw">fails</span> { std.sys.IoError, std.Malformed, std.Overflow } {</span>
 <span class="ln">    std.sys.Stdio.write_out(<span class="str">"before\n"</span>)?</span>
 <span class="ln">    <span class="kw">let</span> n = std.num.parse_u64(<span class="str">"forty"</span>)?</span>
 <span class="ln">    std.sys.Stdio.write_out(<span class="str">"$n\n"</span>)?</span>
 <span class="ln">}</span></code></pre></figure>
-<figure class="term"><figcaption><span>$ blood run</span></figcaption><pre tabindex="0">before
+<figure class="term" aria-label="Output of blood run"><figcaption><span>$ blood run</span></figcaption><pre>before
 blood failure: std.Malformed</pre></figure>
 <p>This is what <code>main</code> in chapter 0 had been saying all along: writing to the terminal can fail, and if it does, end the program.</p>
 <h2 id="failures-of-your-own">Failures of your own</h2>
 <p>Suppose each line of a file holds a name and a score, such as <code>Ada 42</code>. Two things can be wrong with a line, so the error is an enum:</p>
-<figure class="listing"><figcaption><span>main.blood, part</span><a href="examples/parse.blood">whole file</a></figcaption><pre tabindex="0" style="counter-reset:ln 7"><code><span class="ln"><span class="kw">enum</span> BadLine {</span>
+<figure class="listing" aria-label="Program parse.blood"><figcaption><span>main.blood, part</span><a href="examples/parse.blood">whole file<span class="vh">, parse.blood</span></a></figcaption><pre data-name="Program parse.blood" style="counter-reset:ln 7"><code><span class="ln"><span class="kw">enum</span> BadLine {</span>
 <span class="ln">    NoSpace</span>
 <span class="ln">    NotANumber { text: str }</span>
 <span class="ln">}</span>
@@ -110,7 +119,7 @@ blood failure: std.Malformed</pre></figure>
 <form class="quiz" id="q2"><fieldset><legend>Why this way?</legend><p><code>parse_score</code> could have ended with <code>let points = std.num.parse_u64(text) ?? 0</code>, without the second error. What would be lost?</p><div class="opt"><label><input type="radio" name="q2" value="0"><span>Nothing. A score that can't be read counts as 0.</span></label><p class="why" hidden><strong>Not this one.</strong> Sometimes that is the right rule. Here nobody could tell a player with 0 points from a typing mistake.</p></div><div class="opt"><label><input type="radio" name="q2" value="1" data-right><span>The caller could no longer tell a real 0 from a line that is wrong.</span></label><p class="why" hidden><strong>Right.</strong> <code>??</code> throws the reason away. Use it when the replacement really is a correct answer, and not only to satisfy the compiler.</p></div><div class="opt"><label><input type="radio" name="q2" value="2"><span>The function would stop with a trap for bad text.</span></label><p class="why" hidden><strong>Not this one.</strong> <code>??</code> handles the failure, so nothing stops. That is the trouble: the mistake makes no noise.</p></div><div class="opt"><label><input type="radio" name="q2" value="3"><span><code>points</code> would then have the type <code>Option&lt;u64&gt;</code>.</span></label><p class="why" hidden><strong>Not this one.</strong> <code>??</code> always gives the plain value, here a <code>u64</code>.</p></div><button type="submit">Check answer</button><div class="fb" role="status"></div></fieldset></form>
 <p>The same mistake can sit in a program for a long time:</p>
 <form class="predict" id="p3"><fieldset><legend>Predict the output</legend><p>Read the list closely. The second entry was typed by hand.</p>
-<figure class="listing"><figcaption><span>main.blood</span><a href="examples/quiet_default.blood">whole file</a></figcaption><pre tabindex="0"><code><span class="ln"><span class="kw">namespace</span> hello</span>
+<figure class="listing" aria-label="Program quiet_default.blood"><figcaption><span>main.blood</span><a href="examples/quiet_default.blood">whole file<span class="vh">, quiet_default.blood</span></a></figcaption><pre data-name="Program quiet_default.blood"><code><span class="ln"><span class="kw">namespace</span> hello</span>
 <span class="ln"></span>
 <span class="ln"><span class="kw">fn</span> total(lines: Vec&lt;str&gt;) -&gt; u64 {</span>
 <span class="ln">    <span class="kw">let</span> sum: u64 = <span class="num">0</span></span>
@@ -123,10 +132,10 @@ blood failure: std.Malformed</pre></figure>
 <span class="ln"><span class="kw">pub</span> <span class="kw">fn</span> main() <span class="kw">needs</span> { std.sys.Stdio } <span class="kw">fails</span> { std.sys.IoError } {</span>
 <span class="ln">    <span class="kw">let</span> lines: Vec&lt;str&gt; = [<span class="str">"40"</span>, <span class="str">"1O"</span>, <span class="str">"2"</span>]</span>
 <span class="ln">    std.sys.Stdio.write_out(<span class="str">"${total(lines)}\n"</span>)?</span>
-<span class="ln">}</span></code></pre></figure><label for="p3-in">What does it print?</label><textarea id="p3-in" rows="2" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea><ul class="known" hidden><li data-is="52">The second text is <code>1O</code>, with a capital letter O. It isn't a number, so <code>?? 0</code> counts it as nothing.</li><li data-is="50">The last entry counts too, and the second one does not: it is <code>1O</code> with a letter O.</li></ul><button type="submit">Check prediction</button><div class="fb" role="status"></div></fieldset><details><summary>Show the real output</summary><figure class="term"><figcaption><span>$ blood run</span></figcaption><pre tabindex="0">42</pre></figure></details></form>
+<span class="ln">}</span></code></pre></figure><label for="p3-in">What does it print?</label><textarea id="p3-in" rows="2" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea><ul class="known" hidden><li data-is="52">The second text is <code>1O</code>, with a capital letter O. It isn't a number, so <code>?? 0</code> counts it as nothing.</li><li data-is="50">The last entry counts too, and the second one does not: it is <code>1O</code> with a letter O.</li></ul><button type="submit">Check prediction</button><div class="fb" role="status"></div></fieldset><details><summary>Show the real output</summary><figure class="term" aria-label="Output of blood run"><figcaption><span>$ blood run</span></figcaption><pre>42</pre></figure></details></form>
 <h2 id="looking-at-what-went-wrong">Looking at what went wrong</h2>
 <p><code>try</code> runs a block, and <code>catch</code> has an arm for each way it can fail:</p>
-<figure class="listing"><figcaption><span>main.blood, part</span><a href="examples/explain.blood">whole file</a></figcaption><pre tabindex="0" style="counter-reset:ln 19"><code><span class="ln"><span class="kw">fn</span> explain(line: str) -&gt; str {</span>
+<figure class="listing" aria-label="Program explain.blood"><figcaption><span>main.blood, part</span><a href="examples/explain.blood">whole file<span class="vh">, explain.blood</span></a></figcaption><pre data-name="Program explain.blood" style="counter-reset:ln 19"><code><span class="ln"><span class="kw">fn</span> explain(line: str) -&gt; str {</span>
 <span class="ln">    <span class="kw">try</span> {</span>
 <span class="ln">        <span class="kw">let</span> s = parse_score(line)?</span>
 <span class="ln">        <span class="str">"${s.name} has ${s.points}"</span></span>
@@ -135,19 +144,19 @@ blood failure: std.Malformed</pre></figure>
 <span class="ln">        BadLine.NotANumber { text } =&gt; <span class="str">"$text is not a number"</span></span>
 <span class="ln">    }</span>
 <span class="ln">}</span></code></pre></figure>
-<figure class="term"><figcaption><span>$ blood run</span></figcaption><pre tabindex="0">Ada has 42
+<figure class="term" aria-label="Output of blood run"><figcaption><span>$ blood run</span></figcaption><pre>Ada has 42
 expected a name, a space and a number
 x9 is not a number</pre></figure>
 <p>In <code>catch</code>, write the name of the type as well, <code>BadLine.NoSpace</code>, because a block can fail with errors of several types.</p>
 <p>Leave one out and you are told, just as with <code>match</code>:</p>
-<figure class="listing"><figcaption><span>main.blood, part</span><a href="examples/arm_missing.blood">whole file</a></figcaption><pre tabindex="0" style="counter-reset:ln 2"><code><span class="ln"><span class="kw">fn</span> number(text: str) -&gt; u64 {</span>
+<figure class="listing" aria-label="Program arm_missing.blood"><figcaption><span>main.blood, part</span><a href="examples/arm_missing.blood">whole file<span class="vh">, arm_missing.blood</span></a></figcaption><pre data-name="Program arm_missing.blood" style="counter-reset:ln 2"><code><span class="ln"><span class="kw">fn</span> number(text: str) -&gt; u64 {</span>
 <span class="ln">    <span class="kw">try</span> {</span>
 <span class="ln">        std.num.parse_u64(text)?</span>
 <span class="ln">    } <span class="kw">catch</span> {</span>
 <span class="ln">        std.Malformed { .. } =&gt; <span class="num">0</span></span>
 <span class="ln">    }</span>
 <span class="ln">}</span></code></pre></figure>
-<figure class="term"><figcaption><span>$ blood check</span></figcaption><pre tabindex="0">[check] rejected non_exhaustive_match: this `catch` does not cover every case of `std.Overflow` — handle the remaining cases, or add `_ =&gt; ?` to pass them on (hello.number) at main.blood:4:5 (expr 0)
+<figure class="term" aria-label="Output of blood check"><figcaption><span>$ blood check</span></figcaption><pre>[check] rejected non_exhaustive_match: this `catch` does not cover every case of `std.Overflow` — handle the remaining cases, or add `_ =&gt; ?` to pass them on (hello.number) at main.blood:4:5 (expr 0)
  --&gt; main.blood:4:5
   |
 4 |     try {
@@ -160,11 +169,11 @@ error: 1 definition(s) refused</pre></figure>
 <form class="quiz" id="q4"><fieldset><legend>Explain it</legend><p><code>number</code> handles <code>std.Malformed</code>. Why isn't that enough?</p><div class="opt"><label><input type="radio" name="q4" value="0"><span><code>catch</code> must always end with <code>_</code>.</span></label><p class="why" hidden><strong>Not this one.</strong> It may name every error instead. <code>explain</code> has no <code>_</code>.</p></div><div class="opt"><label><input type="radio" name="q4" value="1"><span><code>"42"</code> could be read as text or as a number.</span></label><p class="why" hidden><strong>Not this one.</strong> The type of the argument is <code>str</code> and there is no doubt about it.</p></div><div class="opt"><label><input type="radio" name="q4" value="2" data-right><span><code>parse_u64</code> can also fail with <code>std.Overflow</code>, and <code>number</code> promises to handle everything, since it has no <code>fails</code>.</span></label><p class="why" hidden><strong>Right.</strong> Adding <code>fails { std.Overflow }</code> and <code>_ =&gt; ?</code> would do too. Then the promise is a different one.</p></div><div class="opt"><label><input type="radio" name="q4" value="3"><span>The arms of a <code>catch</code> must stand in the same order as in the signature.</span></label><p class="why" hidden><strong>Not this one.</strong> Their order only matters when an earlier arm covers a later one.</p></div><button type="submit">Check answer</button><div class="fb" role="status"></div></fieldset></form>
 <h2 id="a-failure-is-not-a-trap">A failure is not a trap</h2>
 <p>In chapter 1, <code>pages - read</code> stopped the program. You can't catch that. A trap means that the program itself has a mistake, such as a position beyond the end of a list. A failure is something a correct program has to expect: a missing file, a typing mistake, a full disk.</p>
-<div class="scroll" tabindex="0" role="region" aria-label="Table"><table><thead><tr><th scope="col"></th><th scope="col">Trap</th><th scope="col">Failure</th></tr></thead><tbody><tr><td>Example</td><td><code>pages[3]</code> in a list of three</td><td><code>pages.get(3)</code></td></tr><tr><td>In the signature</td><td>No</td><td>Yes, after <code>fails</code></td></tr><tr><td>What the caller can do</td><td>Nothing; the program stops</td><td><code>??</code>, <code>?</code> or <code>catch</code></td></tr></tbody></table></div>
+<div class="scroll" data-name="Table: A failure is not a trap"><table><thead><tr><th scope="col">Question</th><th scope="col">Trap</th><th scope="col">Failure</th></tr></thead><tbody><tr><th scope="row">Example</th><td><code>pages[3]</code> in a list of three</td><td><code>pages.get(3)</code></td></tr><tr><th scope="row">In the signature</th><td>No</td><td>Yes, after <code>fails</code></td></tr><tr><th scope="row">What the caller can do</th><td>Nothing; the program stops</td><td><code>??</code>, <code>?</code> or <code>catch</code></td></tr></tbody></table></div>
 <p>The two examples ask for the same element. Use <code>pages[i]</code> where the position must be right, as in a loop up to <code>len()</code>, and <code>pages.get(i)</code> where it comes from outside, because it fails with <code>std.NotFound</code> instead.</p>
 <h2 id="testing-failures">Testing failures</h2>
 <p>A <code>?</code> in a test needs no <code>fails</code> list. If the call fails, so does the test. To check that something does fail, put <code>try</code> in front of the call. That gives a value you can ask <code>is_err()</code>:</p>
-<figure class="listing"><figcaption><span>main.blood</span><a href="examples/testing.blood">whole file</a></figcaption><pre tabindex="0"><code><span class="ln"><span class="kw">namespace</span> hello</span>
+<figure class="listing" aria-label="Program testing.blood"><figcaption><span>main.blood</span><a href="examples/testing.blood">whole file<span class="vh">, testing.blood</span></a></figcaption><pre data-name="Program testing.blood"><code><span class="ln"><span class="kw">namespace</span> hello</span>
 <span class="ln"></span>
 <span class="ln"><span class="kw">fn</span> half(n: u64) -&gt; u64 <span class="kw">fails</span> { std.NotFound } {</span>
 <span class="ln">    <span class="kw">if</span> n % <span class="num">2</span> == <span class="num">1</span> {</span>
@@ -188,7 +197,7 @@ error: 1 definition(s) refused</pre></figure>
 <details class="hint"><summary>Hint 1</summary><p>Start with the error type: an enum with three variants. None of them needs to carry data.</p></details>
 <details class="hint"><summary>Hint 2</summary><p><code>parse_score</code> has the steps you need: <code>find</code> with a <code>catch</code>, two slices, and <code>parse_u64</code> with a <code>catch</code>. The slices are <code>text[0..colon]</code> and <code>text[colon + 1..text.len()]</code>.</p></details>
 <details class="hint"><summary>Hint 3</summary><p>To test which failure you got, write a small function that turns each one into a text, like <code>explain</code>.</p></details>
-<details class="solution"><summary>One solution</summary><figure class="listing"><figcaption><span>main.blood</span><a href="examples/minutes.blood">whole file</a></figcaption><pre tabindex="0"><code><span class="ln"><span class="kw">namespace</span> hello</span>
+<details class="solution"><summary>One solution</summary><figure class="listing" aria-label="Program minutes.blood"><figcaption><span>main.blood</span><a href="examples/minutes.blood">whole file<span class="vh">, minutes.blood</span></a></figcaption><pre data-name="Program minutes.blood"><code><span class="ln"><span class="kw">namespace</span> hello</span>
 <span class="ln"></span>
 <span class="ln"><span class="kw">enum</span> BadTime {</span>
 <span class="ln">    NoColon</span>
@@ -231,13 +240,14 @@ error: 1 definition(s) refused</pre></figure>
 <span class="ln"></span>
 <span class="ln"><span class="kw">pub</span> <span class="kw">fn</span> main() {}</span></code></pre></figure>
 <p><code>"2:"</code> deserves its own assertion. The part after the colon is empty, and empty text is not a number.</p></details></section>
+<h2 id="errors-in-this-chapter">Errors in this chapter</h2><p>Each of these has a page with its cause and its fix: <a href="../../errors/non_exhaustive_match/"><code>non_exhaustive_match</code></a>, <a href="../../errors/unhandled_failure/"><code>unhandled_failure</code></a>.</p>
 <nav class="pager" aria-label="Previous and next"><a rel="prev" class="prev" href="../../reviews/b/"><span>Previous</span> Review B: Chapters 2 to 6</a><a rel="next" class="next" href="../../chapters/08-services/"><span>Next</span> 8. Asking for services</a></nav>
 </main>
 <nav class="contents" id="contents" aria-label="Course contents"><h2>Contents</h2><ol><li><a href="../../chapters/00-setup/">0. Set up and run</a></li><li><a href="../../chapters/01-values/">1. Values and tests</a></li><li><a href="../../chapters/02-lending/">2. Lending a value</a></li><li><a href="../../chapters/03-shapes/">3. Shapes of data</a></li><li class="rev"><a href="../../reviews/a/">Review A: Chapters 0 to 3</a></li><li><a href="../../chapters/04-giving/">4. Giving a value away</a></li><li><a href="../../chapters/05-views/">5. Looking inside a value</a></li><li><a href="../../chapters/06-fixing/">6. Fixing ownership errors</a></li><li class="rev"><a href="../../reviews/b/">Review B: Chapters 2 to 6</a></li><li><a href="../../chapters/07-failures/" aria-current="page">7. When things fail</a><ol><li><a href="#a-call-that-can-fail">A call that can fail</a></li><li><a href="#replace-it-or-pass-it-on">Replace it, or pass it on</a></li><li><a href="#failures-of-your-own">Failures of your own</a></li><li><a href="#looking-at-what-went-wrong">Looking at what went wrong</a></li><li><a href="#a-failure-is-not-a-trap">A failure is not a trap</a></li><li><a href="#testing-failures">Testing failures</a></li></ol></li><li><a href="../../chapters/08-services/">8. Asking for services</a></li><li class="rev"><a href="../../practice/agent/">Practice: Reviewing an agent's changes</a></li><li class="part">Going further</li><li><a href="../../chapters/09-word-counter/">9. Build the word counter</a></li><li class="rev"><a href="../../practice/bill/">Practice: Splitting a bill</a></li><li class="rev"><a href="../../reviews/c/">Review C: The whole course</a></li></ol></nav>
 </div>
 <footer class="foot">
 <p>Blood is made by <a href="https://github.com/anomalyco/blood">the Blood project</a> and published under the MIT license. This is an independent tutorial about it, not an official Blood resource. Its examples were run with Blood 0.0.26.</p>
-<p><a href="https://github.com/anomalyco/blood">Blood on GitHub</a> · <a href="https://blood-lang.org/">blood-lang.org</a> · <a href="https://github.com/Code-in-Blood/Tutorial-in-Blood">Source of this tutorial</a> · Text under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
+<p><a href="https://github.com/anomalyco/blood">Blood on GitHub</a> · <a href="https://blood-lang.org/">blood-lang.org</a> · <a href="https://github.com/Code-in-Blood/Tutorial-in-Blood">Source of this tutorial</a> · <a href="../../accessibility/">Accessibility</a> · Text under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
 </footer>
 </body>
 </html>

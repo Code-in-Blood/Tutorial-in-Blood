@@ -1,0 +1,11 @@
+namespace hello
+
+fn send(letter: str) -> u64 {
+    letter.len()
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let letter: str = "Dear Ada"
+    let size = send(letter)
+    std.sys.Stdio.write_out("sent $letter, $size bytes\n")?
+}

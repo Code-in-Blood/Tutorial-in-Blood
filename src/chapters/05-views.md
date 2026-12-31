@@ -3,6 +3,9 @@ title: Looking inside a value
 search: Views and borrow lifetimes in Blood
 description: Views into lists, text and structs in Blood, how to find where a borrow ends, and why a view cannot outlive what it looks at.
 lede: Taking one item out of a list to look at it does not copy it. It borrows the list, and the borrow lasts as long as you keep looking.
+published: 2026-12-28
+updated: 2026-12-31
+summary: `let first = names[0]` copies nothing. It makes a view, a borrow with a name, which ends at the last line that uses it. Until then the list can't be changed (`live_view`). A function may return a view of something its caller owns, but not of a value it made itself (`view_escapes`). A view of one field leaves the other fields free, while a view of one element locks the whole list.
 ---
 {recall From memory, before you open the answers}
 After `shelve(mut shelf, move title)`, what is left in `title`? || Nothing, until you assign it a new value.

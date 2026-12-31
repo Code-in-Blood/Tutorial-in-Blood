@@ -3,6 +3,9 @@ title: When things fail
 search: Error handling in Blood: fails, ? and catch
 description: Failures in Blood, with fails, the question mark, the double question mark and catch, compared with Python exceptions.
 lede: A Python exception can come out of any line. In Blood, a function that can fail says so in its signature, and the caller has to answer.
+published: 2026-12-28
+updated: 2026-12-31
+summary: A Blood function lists its possible failures after `fails`, and the caller must answer them. `??` replaces a failure with a value, `?` passes it on, and `try` with `catch` handles each kind. A failure is something a correct program expects, such as a missing file. A trap means the program has a mistake, and can't be caught.
 ---
 {recall From memory, before you open the answers}
 What are the four questions for an ownership error? || Who owns it, who is borrowing it, where is the last use, and what did you want to happen?
@@ -119,7 +122,7 @@ The message offers `_ => ?`, which passes on everything you haven't named. That 
 
 In chapter 1, `pages - read` stopped the program. You can't catch that. A trap means that the program itself has a mistake, such as a position beyond the end of a list. A failure is something a correct program has to expect: a missing file, a typing mistake, a full disk.
 
-| | Trap | Failure |
+| Question | Trap | Failure |
 | --- | --- | --- |
 | Example | `pages[3]` in a list of three | `pages.get(3)` |
 | In the signature | No | Yes, after `fails` |

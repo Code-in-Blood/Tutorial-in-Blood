@@ -1,0 +1,9 @@
+[access] rejected aliased_loop_source: cannot mutate `words` while iterating over it (borrowed at expr 6) — collect edits or iterate over a `.clone()` (hello:hello.main) at main.blood:7:13 (expr 12)
+ --> main.blood:7:13
+  |
+7 |             words.push("more $w")
+ at main.blood:5:14 (expr 6): borrows `words` here
+ --> main.blood:5:14
+  |
+5 |     for w in words {
+error: 1 definition(s) refused

@@ -1,0 +1,9 @@
+[access] rejected use_after_move: use of moved value `letter` (moved at expr 4) — `.clone()` `letter` before moving it (hello:hello.main) at main.blood:10:35 (expr 12)
+  --> main.blood:10:35
+   |
+10 |     std.sys.Stdio.write_out("sent $letter, $size bytes\n")?
+ at main.blood:9:26 (expr 4): `letter` moved here
+ --> main.blood:9:26
+  |
+9 |     let size = send(move letter)
+error: 1 definition(s) refused

@@ -1,0 +1,5 @@
+[check] rejected missing_struct_field: done (hello.main) at main.blood:9:16 (expr 1)
+ --> main.blood:9:16
+  |
+9 |     let task = Task { name: "write" }
+error: 1 definition(s) refused

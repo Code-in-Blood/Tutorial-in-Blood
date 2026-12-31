@@ -3,6 +3,8 @@ title: Reviewing an agent's changes
 search: Reviewing AI-written code in Blood: six changes to judge
 description: How to review Blood code written by an AI agent: four questions, what blood lint finds and misses, and six changes to accept or refuse.
 lede: An agent has written the code. It compiles and its tests pass. This page is about what is left for you to decide.
+published: 2026-12-31
+updated: 2026-12-31
 ---
 {recall From memory, before you open the answers}
 A signature says `mut log: Vec<str>, move note: str`. What does the caller still have after the call? || `log`, possibly changed. `note` was given away, even if the call doesn't say `move`.

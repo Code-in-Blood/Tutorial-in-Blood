@@ -7,27 +7,36 @@
 <meta name="description" content="Mixed practice on tests, numbers, borrowing, structs, enums and Option in Blood.">
 <meta property="og:title" content="Blood exercises: values, borrowing, structs and enums · Tutorial in Blood">
 <meta property="og:description" content="Mixed practice on tests, numbers, borrowing, structs, enums and Option in Blood.">
-<meta property="og:type" content="website">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Tutorial in Blood">
+<meta property="og:image" content="https://code-in-blood.github.io/Tutorial-in-Blood/assets/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Tutorial in Blood: a free course in the Blood programming language for people who know Python">
+<meta name="twitter:card" content="summary_large_image">
 <meta property="og:url" content="https://code-in-blood.github.io/Tutorial-in-Blood/reviews/a/">
 <link rel="canonical" href="https://code-in-blood.github.io/Tutorial-in-Blood/reviews/a/">
 <link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../../assets/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "TechArticle", "headline": "Blood exercises: values, borrowing, structs and enums · Tutorial in Blood", "url": "https://code-in-blood.github.io/Tutorial-in-Blood/reviews/a/", "description": "Mixed practice on tests, numbers, borrowing, structs, enums and Option in Blood.", "inLanguage": "en", "datePublished": "2026-12-28", "dateModified": "2026-12-31", "author": {"@type": "Organization", "name": "Tutorial in Blood contributors", "url": "https://github.com/Code-in-Blood/Tutorial-in-Blood"}, "license": "https://creativecommons.org/licenses/by/4.0/", "isAccessibleForFree": true, "about": {"@type": "ComputerLanguage", "name": "Blood", "url": "https://blood-lang.org/"}, "image": "https://code-in-blood.github.io/Tutorial-in-Blood/assets/share.png", "isPartOf": {"@type": "Course", "@id": "https://code-in-blood.github.io/Tutorial-in-Blood/#course", "name": "Tutorial in Blood", "url": "https://code-in-blood.github.io/Tutorial-in-Blood/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Tutorial in Blood", "item": "https://code-in-blood.github.io/Tutorial-in-Blood/"}, {"@type": "ListItem", "position": 2, "name": "Chapters 0 to 3", "item": "https://code-in-blood.github.io/Tutorial-in-Blood/reviews/a/"}]}]}</script>
 <script src="../../assets/course.js" defer></script>
 <noscript><style>.why[hidden]{display:block!important}form button{display:none}</style></noscript>
 </head>
 <body>
 <a class="skip" href="#main">Skip to the text</a>
 <header class="top"><a class="name" href="../../">Tutorial in Blood</a>
-<nav aria-label="Site"><a href="#contents">Contents</a><a href="../../why/">Why Blood</a><a href="../../about/">About</a><a href="https://blood-lang.org/">Blood</a></nav></header>
+<nav aria-label="Site"><a href="#contents">Contents</a><a href="../../python/">From Python</a><a href="../../errors/">Errors</a><a href="../../why/">Why Blood</a><a href="../../about/">About</a><a href="https://blood-lang.org/">Blood</a></nav></header>
 <div class="layout">
 <main id="main">
 <p class="kicker">Review A</p><h1>Chapters 0 to 3</h1>
 <p class="lede">Five problems in no particular order. Part of the exercise is noticing which chapter each one needs.</p>
+<p class="checked">Last checked with Blood 0.0.26. Page updated <time datetime="2026-12-31">31 December 2026</time>.</p>
+
 <p>Come back to this page tomorrow, again a few days later, and once more after a week or so. What you half forget and then recall is what stays. Don't look things up until you have committed to an answer.</p>
 <div class="recall"><details><summary>Which command finds a type mistake in a function that nothing calls?</summary><p><code>blood check</code>.</p></details><details><summary>What are the two ways to use the value in an <code>Option</code> without a <code>match</code>?</summary><p><code>if x is .Some(v) { ... }</code> and <code>x ?? fallback</code>.</p></details><details><summary>What does a signature promise with <code>scores: Vec&lt;u64&gt;</code>, without <code>mut</code>?</summary><p>That the function only reads the list, and changes nothing in it.</p></details><details><summary>What has to be on a type before two of its values can be compared with <code>==</code>?</summary><p><code>@derive(Eq)</code>.</p></details></div>
 <h2 id="a-jar-of-coins">A jar of coins</h2>
 <form class="predict" id="p1"><fieldset><legend>Trace it</legend><p>Keep track of <code>jar.coins</code> line by line. There are two borrows and one <code>Option</code>.</p>
-<figure class="listing"><figcaption><span>main.blood</span><a href="examples/trace.blood">whole file</a></figcaption><pre tabindex="0"><code><span class="ln"><span class="kw">namespace</span> hello</span>
+<figure class="listing" aria-label="Program trace.blood"><figcaption><span>main.blood</span><a href="examples/trace.blood">whole file<span class="vh">, trace.blood</span></a></figcaption><pre data-name="Program trace.blood"><code><span class="ln"><span class="kw">namespace</span> hello</span>
 <span class="ln"></span>
 <span class="ln"><span class="kw">struct</span> Jar {</span>
 <span class="ln">    coins: u64</span>
@@ -47,9 +56,9 @@
 <span class="ln">    add(<span class="kw">mut</span> jar, <span class="num">3</span>)</span>
 <span class="ln">    <span class="kw">let</span> last: Option&lt;u64&gt; = .None</span>
 <span class="ln">    std.sys.Stdio.write_out(<span class="str">"${jar.coins} $twice ${last ?? jar.coins}\n"</span>)?</span>
-<span class="ln">}</span></code></pre></figure><label for="p1-in">What does it print?</label><textarea id="p1-in" rows="2" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea><ul class="known" hidden><li data-is="8 16 8"><code>twice</code> was worked out before <code>add</code> ran. It is a number of its own and does not follow the jar.</li><li data-is="5 10 5"><code>add</code> borrows the jar with <code>mut</code>, so its change stays after the call.</li><li data-is="8 10 0"><code>last</code> is <code>.None</code>, so <code>??</code> uses the value on its right, <code>jar.coins</code>.</li></ul><button type="submit">Check prediction</button><div class="fb" role="status"></div></fieldset><details><summary>Show the real output</summary><figure class="term"><figcaption><span>$ blood run</span></figcaption><pre tabindex="0">8 10 8</pre></figure></details></form>
+<span class="ln">}</span></code></pre></figure><label for="p1-in">What does it print?</label><textarea id="p1-in" rows="2" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea><ul class="known" hidden><li data-is="8 16 8"><code>twice</code> was worked out before <code>add</code> ran. It is a number of its own and does not follow the jar.</li><li data-is="5 10 5"><code>add</code> borrows the jar with <code>mut</code>, so its change stays after the call.</li><li data-is="8 10 0"><code>last</code> is <code>.None</code>, so <code>??</code> uses the value on its right, <code>jar.coins</code>.</li></ul><button type="submit">Check prediction</button><div class="fb" role="status"></div></fieldset><details><summary>Show the real output</summary><figure class="term" aria-label="Output of blood run"><figcaption><span>$ blood run</span></figcaption><pre>8 10 8</pre></figure></details></form>
 <h2 id="a-shop-that-can-t-sell">A shop that can't sell</h2>
-<form class="quiz" id="q2"><fieldset><legend>Diagnose a real error</legend><figure class="listing"><figcaption><span>main.blood</span><a href="examples/stock.blood">whole file</a></figcaption><pre tabindex="0"><code><span class="ln"><span class="kw">namespace</span> hello</span>
+<form class="quiz" id="q2"><fieldset><legend>Diagnose a real error</legend><figure class="listing" aria-label="Program stock.blood"><figcaption><span>main.blood</span><a href="examples/stock.blood">whole file<span class="vh">, stock.blood</span></a></figcaption><pre data-name="Program stock.blood"><code><span class="ln"><span class="kw">namespace</span> hello</span>
 <span class="ln"></span>
 <span class="ln"><span class="kw">struct</span> Item {</span>
 <span class="ln">    name: str</span>
@@ -65,7 +74,7 @@
 <span class="ln">    sell(ink)</span>
 <span class="ln">    std.sys.Stdio.write_out(<span class="str">"${ink.name}: ${ink.left}\n"</span>)?</span>
 <span class="ln">}</span></code></pre></figure>
-<figure class="term"><figcaption><span>$ blood check</span></figcaption><pre tabindex="0">[check] rejected cannot_mutate_immutable_borrow: this parameter is a read borrow, so it cannot be written through: declare it `mut` in the signature (`mut x: T`) and pass `mut x` at every call site, or mutate an owned `x.clone()` (hello.sell) at main.blood:9:5 (expr 2)
+<figure class="term" aria-label="Output of blood check"><figcaption><span>$ blood check</span></figcaption><pre>[check] rejected cannot_mutate_immutable_borrow: this parameter is a read borrow, so it cannot be written through: declare it `mut` in the signature (`mut x: T`) and pass `mut x` at every call site, or mutate an owned `x.clone()` (hello.sell) at main.blood:9:5 (expr 2)
  --&gt; main.blood:9:5
   |
 9 |     item.left -= 1
@@ -73,7 +82,7 @@ error: 1 definition(s) refused</pre></figure>
 <p>Which repair does what the author meant?</p><div class="opt"><label><input type="radio" name="q2" value="0"><span><code>let copy = item.clone()</code> in <code>sell</code>, and then <code>copy.left -= 1</code></span></label><p class="why" hidden><strong>Not this one.</strong> It compiles. The ink in <code>main</code> stays at 2, because the sale happened to a copy.</p></div><div class="opt"><label><input type="radio" name="q2" value="1"><span><code>fn sell(mut item: Item)</code> and nothing else</span></label><p class="why" hidden><strong>Not this one.</strong> <code>main</code> would then be refused with <code>convention_mismatch</code>, because its call doesn't say <code>mut</code>.</p></div><div class="opt"><label><input type="radio" name="q2" value="2" data-right><span><code>fn sell(mut item: Item)</code> and <code>sell(mut ink)</code></span></label><p class="why" hidden><strong>Right.</strong> The function asks to change the item, and the caller agrees to it.</p></div><div class="opt"><label><input type="radio" name="q2" value="3"><span><code>let mut ink = ...</code> in <code>main</code></span></label><p class="why" hidden><strong>Not this one.</strong> Blood has no <code>let mut</code>. A variable can always be changed by its owner. What counts is how it is lent.</p></div><button type="submit">Check answer</button><div class="fb" role="status"></div></fieldset></form>
 <h2 id="an-average">An average</h2>
 <form class="quiz" id="q3"><fieldset><legend>Find the edge</legend><p>This function passes its first test, and the second stops the run:</p>
-<figure class="listing"><figcaption><span>main.blood</span><a href="examples/average.blood">whole file</a></figcaption><pre tabindex="0"><code><span class="ln"><span class="kw">namespace</span> hello</span>
+<figure class="listing" aria-label="Program average.blood"><figcaption><span>main.blood</span><a href="examples/average.blood">whole file<span class="vh">, average.blood</span></a></figcaption><pre data-name="Program average.blood"><code><span class="ln"><span class="kw">namespace</span> hello</span>
 <span class="ln"></span>
 <span class="ln"><span class="kw">fn</span> average(scores: Vec&lt;u64&gt;) -&gt; u64 {</span>
 <span class="ln">    <span class="kw">let</span> sum: u64 = <span class="num">0</span></span>
@@ -92,7 +101,7 @@ error: 1 definition(s) refused</pre></figure>
 <span class="ln">}</span>
 <span class="ln"></span>
 <span class="ln"><span class="kw">pub</span> <span class="kw">fn</span> main() {}</span></code></pre></figure>
-<figure class="term"><figcaption><span>$ blood test</span></figcaption><pre tabindex="0">query-v2 test scope=workspace
+<figure class="term" aria-label="Output of blood test"><figcaption><span>$ blood test</span></figcaption><pre>query-v2 test scope=workspace
 hello.average of nothing (depth 0, Direct) native
   fail cases=1: blood trap: division_by_zero in hello:hello.average at main.blood:8
 
@@ -106,7 +115,7 @@ listed=0 picked=2 executed=2 passed=1 failed=1 skipped=0 refused=0</pre></figure
 <details class="hint"><summary>Hint 1</summary><p>The enum needs two variants. Only one of them has something to tell.</p></details>
 <details class="hint"><summary>Hint 2</summary><p>Check for zero before you subtract. <code>return .SoldOut</code> leaves the function early.</p></details>
 <details class="hint"><summary>Hint 3</summary><p>A test compares the result with <code>==</code> and prints it if it is wrong. What does the enum need for that?</p></details>
-<details class="solution"><summary>One solution</summary><figure class="listing"><figcaption><span>main.blood</span><a href="examples/stock_solution.blood">whole file</a></figcaption><pre tabindex="0"><code><span class="ln"><span class="kw">namespace</span> hello</span>
+<details class="solution"><summary>One solution</summary><figure class="listing" aria-label="Program stock_solution.blood"><figcaption><span>main.blood</span><a href="examples/stock_solution.blood">whole file<span class="vh">, stock_solution.blood</span></a></figcaption><pre data-name="Program stock_solution.blood"><code><span class="ln"><span class="kw">namespace</span> hello</span>
 <span class="ln"></span>
 <span class="ln"><span class="kw">@derive</span>(Eq, Show)</span>
 <span class="ln"><span class="kw">enum</span> Sale {</span>
@@ -150,13 +159,14 @@ listed=0 picked=2 executed=2 passed=1 failed=1 skipped=0 refused=0</pre></figure
 <span class="ln">}</span>
 <span class="ln"></span>
 <span class="ln"><span class="kw">pub</span> <span class="kw">fn</span> main() {}</span></code></pre></figure></details></section>
+
 <nav class="pager" aria-label="Previous and next"><a rel="prev" class="prev" href="../../chapters/03-shapes/"><span>Previous</span> 3. Shapes of data</a><a rel="next" class="next" href="../../chapters/04-giving/"><span>Next</span> 4. Giving a value away</a></nav>
 </main>
 <nav class="contents" id="contents" aria-label="Course contents"><h2>Contents</h2><ol><li><a href="../../chapters/00-setup/">0. Set up and run</a></li><li><a href="../../chapters/01-values/">1. Values and tests</a></li><li><a href="../../chapters/02-lending/">2. Lending a value</a></li><li><a href="../../chapters/03-shapes/">3. Shapes of data</a></li><li class="rev"><a href="../../reviews/a/" aria-current="page">Review A: Chapters 0 to 3</a><ol><li><a href="#a-jar-of-coins">A jar of coins</a></li><li><a href="#a-shop-that-can-t-sell">A shop that can't sell</a></li><li><a href="#an-average">An average</a></li><li><a href="#one-variant-more">One variant more</a></li></ol></li><li><a href="../../chapters/04-giving/">4. Giving a value away</a></li><li><a href="../../chapters/05-views/">5. Looking inside a value</a></li><li><a href="../../chapters/06-fixing/">6. Fixing ownership errors</a></li><li class="rev"><a href="../../reviews/b/">Review B: Chapters 2 to 6</a></li><li><a href="../../chapters/07-failures/">7. When things fail</a></li><li><a href="../../chapters/08-services/">8. Asking for services</a></li><li class="rev"><a href="../../practice/agent/">Practice: Reviewing an agent's changes</a></li><li class="part">Going further</li><li><a href="../../chapters/09-word-counter/">9. Build the word counter</a></li><li class="rev"><a href="../../practice/bill/">Practice: Splitting a bill</a></li><li class="rev"><a href="../../reviews/c/">Review C: The whole course</a></li></ol></nav>
 </div>
 <footer class="foot">
 <p>Blood is made by <a href="https://github.com/anomalyco/blood">the Blood project</a> and published under the MIT license. This is an independent tutorial about it, not an official Blood resource. Its examples were run with Blood 0.0.26.</p>
-<p><a href="https://github.com/anomalyco/blood">Blood on GitHub</a> · <a href="https://blood-lang.org/">blood-lang.org</a> · <a href="https://github.com/Code-in-Blood/Tutorial-in-Blood">Source of this tutorial</a> · Text under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
+<p><a href="https://github.com/anomalyco/blood">Blood on GitHub</a> · <a href="https://blood-lang.org/">blood-lang.org</a> · <a href="https://github.com/Code-in-Blood/Tutorial-in-Blood">Source of this tutorial</a> · <a href="../../accessibility/">Accessibility</a> · Text under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
 </footer>
 </body>
 </html>

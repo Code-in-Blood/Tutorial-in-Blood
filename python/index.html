@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blood for Python programmers: Python and Blood side by side</title>
+<meta name="description" content="A one-page reference that puts common Python code next to the Blood equivalent: text, lists, dictionaries, functions, errors, files and tests.">
+<meta property="og:title" content="Blood for Python programmers: Python and Blood side by side">
+<meta property="og:description" content="A one-page reference that puts common Python code next to the Blood equivalent: text, lists, dictionaries, functions, errors, files and tests.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Tutorial in Blood">
+<meta property="og:image" content="https://code-in-blood.github.io/Tutorial-in-Blood/assets/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Tutorial in Blood: a free course in the Blood programming language for people who know Python">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:url" content="https://code-in-blood.github.io/Tutorial-in-Blood/python/">
+<link rel="canonical" href="https://code-in-blood.github.io/Tutorial-in-Blood/python/">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "TechArticle", "headline": "Blood for Python programmers: Python and Blood side by side", "url": "https://code-in-blood.github.io/Tutorial-in-Blood/python/", "description": "A one-page reference that puts common Python code next to the Blood equivalent: text, lists, dictionaries, functions, errors, files and tests.", "inLanguage": "en", "datePublished": "2026-12-31", "dateModified": "2026-12-31", "author": {"@type": "Organization", "name": "Tutorial in Blood contributors", "url": "https://github.com/Code-in-Blood/Tutorial-in-Blood"}, "license": "https://creativecommons.org/licenses/by/4.0/", "isAccessibleForFree": true, "about": {"@type": "ComputerLanguage", "name": "Blood", "url": "https://blood-lang.org/"}, "image": "https://code-in-blood.github.io/Tutorial-in-Blood/assets/share.png", "isPartOf": {"@type": "Course", "@id": "https://code-in-blood.github.io/Tutorial-in-Blood/#course", "name": "Tutorial in Blood", "url": "https://code-in-blood.github.io/Tutorial-in-Blood/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Tutorial in Blood", "item": "https://code-in-blood.github.io/Tutorial-in-Blood/"}, {"@type": "ListItem", "position": 2, "name": "Blood for Python programmers", "item": "https://code-in-blood.github.io/Tutorial-in-Blood/python/"}]}]}</script>
+<script src="../assets/course.js" defer></script>
+<noscript><style>.why[hidden]{display:block!important}form button{display:none}</style></noscript>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top"><a class="name" href="../">Tutorial in Blood</a>
+<nav aria-label="Site"><a href="#contents">Contents</a><a href="../python/" aria-current="page">From Python</a><a href="../errors/">Errors</a><a href="../why/">Why Blood</a><a href="../about/">About</a><a href="https://blood-lang.org/">Blood</a></nav></header>
+<div class="layout">
+<main id="main">
+<h1>Blood for Python programmers</h1>
+<p class="lede">Python on the left, Blood on the right, and what to watch for. To learn the ideas behind it, start with chapter 0.</p>
+<p class="checked">Last checked with Blood 0.0.26. Page updated <time datetime="2026-12-31">31 December 2026</time>.</p>
+
+<p>The Blood fragments are based on a <a href="examples/quick.blood">test program</a> that passes with Blood 0.0.26, and on the programs in the chapters.</p>
+<h2 id="values-and-text">Values and text</h2>
+<div class="scroll" data-name="Table: Values and text"><table><thead><tr><th scope="col">Python</th><th scope="col">Blood</th><th scope="col">Note</th></tr></thead><tbody><tr><th scope="row"><code>n = 5</code></th><td><code>let n: u64 = 5</code></td><td>A number needs a type: <code>u64</code>, <code>i64</code> for negative ones, <code>f64</code> for fractions. <a href="../chapters/01-values/">Chapter 1</a></td></tr><tr><th scope="row"><code>f"hello, {name}"</code></th><td><code>"hello, $name"</code></td><td>Use <code>${...}</code> for more than a name</td></tr><tr><th scope="row"><code>a + b</code> for text</th><td><code>"$a$b"</code></td><td><code>+</code> works only for numbers. See <a href="../errors/invalid_operator/"><code>invalid_operator</code></a></td></tr><tr><th scope="row"><code>s += "!"</code></th><td><code>line.push("!")</code></td><td>This changes the text itself</td></tr><tr><th scope="row"><code>s[0:5]</code></th><td><code>line[0..5]</code></td><td>Counts bytes, not letters</td></tr><tr><th scope="row"><code>len(s)</code></th><td><code>line.len()</code></td><td>Bytes again: <code>"café"</code> has 5</td></tr><tr><th scope="row"><code>s.split()</code></th><td><code>std.text.split_whitespace(s)</code></td><td></td></tr><tr><th scope="row"><code>7 // 2</code>, <code>7 % 2</code></th><td><code>7 / 2</code>, <code>7 % 2</code></td><td><code>/</code> between whole numbers drops the rest</td></tr><tr><th scope="row"><code>and</code>, <code>or</code>, <code>not</code></th><td><code>&amp;&amp;</code>, <code>||</code>, <code>!</code></td><td>A condition must be a <code>bool</code></td></tr><tr><th scope="row"><code>"long" if n &gt; 60 else "short"</code></th><td><code>if n &gt; 60 { "long" } else { "short" }</code></td><td></td></tr></tbody></table></div>
+<h2 id="lists-and-dictionaries">Lists and dictionaries</h2>
+<div class="scroll" data-name="Table: Lists and dictionaries"><table><thead><tr><th scope="col">Python</th><th scope="col">Blood</th><th scope="col">Note</th></tr></thead><tbody><tr><th scope="row"><code>xs = [3, 1, 2]</code></th><td><code>let xs: Vec&lt;u64&gt; = [3, 1, 2]</code></td><td>One type of item for the whole list</td></tr><tr><th scope="row"><code>xs.append(9)</code></th><td><code>xs.push(9)</code></td><td></td></tr><tr><th scope="row"><code>xs[-1]</code></th><td><code>xs[xs.len() - 1]</code></td><td>Traps if the list is empty</td></tr><tr><th scope="row"><code>[x * 2 for x in xs]</code></th><td><code>xs.map { x =&gt; x * 2 }</code></td><td></td></tr><tr><th scope="row"><code>xs = [x for x in xs if x &gt; 1]</code></th><td><code>xs.retain { x =&gt; x &gt; 1 }</code></td><td>This changes the list itself</td></tr><tr><th scope="row"><code>ys = xs[:]</code></th><td><code>let ys = xs.clone()</code></td><td><code>let ys = xs</code> never gives two lists. <a href="../chapters/04-giving/">Chapter 4</a></td></tr><tr><th scope="row"><code>ages = {}</code></th><td><code>let ages: Map&lt;str, u64&gt; = Map.new()</code></td><td></td></tr><tr><th scope="row"><code>ages["Ada"] = 36</code></th><td><code>ages.insert("Ada", 36)</code></td><td></td></tr><tr><th scope="row"><code>ages.get("Ada", 0)</code></th><td><code>ages.lookup("Ada") ?? 0</code></td><td></td></tr><tr><th scope="row"><code>for i in range(4):</code></th><td><code>for i in 0..4 { }</code></td><td></td></tr></tbody></table></div>
+<h2 id="functions-types-and-failures">Functions, types and failures</h2>
+<div class="scroll" data-name="Table: Functions, types and failures"><table><thead><tr><th scope="col">Python</th><th scope="col">Blood</th><th scope="col">Note</th></tr></thead><tbody><tr><th scope="row"><code>def describe(book):</code></th><td><code>fn describe(book: Book) -&gt; str { }</code></td><td>The last value is the result</td></tr><tr><th scope="row">A function that changes its argument</th><td><code>fn add_all(mut target: Vec&lt;u64&gt;, extra: Vec&lt;u64&gt;)</code></td><td>Called as <code>add_all(mut xs, ys)</code>. <a href="../chapters/02-lending/">Chapter 2</a></td></tr><tr><th scope="row"><code>@dataclass class Book:</code></th><td><code>struct Book { title: str pages: u64 }</code></td><td>Each field on its own line. <a href="../chapters/03-shapes/">Chapter 3</a></td></tr><tr><th scope="row"><code>None</code></th><td><code>.None</code>, in an <code>Option&lt;u64&gt;</code></td><td>You have to say what happens when nothing is there</td></tr><tr><th scope="row"><code>int("42")</code></th><td><code>std.num.parse_u64("42")?</code></td><td><code>?</code> passes a failure on. <a href="../chapters/07-failures/">Chapter 7</a></td></tr><tr><th scope="row"><code>try: ... except ValueError:</code></th><td><code>try { ... } catch { std.Malformed { .. } =&gt; ... }</code></td><td>Every failure must be covered</td></tr></tbody></table></div>
+<h2 id="outside-the-program">Outside the program</h2>
+<div class="scroll" data-name="Table: Outside the program"><table><thead><tr><th scope="col">Python</th><th scope="col">Blood</th><th scope="col">Note</th></tr></thead><tbody><tr><th scope="row"><code>print("hi")</code></th><td><code>std.sys.Stdio.write_out("hi\n")?</code></td><td>The function needs <code>needs { std.sys.Stdio }</code>. <a href="../chapters/08-services/">Chapter 8</a></td></tr><tr><th scope="row"><code>open(p).read()</code></th><td><code>std.sys.Fs.read_text(p)?</code></td><td>Needs <code>std.sys.Fs</code></td></tr><tr><th scope="row"><code>sys.argv[1:]</code></th><td><code>std.os.args()</code></td><td>Needs <code>std.sys.Env</code></td></tr><tr><th scope="row"><code>assert x == 1</code> in a test</th><td><code>test "name" { assert x == 1 }</code></td><td>Run with <code>blood test</code></td></tr><tr><th scope="row">Patching <code>open</code> in a test</th><td><code>provide { std.sys.MemFs } { ... }</code></td><td>Files that exist only in memory</td></tr></tbody></table></div>
+<h2 id="three-habits-to-change">Three habits to change</h2>
+<ul><li><strong>Passing a list does not let a function change it.</strong> The signature and the call both have to say <code>mut</code>.</li><li><strong><code>let b = a</code> never gives you a list with two names that can both change it.</strong> Either <code>b</code> borrows <code>a</code>, or the list moves to <code>b</code>.</li><li><strong>Nothing raises an exception by surprise.</strong> A signature lists the failures, and the compiler asks you to answer each one.</li></ul>
+<section class="try" aria-label="Exercise: See it all run"><h3>See it all run</h3><p>This is the test program that most of the fragments are based on.</p>
+<figure class="listing" aria-label="Program quick.blood"><figcaption><span>main.blood</span><a href="examples/quick.blood">whole file<span class="vh">, quick.blood</span></a></figcaption><pre data-name="Program quick.blood"><code><span class="ln"><span class="kw">namespace</span> hello</span>
+<span class="ln"></span>
+<span class="ln"><span class="kw">@derive</span>(std.Eq, std.Show)</span>
+<span class="ln"><span class="kw">struct</span> Book {</span>
+<span class="ln">    title: str</span>
+<span class="ln">    pages: u64</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln"><span class="kw">fn</span> describe(book: Book) -&gt; str {</span>
+<span class="ln">    <span class="str">"${book.title}, ${book.pages} pages"</span></span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln"><span class="kw">fn</span> add_all(<span class="kw">mut</span> target: Vec&lt;u64&gt;, extra: Vec&lt;u64&gt;) {</span>
+<span class="ln">    <span class="kw">for</span> n <span class="kw">in</span> extra {</span>
+<span class="ln">        target.push(n)</span>
+<span class="ln">    }</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln"><span class="kw">test</span> <span class="str">"text"</span> {</span>
+<span class="ln">    <span class="kw">let</span> name: str = <span class="str">"Ada"</span></span>
+<span class="ln">    <span class="kw">let</span> line = <span class="str">"hello, $name"</span></span>
+<span class="ln">    <span class="kw">assert</span> line == <span class="str">"hello, Ada"</span></span>
+<span class="ln">    <span class="kw">assert</span> line[<span class="num">0..5</span>] == <span class="str">"hello"</span></span>
+<span class="ln">    <span class="kw">assert</span> line.len() == <span class="num">10</span></span>
+<span class="ln">    <span class="kw">assert</span> std.text.split_whitespace(<span class="str">"a b  c"</span>).len() == <span class="num">3</span></span>
+<span class="ln">    line.push(<span class="str">"!"</span>)</span>
+<span class="ln">    <span class="kw">assert</span> line == <span class="str">"hello, Ada!"</span></span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln"><span class="kw">test</span> <span class="str">"lists"</span> {</span>
+<span class="ln">    <span class="kw">let</span> xs: Vec&lt;u64&gt; = [<span class="num">3</span>, <span class="num">1</span>, <span class="num">2</span>]</span>
+<span class="ln">    xs.push(<span class="num">9</span>)</span>
+<span class="ln">    <span class="kw">assert</span> xs.len() == <span class="num">4</span></span>
+<span class="ln">    <span class="kw">assert</span> xs[xs.len() - <span class="num">1</span>] == <span class="num">9</span></span>
+<span class="ln">    <span class="kw">let</span> doubled = xs.map { x =&gt; x * <span class="num">2</span> }</span>
+<span class="ln">    <span class="kw">assert</span> doubled == [<span class="num">6</span>, <span class="num">2</span>, <span class="num">4</span>, <span class="num">18</span>]</span>
+<span class="ln">    xs.retain { x =&gt; x &gt; <span class="num">1</span> }</span>
+<span class="ln">    <span class="kw">assert</span> xs == [<span class="num">3</span>, <span class="num">2</span>, <span class="num">9</span>]</span>
+<span class="ln">    <span class="kw">let</span> ys = xs.clone()</span>
+<span class="ln">    ys.push(<span class="num">0</span>)</span>
+<span class="ln">    <span class="kw">assert</span> xs.len() == <span class="num">3</span></span>
+<span class="ln">    add_all(<span class="kw">mut</span> xs, ys)</span>
+<span class="ln">    <span class="kw">assert</span> xs.len() == <span class="num">7</span></span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln"><span class="kw">test</span> <span class="str">"dictionaries"</span> {</span>
+<span class="ln">    <span class="kw">let</span> ages: Map&lt;str, u64&gt; = Map.new()</span>
+<span class="ln">    ages.insert(<span class="str">"Ada"</span>, <span class="num">36</span>)</span>
+<span class="ln">    <span class="kw">assert</span> (ages.lookup(<span class="str">"Ada"</span>) ?? <span class="num">0</span>) == <span class="num">36</span></span>
+<span class="ln">    <span class="kw">assert</span> (ages.lookup(<span class="str">"Alan"</span>) ?? <span class="num">0</span>) == <span class="num">0</span></span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln"><span class="kw">test</span> <span class="str">"numbers"</span> {</span>
+<span class="ln">    <span class="kw">let</span> minutes: u64 = <span class="num">150</span></span>
+<span class="ln">    <span class="kw">assert</span> minutes / <span class="num">60</span> == <span class="num">2</span></span>
+<span class="ln">    <span class="kw">assert</span> minutes % <span class="num">60</span> == <span class="num">30</span></span>
+<span class="ln">    <span class="kw">let</span> size: str = <span class="kw">if</span> minutes &gt; <span class="num">60</span> { <span class="str">"long"</span> } <span class="kw">else</span> { <span class="str">"short"</span> }</span>
+<span class="ln">    <span class="kw">assert</span> size == <span class="str">"long"</span> &amp;&amp; !(minutes == <span class="num">0</span>)</span>
+<span class="ln">    <span class="kw">assert</span> std.num.parse_u64(<span class="str">"42"</span>)? == <span class="num">42</span></span>
+<span class="ln">    <span class="kw">assert</span> (std.num.parse_u64(<span class="str">"forty"</span>) ?? <span class="num">0</span>) == <span class="num">0</span></span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln"><span class="kw">test</span> <span class="str">"loops"</span> {</span>
+<span class="ln">    <span class="kw">let</span> total: u64 = <span class="num">0</span></span>
+<span class="ln">    <span class="kw">for</span> i <span class="kw">in</span> <span class="num">0..4</span> {</span>
+<span class="ln">        total += i</span>
+<span class="ln">    }</span>
+<span class="ln">    <span class="kw">assert</span> total == <span class="num">6</span></span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln"><span class="kw">test</span> <span class="str">"structs"</span> {</span>
+<span class="ln">    <span class="kw">let</span> book = Book { title: <span class="str">"Emma"</span>, pages: <span class="num">320</span> }</span>
+<span class="ln">    <span class="kw">assert</span> describe(book) == <span class="str">"Emma, 320 pages"</span></span>
+<span class="ln">    <span class="kw">assert</span> book == Book { title: <span class="str">"Emma"</span>, pages: <span class="num">320</span> }</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln"><span class="kw">test</span> <span class="str">"files"</span> {</span>
+<span class="ln">    <span class="kw">provide</span> { std.sys.MemFs } {</span>
+<span class="ln">        std.sys.write_text(<span class="str">"notes.txt"</span>, <span class="str">"buy ink"</span>)?</span>
+<span class="ln">        <span class="kw">assert</span> std.sys.Fs.read_text(<span class="str">"notes.txt"</span>)? == <span class="str">"buy ink"</span></span>
+<span class="ln">    }</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln"><span class="kw">pub</span> <span class="kw">fn</span> main() <span class="kw">needs</span> { std.sys.Stdio } <span class="kw">fails</span> { std.sys.IoError } {</span>
+<span class="ln">    std.sys.Stdio.write_out(<span class="str">"run blood test\n"</span>)?</span>
+<span class="ln">}</span></code></pre></figure>
+<figure class="term" aria-label="Output of blood test"><figcaption><span>$ blood test</span></figcaption><pre>ok listed=0 picked=7 executed=7 passed=7 failed=0 skipped=0 refused=0</pre></figure></section>
+
+
+</main>
+<nav class="contents" id="contents" aria-label="Course contents"><h2>Contents</h2><ol><li><a href="../chapters/00-setup/">0. Set up and run</a></li><li><a href="../chapters/01-values/">1. Values and tests</a></li><li><a href="../chapters/02-lending/">2. Lending a value</a></li><li><a href="../chapters/03-shapes/">3. Shapes of data</a></li><li class="rev"><a href="../reviews/a/">Review A: Chapters 0 to 3</a></li><li><a href="../chapters/04-giving/">4. Giving a value away</a></li><li><a href="../chapters/05-views/">5. Looking inside a value</a></li><li><a href="../chapters/06-fixing/">6. Fixing ownership errors</a></li><li class="rev"><a href="../reviews/b/">Review B: Chapters 2 to 6</a></li><li><a href="../chapters/07-failures/">7. When things fail</a></li><li><a href="../chapters/08-services/">8. Asking for services</a></li><li class="rev"><a href="../practice/agent/">Practice: Reviewing an agent's changes</a></li><li class="part">Going further</li><li><a href="../chapters/09-word-counter/">9. Build the word counter</a></li><li class="rev"><a href="../practice/bill/">Practice: Splitting a bill</a></li><li class="rev"><a href="../reviews/c/">Review C: The whole course</a></li></ol></nav>
+</div>
+<footer class="foot">
+<p>Blood is made by <a href="https://github.com/anomalyco/blood">the Blood project</a> and published under the MIT license. This is an independent tutorial about it, not an official Blood resource. Its examples were run with Blood 0.0.26.</p>
+<p><a href="https://github.com/anomalyco/blood">Blood on GitHub</a> · <a href="https://blood-lang.org/">blood-lang.org</a> · <a href="https://github.com/Code-in-Blood/Tutorial-in-Blood">Source of this tutorial</a> · <a href="../accessibility/">Accessibility</a> · Text under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
+</footer>
+</body>
+</html>

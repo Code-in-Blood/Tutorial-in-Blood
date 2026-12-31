@@ -7,27 +7,36 @@
 <meta name="description" content="Structs, methods, enums, match and Option in Blood, and how they replace dictionaries, status strings and None.">
 <meta property="og:title" content="Structs, enums, match and Option in Blood · Tutorial in Blood">
 <meta property="og:description" content="Structs, methods, enums, match and Option in Blood, and how they replace dictionaries, status strings and None.">
-<meta property="og:type" content="website">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Tutorial in Blood">
+<meta property="og:image" content="https://code-in-blood.github.io/Tutorial-in-Blood/assets/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Tutorial in Blood: a free course in the Blood programming language for people who know Python">
+<meta name="twitter:card" content="summary_large_image">
 <meta property="og:url" content="https://code-in-blood.github.io/Tutorial-in-Blood/chapters/03-shapes/">
 <link rel="canonical" href="https://code-in-blood.github.io/Tutorial-in-Blood/chapters/03-shapes/">
 <link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../../assets/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "TechArticle", "headline": "Structs, enums, match and Option in Blood · Tutorial in Blood", "url": "https://code-in-blood.github.io/Tutorial-in-Blood/chapters/03-shapes/", "description": "Structs, methods, enums, match and Option in Blood, and how they replace dictionaries, status strings and None.", "inLanguage": "en", "datePublished": "2026-12-28", "dateModified": "2026-12-31", "author": {"@type": "Organization", "name": "Tutorial in Blood contributors", "url": "https://github.com/Code-in-Blood/Tutorial-in-Blood"}, "license": "https://creativecommons.org/licenses/by/4.0/", "isAccessibleForFree": true, "about": {"@type": "ComputerLanguage", "name": "Blood", "url": "https://blood-lang.org/"}, "image": "https://code-in-blood.github.io/Tutorial-in-Blood/assets/share.png", "isPartOf": {"@type": "Course", "@id": "https://code-in-blood.github.io/Tutorial-in-Blood/#course", "name": "Tutorial in Blood", "url": "https://code-in-blood.github.io/Tutorial-in-Blood/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Tutorial in Blood", "item": "https://code-in-blood.github.io/Tutorial-in-Blood/"}, {"@type": "ListItem", "position": 2, "name": "Shapes of data", "item": "https://code-in-blood.github.io/Tutorial-in-Blood/chapters/03-shapes/"}]}]}</script>
 <script src="../../assets/course.js" defer></script>
 <noscript><style>.why[hidden]{display:block!important}form button{display:none}</style></noscript>
 </head>
 <body>
 <a class="skip" href="#main">Skip to the text</a>
 <header class="top"><a class="name" href="../../">Tutorial in Blood</a>
-<nav aria-label="Site"><a href="#contents">Contents</a><a href="../../why/">Why Blood</a><a href="../../about/">About</a><a href="https://blood-lang.org/">Blood</a></nav></header>
+<nav aria-label="Site"><a href="#contents">Contents</a><a href="../../python/">From Python</a><a href="../../errors/">Errors</a><a href="../../why/">Why Blood</a><a href="../../about/">About</a><a href="https://blood-lang.org/">Blood</a></nav></header>
 <div class="layout">
 <main id="main">
 <p class="kicker">Chapter 3</p><h1>Shapes of data</h1>
 <p class="lede">Where Python code often passes around a dictionary, a status string or None, Blood code usually defines a type.</p>
+<p class="checked">Last checked with Blood 0.0.26. Page updated <time datetime="2026-12-31">31 December 2026</time>.</p>
+<details class="summary"><summary>Summary of this chapter, for looking things up (gives away some answers)</summary><p>A <code>struct</code> is a fixed set of named fields. An <code>enum</code> lists the possible cases, each with its own data, and <code>match</code> must cover them all. Blood has no <code>None</code> for ordinary values: something that may be missing has the type <code>Option</code>, opened with <code>match</code>, <code>if x is .Some(v)</code> or <code>??</code>. Put <code>@derive(Eq, Show)</code> above a type to compare and print it.</p></details>
 <div class="recall"><p class="lead">From memory, before you open the answers</p><details><summary>Which two places need the word <code>mut</code> when a function changes its argument?</summary><p>The parameter in the signature, and the argument at the call.</p></details><details><summary>When can you leave <code>mut</code> out at the call?</summary><p>When the value stands before a dot, as in <code>scores.push(4)</code>.</p></details><details><summary>Why can't you push to a list while looping over it?</summary><p>The push may move the list to new memory, and the loop would go on reading the old place.</p></details><details><summary>Which subtraction can stop a program?</summary><p>Any <code>u64</code> subtraction whose answer would be below zero.</p></details></div>
 <p>This chapter has more to type and less to puzzle over than the last one. The borrowing rules stay exactly as they were.</p>
 <h2 id="structs">Structs</h2>
 <p>A struct is a fixed set of named fields, much like a Python dataclass.</p>
-<figure class="listing"><figcaption><span>main.blood</span><a href="examples/book.blood">whole file</a></figcaption><pre tabindex="0"><code><span class="ln"><span class="kw">namespace</span> hello</span>
+<figure class="listing" aria-label="Program book.blood"><figcaption><span>main.blood</span><a href="examples/book.blood">whole file<span class="vh">, book.blood</span></a></figcaption><pre data-name="Program book.blood"><code><span class="ln"><span class="kw">namespace</span> hello</span>
 <span class="ln"></span>
 <span class="ln"><span class="kw">struct</span> Book {</span>
 <span class="ln">    title: str</span>
@@ -50,16 +59,16 @@
 <span class="ln">    book.read_more(<span class="num">500</span>)</span>
 <span class="ln">    std.sys.Stdio.write_out(<span class="str">"${book.title}: ${book.left()} left\n"</span>)?</span>
 <span class="ln">}</span></code></pre></figure>
-<figure class="term"><figcaption><span>$ blood run</span></figcaption><pre tabindex="0">Emma: 220 left
+<figure class="term" aria-label="Output of blood run"><figcaption><span>$ blood run</span></figcaption><pre>Emma: 220 left
 Emma: 0 left</pre></figure>
 <p><code>Book.left</code> takes a <code>Book</code> as its first parameter, so you can call it as <code>book.left()</code>. That is all a method is. There is no <code>self</code>; you name the parameter and say how it is borrowed. <code>left</code> only reads. <code>read_more</code> changes a field, so it needs <code>mut</code>, and because <code>book</code> stands before the dot you don't repeat it at the call.</p>
 <p><code>std.num.min</code> gives the smaller of two numbers. Without it the second call would record 600 pages read, and <code>left</code> would trap.</p>
 <p>Every field must have a value from the start:</p>
-<figure class="listing"><figcaption><span>main.blood, part</span><a href="examples/missing_field.blood">whole file</a></figcaption><pre tabindex="0" style="counter-reset:ln 8"><code><span class="ln"><span class="kw">pub</span> <span class="kw">fn</span> main() <span class="kw">needs</span> { std.sys.Stdio } <span class="kw">fails</span> { std.sys.IoError } {</span>
+<figure class="listing" aria-label="Program missing_field.blood"><figcaption><span>main.blood, part</span><a href="examples/missing_field.blood">whole file<span class="vh">, missing_field.blood</span></a></figcaption><pre data-name="Program missing_field.blood" style="counter-reset:ln 8"><code><span class="ln"><span class="kw">pub</span> <span class="kw">fn</span> main() <span class="kw">needs</span> { std.sys.Stdio } <span class="kw">fails</span> { std.sys.IoError } {</span>
 <span class="ln">    <span class="kw">let</span> book = Book { title: <span class="str">"Emma"</span>, pages: <span class="num">320</span> }</span>
 <span class="ln">    std.sys.Stdio.write_out(<span class="str">"${book.title}\n"</span>)?</span>
 <span class="ln">}</span></code></pre></figure>
-<figure class="term"><figcaption><span>$ blood check</span></figcaption><pre tabindex="0">[check] rejected missing_struct_field: read (hello.main) at main.blood:10:16 (expr 1)
+<figure class="term" aria-label="Output of blood check"><figcaption><span>$ blood check</span></figcaption><pre>[check] rejected missing_struct_field: read (hello.main) at main.blood:10:16 (expr 1)
   --&gt; main.blood:10:16
    |
 10 |     let book = Book { title: "Emma", pages: 320 }
@@ -67,7 +76,7 @@ error: 1 definition(s) refused</pre></figure>
 <p>Python would let you forget <code>read</code> and tell you later, wherever the program first asked for it.</p>
 <h2 id="enums">Enums</h2>
 <p>A book is waiting, or being read, or finished. A page number makes sense only for one of the three. An <strong>enum</strong> lists the possibilities, and each can carry its own data:</p>
-<figure class="listing"><figcaption><span>main.blood</span><a href="examples/status.blood">whole file</a></figcaption><pre tabindex="0"><code><span class="ln"><span class="kw">namespace</span> hello</span>
+<figure class="listing" aria-label="Program status.blood"><figcaption><span>main.blood</span><a href="examples/status.blood">whole file<span class="vh">, status.blood</span></a></figcaption><pre data-name="Program status.blood"><code><span class="ln"><span class="kw">namespace</span> hello</span>
 <span class="ln"></span>
 <span class="ln"><span class="kw">enum</span> Status {</span>
 <span class="ln">    Waiting</span>
@@ -89,12 +98,12 @@ error: 1 definition(s) refused</pre></figure>
 <span class="ln">    now = .Finished</span>
 <span class="ln">    std.sys.Stdio.write_out(<span class="str">"${describe(now)}\n"</span>)?</span>
 <span class="ln">}</span></code></pre></figure>
-<figure class="term"><figcaption><span>$ blood run</span></figcaption><pre tabindex="0">on page 57
+<figure class="term" aria-label="Output of blood run"><figcaption><span>$ blood run</span></figcaption><pre>on page 57
 finished</pre></figure>
 <p><code>match</code> looks at which variant it was given and takes the matching arm. In <code>.Reading { page }</code>, the arm also gets the page number, under that name. A leading dot is enough where the type is known; the full name is <code>Status.Finished</code>.</p>
 <p>In Python you might have used the text <code>"reading"</code> and a separate <code>page</code> that is <code>None</code> most of the time. Then nothing stops a finished book from having a current page, or a typo from creating a fourth status. With the enum, neither can be written down.</p>
 <p>The larger benefit comes when the program grows. Add a variant and leave <code>describe</code> as it was:</p>
-<figure class="listing"><figcaption><span>main.blood, part</span><a href="examples/status_missing.blood">whole file</a></figcaption><pre tabindex="0" style="counter-reset:ln 2"><code><span class="ln"><span class="kw">enum</span> Status {</span>
+<figure class="listing" aria-label="Program status_missing.blood"><figcaption><span>main.blood, part</span><a href="examples/status_missing.blood">whole file<span class="vh">, status_missing.blood</span></a></figcaption><pre data-name="Program status_missing.blood" style="counter-reset:ln 2"><code><span class="ln"><span class="kw">enum</span> Status {</span>
 <span class="ln">    Waiting</span>
 <span class="ln">    Reading { page: u64 }</span>
 <span class="ln">    Finished</span>
@@ -108,7 +117,7 @@ finished</pre></figure>
 <span class="ln">        .Finished =&gt; <span class="str">"finished"</span></span>
 <span class="ln">    }</span>
 <span class="ln">}</span></code></pre></figure>
-<figure class="term"><figcaption><span>$ blood check</span></figcaption><pre tabindex="0">[check] rejected non_exhaustive_match: no arm matches `Abandoned`; add an arm for each, or a `_ =&gt;` arm (hello.describe) at main.blood:11:5 (expr 0)
+<figure class="term" aria-label="Output of blood check"><figcaption><span>$ blood check</span></figcaption><pre>[check] rejected non_exhaustive_match: no arm matches `Abandoned`; add an arm for each, or a `_ =&gt;` arm (hello.describe) at main.blood:11:5 (expr 0)
   --&gt; main.blood:11:5
    |
 11 |     match s {
@@ -120,7 +129,7 @@ error: 1 definition(s) refused</pre></figure>
 <p>A <code>match</code> must cover every variant. When you add one, the compiler takes you to each place that has to think about it.</p>
 <p>An arm can have a condition, <code>..</code> skips the fields you don't need, and <code>_</code> matches anything that is left:</p>
 <form class="predict" id="p1"><fieldset><legend>Trace it</legend><p>The arms are tried from top to bottom. What does this print?</p>
-<figure class="listing"><figcaption><span>main.blood</span><a href="examples/guards.blood">whole file</a></figcaption><pre tabindex="0"><code><span class="ln"><span class="kw">namespace</span> hello</span>
+<figure class="listing" aria-label="Program guards.blood"><figcaption><span>main.blood</span><a href="examples/guards.blood">whole file<span class="vh">, guards.blood</span></a></figcaption><pre data-name="Program guards.blood"><code><span class="ln"><span class="kw">namespace</span> hello</span>
 <span class="ln"></span>
 <span class="ln"><span class="kw">enum</span> Status {</span>
 <span class="ln">    Waiting</span>
@@ -142,13 +151,13 @@ error: 1 definition(s) refused</pre></figure>
 <span class="ln">    <span class="kw">for</span> s <span class="kw">in</span> all {</span>
 <span class="ln">        std.sys.Stdio.write_out(<span class="str">"${mood(s)}\n"</span>)?</span>
 <span class="ln">    }</span>
-<span class="ln">}</span></code></pre></figure><label for="p1-in">What does it print?</label><textarea id="p1-in" rows="4" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea><ul class="known" hidden><li data-is="hooked\nidle\nearly">Look at the edge. The condition is <code>page &lt; 200</code>, and the first page is exactly 200.</li><li data-is="nearly there\nidle\nnearly there">For page 49, start at the top: <code>page &lt; 50</code> is true, so the first arm is taken.</li></ul><button type="submit">Check prediction</button><div class="fb" role="status"></div></fieldset><details><summary>Show the real output</summary><figure class="term"><figcaption><span>$ blood run</span></figcaption><pre tabindex="0">nearly there
+<span class="ln">}</span></code></pre></figure><label for="p1-in">What does it print?</label><textarea id="p1-in" rows="4" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea><ul class="known" hidden><li data-is="hooked\nidle\nearly">Look at the edge. The condition is <code>page &lt; 200</code>, and the first page is exactly 200.</li><li data-is="nearly there\nidle\nnearly there">For page 49, start at the top: <code>page &lt; 50</code> is true, so the first arm is taken.</li></ul><button type="submit">Check prediction</button><div class="fb" role="status"></div></fieldset><details><summary>Show the real output</summary><figure class="term" aria-label="Output of blood run"><figcaption><span>$ blood run</span></figcaption><pre>nearly there
 idle
 early</pre></figure></details></form>
 <form class="quiz" id="q2"><fieldset><legend>Choose</legend><p><code>mood</code> ends with <code>_ =&gt; "idle"</code>. If someone adds the variant <code>Abandoned { page: u64 }</code>, what happens in <code>mood</code>?</p><div class="opt"><label><input type="radio" name="q2" value="0"><span><code>blood check</code> refuses it, as it did with <code>describe</code>.</span></label><p class="why" hidden><strong>Not this one.</strong> <code>describe</code> named every variant and had no <code>_</code>. Here <code>_</code> already covers anything new.</p></div><div class="opt"><label><input type="radio" name="q2" value="1" data-right><span>It compiles, and an abandoned book is "idle".</span></label><p class="why" hidden><strong>Right.</strong> That may even be right, but nobody was asked. <code>_</code> trades the compiler's reminder for a shorter <code>match</code>, so use it when any future variant really should be treated alike.</p></div><div class="opt"><label><input type="radio" name="q2" value="2"><span>It compiles, and an abandoned book on page 12 is "early".</span></label><p class="why" hidden><strong>Not this one.</strong> The first two arms name <code>.Reading</code>. A different variant doesn't match them, even though it has a page.</p></div><div class="opt"><label><input type="radio" name="q2" value="3"><span>It traps when it meets an abandoned book.</span></label><p class="why" hidden><strong>Not this one.</strong> <code>match</code> always has an arm to take. That is what the check makes sure of.</p></div><button type="submit">Check answer</button><div class="fb" role="status"></div></fieldset></form>
 <h2 id="option-a-value-that-may-be-missing">Option: a value that may be missing</h2>
 <p><code>None</code> can turn up in Python wherever a value can, and you find out when <code>.something</code> fails on it. Blood has no such value. A function that may have nothing to give says so in its type: <code>Option&lt;u64&gt;</code> is an enum with two variants, <code>.Some</code>, which holds a <code>u64</code>, and <code>.None</code>.</p>
-<figure class="listing"><figcaption><span>main.blood</span><a href="examples/find.blood">whole file</a></figcaption><pre tabindex="0"><code><span class="ln"><span class="kw">namespace</span> hello</span>
+<figure class="listing" aria-label="Program find.blood"><figcaption><span>main.blood</span><a href="examples/find.blood">whole file<span class="vh">, find.blood</span></a></figcaption><pre data-name="Program find.blood"><code><span class="ln"><span class="kw">namespace</span> hello</span>
 <span class="ln"></span>
 <span class="ln"><span class="kw">fn</span> position(titles: Vec&lt;str&gt;, wanted: str) -&gt; Option&lt;u64&gt; {</span>
 <span class="ln">    <span class="kw">for</span> i <span class="kw">in</span> <span class="num">0..</span>titles.len() {</span>
@@ -174,16 +183,16 @@ early</pre></figure></details></form>
 <span class="ln">    <span class="kw">let</span> place = position(titles, <span class="str">"Dune"</span>) ?? titles.len()</span>
 <span class="ln">    std.sys.Stdio.write_out(<span class="str">"$place\n"</span>)?</span>
 <span class="ln">}</span></code></pre></figure>
-<figure class="term"><figcaption><span>$ blood run</span></figcaption><pre tabindex="0">at 1
+<figure class="term" aria-label="Output of blood run"><figcaption><span>$ blood run</span></figcaption><pre>at 1
 2</pre></figure>
 <p><code>main</code> shows three ways to open an <code>Option</code>. <code>match</code> handles both cases. <code>if ... is .Some(i)</code> handles only the case where there is something, and names it. <code>??</code> gives a value to use in place of <code>.None</code>.</p>
 <p>What you can't do is forget that it might be empty:</p>
-<figure class="listing"><figcaption><span>main.blood, part</span><a href="examples/option_as_number.blood">whole file</a></figcaption><pre tabindex="0" style="counter-reset:ln 11"><code><span class="ln"><span class="kw">pub</span> <span class="kw">fn</span> main() <span class="kw">needs</span> { std.sys.Stdio } <span class="kw">fails</span> { std.sys.IoError } {</span>
+<figure class="listing" aria-label="Program option_as_number.blood"><figcaption><span>main.blood, part</span><a href="examples/option_as_number.blood">whole file<span class="vh">, option_as_number.blood</span></a></figcaption><pre data-name="Program option_as_number.blood" style="counter-reset:ln 11"><code><span class="ln"><span class="kw">pub</span> <span class="kw">fn</span> main() <span class="kw">needs</span> { std.sys.Stdio } <span class="kw">fails</span> { std.sys.IoError } {</span>
 <span class="ln">    <span class="kw">let</span> titles: Vec&lt;str&gt; = [<span class="str">"Emma"</span>, <span class="str">"Persuasion"</span>]</span>
 <span class="ln">    <span class="kw">let</span> i: u64 = position(titles, <span class="str">"Emma"</span>)</span>
 <span class="ln">    std.sys.Stdio.write_out(<span class="str">"${titles[i]}\n"</span>)?</span>
 <span class="ln">}</span></code></pre></figure>
-<figure class="term"><figcaption><span>$ blood check</span></figcaption><pre tabindex="0">[check] rejected type_mismatch: expected `u64`, found another type (hello.main) at main.blood:14:18 (expr 5)
+<figure class="term" aria-label="Output of blood check"><figcaption><span>$ blood check</span></figcaption><pre>[check] rejected type_mismatch: expected `u64`, found another type (hello.main) at main.blood:14:18 (expr 5)
   --&gt; main.blood:14:18
    |
 14 |     let i: u64 = position(titles, "Emma")
@@ -191,11 +200,11 @@ error: 1 definition(s) refused</pre></figure>
 <form class="quiz" id="q3"><fieldset><legend>Explain it</legend><p><code>"Emma"</code> is in the list, so <code>position</code> would certainly find it. Why is the program still refused?</p><div class="opt"><label><input type="radio" name="q3" value="0"><span>The compiler ran <code>position</code> and got <code>.None</code>.</span></label><p class="why" hidden><strong>Not this one.</strong> Checking never runs your functions.</p></div><div class="opt"><label><input type="radio" name="q3" value="1"><span><code>position</code> should return <code>u64</code>, since it returns <code>i</code>.</span></label><p class="why" hidden><strong>Not this one.</strong> It returns <code>.Some(i)</code>, and it needs a way to say "not found". A plain <code>u64</code> has none.</p></div><div class="opt"><label><input type="radio" name="q3" value="2" data-right><span>The check goes by the signature, and <code>Option&lt;u64&gt;</code> is not a <code>u64</code>.</span></label><p class="why" hidden><strong>Right.</strong> What the function would do with this particular list plays no part. The type says "maybe a number", and <code>titles[i]</code> needs a number.</p></div><div class="opt"><label><input type="radio" name="q3" value="3"><span><code>i</code> must not have the same name as the loop variable in <code>position</code>.</span></label><p class="why" hidden><strong>Not this one.</strong> Names inside one function have nothing to do with names inside another.</p></div><button type="submit">Check answer</button><div class="fb" role="status"></div></fieldset></form>
 <p>Python's <code>str.find</code> returns -1 for "not found", and <code>text[-1]</code> is a valid position, so a forgotten check picks out the last letter. With <code>Option</code> that mistake does not compile.</p>
 <h2 id="comparing-and-printing-your-own-types">Comparing and printing your own types</h2>
-<figure class="listing"><figcaption><span>main.blood, part</span><a href="examples/no_eq.blood">whole file</a></figcaption><pre tabindex="0" style="counter-reset:ln 8"><code><span class="ln"><span class="kw">test</span> <span class="str">"a new book is waiting"</span> {</span>
+<figure class="listing" aria-label="Program no_eq.blood"><figcaption><span>main.blood, part</span><a href="examples/no_eq.blood">whole file<span class="vh">, no_eq.blood</span></a></figcaption><pre data-name="Program no_eq.blood" style="counter-reset:ln 8"><code><span class="ln"><span class="kw">test</span> <span class="str">"a new book is waiting"</span> {</span>
 <span class="ln">    <span class="kw">let</span> s: Status = .Waiting</span>
 <span class="ln">    <span class="kw">assert</span> s == .Waiting</span>
 <span class="ln">}</span></code></pre></figure>
-<figure class="term"><figcaption><span>$ blood check</span></figcaption><pre tabindex="0">[check] rejected trait_impl: no impl of `std.Eq` for `hello.Status` (hello.a new book is waiting) at main.blood:11:12 (expr 3)
+<figure class="term" aria-label="Output of blood check"><figcaption><span>$ blood check</span></figcaption><pre>[check] rejected trait_impl: no impl of `std.Eq` for `hello.Status` (hello.a new book is waiting) at main.blood:11:12 (expr 3)
   --&gt; main.blood:11:12
    |
 11 |     assert s == .Waiting
@@ -203,7 +212,7 @@ error: 1 definition(s) refused</pre></figure>
 error: 1 definition(s) refused</pre></figure>
 <p><code>==</code> is not automatic for new types. The hint has the fix: <code>@derive(Eq, Show)</code> above the type asks the compiler to write the comparison (<code>Eq</code>) and the text form (<code>Show</code>), which a failed <code>assert</code> uses to print both sides. In your own types you will want both whenever you test them.</p>
 <p>Here everything in this chapter works together, with the status inside the book:</p>
-<figure class="listing"><figcaption><span>main.blood</span><a href="examples/shelf.blood">whole file</a></figcaption><pre tabindex="0"><code><span class="ln"><span class="kw">namespace</span> hello</span>
+<figure class="listing" aria-label="Program shelf.blood"><figcaption><span>main.blood</span><a href="examples/shelf.blood">whole file<span class="vh">, shelf.blood</span></a></figcaption><pre data-name="Program shelf.blood"><code><span class="ln"><span class="kw">namespace</span> hello</span>
 <span class="ln"></span>
 <span class="ln"><span class="kw">@derive</span>(Eq, Show)</span>
 <span class="ln"><span class="kw">enum</span> Status {</span>
@@ -248,7 +257,7 @@ error: 1 definition(s) refused</pre></figure>
 <section class="try" aria-label="Exercise: Write it: the longest word, again"><h3>Write it: the longest word, again</h3><p>In chapter 1, <code>longest_len</code> gave 0 for an empty list, which could also mean a list of empty words. Write <code>longest(words: Vec&lt;str&gt;) -&gt; Option&lt;u64&gt;</code>. It gives the position of the longest word, the first one if several are equally long, and <code>.None</code> for an empty list. Write the tests first.</p>
 <details class="hint"><summary>Hint 1</summary><p>Keep the best position so far. Before you have looked at any word there isn't one, so what type should that variable have?</p></details>
 <details class="hint"><summary>Hint 2</summary><p>Start with <code>let best: Option&lt;u64&gt; = .None</code> and loop over <code>0..words.len()</code>. For each word, <code>match best</code>: with <code>.None</code> this word is the best so far; with <code>.Some(b)</code> compare <code>words[i].len()</code> with <code>words[b].len()</code>.</p></details>
-<details class="solution"><summary>One solution</summary><figure class="listing"><figcaption><span>main.blood</span><a href="examples/longest_index.blood">whole file</a></figcaption><pre tabindex="0"><code><span class="ln"><span class="kw">namespace</span> hello</span>
+<details class="solution"><summary>One solution</summary><figure class="listing" aria-label="Program longest_index.blood"><figcaption><span>main.blood</span><a href="examples/longest_index.blood">whole file<span class="vh">, longest_index.blood</span></a></figcaption><pre data-name="Program longest_index.blood"><code><span class="ln"><span class="kw">namespace</span> hello</span>
 <span class="ln"></span>
 <span class="ln"><span class="kw">fn</span> longest(words: Vec&lt;str&gt;) -&gt; Option&lt;u64&gt; {</span>
 <span class="ln">    <span class="kw">let</span> best: Option&lt;u64&gt; = .None</span>
@@ -270,13 +279,14 @@ error: 1 definition(s) refused</pre></figure>
 <span class="ln"><span class="kw">pub</span> <span class="kw">fn</span> main() {}</span></code></pre></figure>
 <p>"The first one if several are equally long" is decided by <code>&gt;</code>. With <code>&gt;=</code> the last one would win, and the second assertion would fail.</p></details></section>
 <p><a href="../../reviews/a/">Review A</a> mixes questions from chapters 0 to 3. It works best if you leave it until tomorrow.</p>
+<h2 id="errors-in-this-chapter">Errors in this chapter</h2><p>Each of these has a page with its cause and its fix: <a href="../../errors/type_mismatch/"><code>type_mismatch</code></a>, <a href="../../errors/missing_struct_field/"><code>missing_struct_field</code></a>, <a href="../../errors/non_exhaustive_match/"><code>non_exhaustive_match</code></a>, <a href="../../errors/trait_impl/"><code>trait_impl</code></a>.</p>
 <nav class="pager" aria-label="Previous and next"><a rel="prev" class="prev" href="../../chapters/02-lending/"><span>Previous</span> 2. Lending a value</a><a rel="next" class="next" href="../../reviews/a/"><span>Next</span> Review A: Chapters 0 to 3</a></nav>
 </main>
 <nav class="contents" id="contents" aria-label="Course contents"><h2>Contents</h2><ol><li><a href="../../chapters/00-setup/">0. Set up and run</a></li><li><a href="../../chapters/01-values/">1. Values and tests</a></li><li><a href="../../chapters/02-lending/">2. Lending a value</a></li><li><a href="../../chapters/03-shapes/" aria-current="page">3. Shapes of data</a><ol><li><a href="#structs">Structs</a></li><li><a href="#enums">Enums</a></li><li><a href="#option-a-value-that-may-be-missing">Option: a value that may be missing</a></li><li><a href="#comparing-and-printing-your-own-types">Comparing and printing your own types</a></li></ol></li><li class="rev"><a href="../../reviews/a/">Review A: Chapters 0 to 3</a></li><li><a href="../../chapters/04-giving/">4. Giving a value away</a></li><li><a href="../../chapters/05-views/">5. Looking inside a value</a></li><li><a href="../../chapters/06-fixing/">6. Fixing ownership errors</a></li><li class="rev"><a href="../../reviews/b/">Review B: Chapters 2 to 6</a></li><li><a href="../../chapters/07-failures/">7. When things fail</a></li><li><a href="../../chapters/08-services/">8. Asking for services</a></li><li class="rev"><a href="../../practice/agent/">Practice: Reviewing an agent's changes</a></li><li class="part">Going further</li><li><a href="../../chapters/09-word-counter/">9. Build the word counter</a></li><li class="rev"><a href="../../practice/bill/">Practice: Splitting a bill</a></li><li class="rev"><a href="../../reviews/c/">Review C: The whole course</a></li></ol></nav>
 </div>
 <footer class="foot">
 <p>Blood is made by <a href="https://github.com/anomalyco/blood">the Blood project</a> and published under the MIT license. This is an independent tutorial about it, not an official Blood resource. Its examples were run with Blood 0.0.26.</p>
-<p><a href="https://github.com/anomalyco/blood">Blood on GitHub</a> · <a href="https://blood-lang.org/">blood-lang.org</a> · <a href="https://github.com/Code-in-Blood/Tutorial-in-Blood">Source of this tutorial</a> · Text under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
+<p><a href="https://github.com/anomalyco/blood">Blood on GitHub</a> · <a href="https://blood-lang.org/">blood-lang.org</a> · <a href="https://github.com/Code-in-Blood/Tutorial-in-Blood">Source of this tutorial</a> · <a href="../../accessibility/">Accessibility</a> · Text under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
 </footer>
 </body>
 </html>

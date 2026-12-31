@@ -1,0 +1,11 @@
+namespace hello
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let words: Vec<str> = ["ink", "pen"]
+    for w in words {
+        if w.len() == 3 {
+            words.push("more $w")
+        }
+    }
+    std.sys.Stdio.write_out("$words\n")?
+}

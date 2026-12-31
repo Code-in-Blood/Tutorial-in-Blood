@@ -1,0 +1,7 @@
+namespace hello
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let sizes: Vec<u64> = [3, 40, 5]
+    sizes.retain { n => n < 10 }
+    std.sys.Stdio.write_out("$sizes\n")?
+}

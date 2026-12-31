@@ -1,0 +1,7 @@
+namespace hello
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let names: Vec<str> = ["Ada", "Grace"]
+    let third = names.get(2) ?? "nobody"
+    std.sys.Stdio.write_out("$third\n")?
+}

@@ -3,6 +3,9 @@ title: Shapes of data
 search: Structs, enums, match and Option in Blood
 description: Structs, methods, enums, match and Option in Blood, and how they replace dictionaries, status strings and None.
 lede: Where Python code often passes around a dictionary, a status string or None, Blood code usually defines a type.
+published: 2026-12-28
+updated: 2026-12-31
+summary: A `struct` is a fixed set of named fields. An `enum` lists the possible cases, each with its own data, and `match` must cover them all. Blood has no `None` for ordinary values: something that may be missing has the type `Option`, opened with `match`, `if x is .Some(v)` or `??`. Put `@derive(Eq, Show)` above a type to compare and print it.
 ---
 {recall From memory, before you open the answers}
 Which two places need the word `mut` when a function changes its argument? || The parameter in the signature, and the argument at the call.

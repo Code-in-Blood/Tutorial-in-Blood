@@ -1,0 +1,5 @@
+[check] rejected type_mismatch: expected `u64`, found another type (hello.main) at main.blood:14:19 (expr 5)
+  --> main.blood:14:19
+   |
+14 |     let at: u64 = place(words, "pen")
+error: 1 definition(s) refused

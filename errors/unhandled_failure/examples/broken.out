@@ -1,0 +1,6 @@
+[check] rejected unhandled_failure: `std.num.parse_u64` raises `std.Overflow`, `std.Malformed`, which are not handled here — write `try ...`, or handle them with `catch` (hello.main) at main.blood:4:15 (expr 1)
+ --> main.blood:4:15
+  |
+4 |     let age = std.num.parse_u64("41")
+  hint: propagate it with `expr?` (adding `fails { std.Overflow, std.Malformed }` to the signature), or handle it here: `try { expr? } catch { std.Overflow { .. } => ... }` (or `expr ?? fallback` for a default). Inside a `test "..." { ... }` block no `fails` row is needed: a `?` there fails the test with that error
+error: 1 definition(s) refused

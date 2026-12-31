@@ -1,0 +1,11 @@
+namespace hello
+
+struct Task {
+    name: str
+    done: bool
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let task = Task { name: "write" }
+    std.sys.Stdio.write_out("${task.name}\n")?
+}

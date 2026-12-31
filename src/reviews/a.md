@@ -3,6 +3,8 @@ title: Chapters 0 to 3
 search: Blood exercises: values, borrowing, structs and enums
 description: Mixed practice on tests, numbers, borrowing, structs, enums and Option in Blood.
 lede: Five problems in no particular order. Part of the exercise is noticing which chapter each one needs.
+published: 2026-12-28
+updated: 2026-12-31
 ---
 Come back to this page tomorrow, again a few days later, and once more after a week or so. What you half forget and then recall is what stays. Don't look things up until you have committed to an answer.
 

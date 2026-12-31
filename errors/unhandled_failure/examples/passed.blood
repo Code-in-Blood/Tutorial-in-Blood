@@ -1,0 +1,15 @@
+namespace hello
+
+fn next_age(text: str) -> u64 fails { std.Malformed, std.Overflow } {
+    std.num.parse_u64(text)? + 1
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let answer = try {
+        "${next_age("4l")?}"
+    } catch {
+        std.Malformed { .. } => "not a number"
+        std.Overflow { .. } => "too large"
+    }
+    std.sys.Stdio.write_out("$answer\n")?
+}

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blood error aliased_loop_source: cannot mutate a list while iterating over it · Tutorial in Blood</title>
+<meta name="description" content="What the Blood compiler error aliased_loop_source means, and how to add to or remove from a list that you are looping over.">
+<meta property="og:title" content="Blood error aliased_loop_source: cannot mutate a list while iterating over it · Tutorial in Blood">
+<meta property="og:description" content="What the Blood compiler error aliased_loop_source means, and how to add to or remove from a list that you are looping over.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Tutorial in Blood">
+<meta property="og:image" content="https://code-in-blood.github.io/Tutorial-in-Blood/assets/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Tutorial in Blood: a free course in the Blood programming language for people who know Python">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:url" content="https://code-in-blood.github.io/Tutorial-in-Blood/errors/aliased_loop_source/">
+<link rel="canonical" href="https://code-in-blood.github.io/Tutorial-in-Blood/errors/aliased_loop_source/">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "TechArticle", "headline": "Blood error aliased_loop_source: cannot mutate a list while iterating over it · Tutorial in Blood", "url": "https://code-in-blood.github.io/Tutorial-in-Blood/errors/aliased_loop_source/", "description": "What the Blood compiler error aliased_loop_source means, and how to add to or remove from a list that you are looping over.", "inLanguage": "en", "datePublished": "2026-12-31", "dateModified": "2026-12-31", "author": {"@type": "Organization", "name": "Tutorial in Blood contributors", "url": "https://github.com/Code-in-Blood/Tutorial-in-Blood"}, "license": "https://creativecommons.org/licenses/by/4.0/", "isAccessibleForFree": true, "about": {"@type": "ComputerLanguage", "name": "Blood", "url": "https://blood-lang.org/"}, "image": "https://code-in-blood.github.io/Tutorial-in-Blood/assets/share.png", "isPartOf": {"@type": "Course", "@id": "https://code-in-blood.github.io/Tutorial-in-Blood/#course", "name": "Tutorial in Blood", "url": "https://code-in-blood.github.io/Tutorial-in-Blood/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Tutorial in Blood", "item": "https://code-in-blood.github.io/Tutorial-in-Blood/"}, {"@type": "ListItem", "position": 2, "name": "Compiler errors", "item": "https://code-in-blood.github.io/Tutorial-in-Blood/errors/"}, {"@type": "ListItem", "position": 3, "name": "aliased_loop_source", "item": "https://code-in-blood.github.io/Tutorial-in-Blood/errors/aliased_loop_source/"}]}]}</script>
+<script src="../../assets/course.js" defer></script>
+<noscript><style>.why[hidden]{display:block!important}form button{display:none}</style></noscript>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top"><a class="name" href="../../">Tutorial in Blood</a>
+<nav aria-label="Site"><a href="#contents">Contents</a><a href="../../python/">From Python</a><a href="../../errors/">Errors</a><a href="../../why/">Why Blood</a><a href="../../about/">About</a><a href="https://blood-lang.org/">Blood</a></nav></header>
+<div class="layout">
+<main id="main">
+<p class="kicker"><a href="../../errors/">Compiler errors</a></p><h1><code>aliased_loop_source</code></h1>
+<p class="lede">You are changing a list inside a loop that is walking through it. Collect the changes in a second list and apply them after the loop, or use <code>retain</code> to remove elements.</p>
+<p class="checked">Last checked with Blood 0.0.26. Page updated <time datetime="2026-12-31">31 December 2026</time>.</p>
+
+<h2 id="a-program-that-causes-it">A program that causes it</h2>
+<figure class="listing" aria-label="Program broken.blood"><figcaption><span>main.blood</span><a href="examples/broken.blood">whole file<span class="vh">, broken.blood</span></a></figcaption><pre data-name="Program broken.blood"><code><span class="ln"><span class="kw">namespace</span> hello</span>
+<span class="ln"></span>
+<span class="ln"><span class="kw">pub</span> <span class="kw">fn</span> main() <span class="kw">needs</span> { std.sys.Stdio } <span class="kw">fails</span> { std.sys.IoError } {</span>
+<span class="ln">    <span class="kw">let</span> words: Vec&lt;str&gt; = [<span class="str">"ink"</span>, <span class="str">"pen"</span>]</span>
+<span class="ln">    <span class="kw">for</span> w <span class="kw">in</span> words {</span>
+<span class="ln">        <span class="kw">if</span> w.len() == <span class="num">3</span> {</span>
+<span class="ln">            words.push(<span class="str">"more $w"</span>)</span>
+<span class="ln">        }</span>
+<span class="ln">    }</span>
+<span class="ln">    std.sys.Stdio.write_out(<span class="str">"$words\n"</span>)?</span>
+<span class="ln">}</span></code></pre></figure>
+<figure class="term" aria-label="Output of blood check"><figcaption><span>$ blood check</span></figcaption><pre>[access] rejected aliased_loop_source: cannot mutate `words` while iterating over it (borrowed at expr 6) — collect edits or iterate over a `.clone()` (hello:hello.main) at main.blood:7:13 (expr 12)
+ --&gt; main.blood:7:13
+  |
+7 |             words.push("more $w")
+ at main.blood:5:14 (expr 6): borrows `words` here
+ --&gt; main.blood:5:14
+  |
+5 |     for w in words {
+error: 1 definition(s) refused</pre></figure>
+<h2 id="why-blood-refuses-it">Why Blood refuses it</h2>
+<p>The loop borrows <code>words</code> until the last time round. A <code>push</code> can move the list to new memory, and the loop would go on reading the old place. Python allows this program, where a list that grows during its own loop may never finish.</p>
+<h2 id="how-to-fix-it">How to fix it</h2>
+<p><strong>To add elements,</strong> collect them first and add them after the loop:</p>
+<figure class="listing" aria-label="Program fixed.blood"><figcaption><span>main.blood</span><a href="examples/fixed.blood">whole file<span class="vh">, fixed.blood</span></a></figcaption><pre data-name="Program fixed.blood"><code><span class="ln"><span class="kw">namespace</span> hello</span>
+<span class="ln"></span>
+<span class="ln"><span class="kw">pub</span> <span class="kw">fn</span> main() <span class="kw">needs</span> { std.sys.Stdio } <span class="kw">fails</span> { std.sys.IoError } {</span>
+<span class="ln">    <span class="kw">let</span> words: Vec&lt;str&gt; = [<span class="str">"ink"</span>, <span class="str">"pen"</span>]</span>
+<span class="ln">    <span class="kw">let</span> extra: Vec&lt;str&gt; = []</span>
+<span class="ln">    <span class="kw">for</span> w <span class="kw">in</span> words {</span>
+<span class="ln">        <span class="kw">if</span> w.len() == <span class="num">3</span> {</span>
+<span class="ln">            extra.push(<span class="str">"more $w"</span>)</span>
+<span class="ln">        }</span>
+<span class="ln">    }</span>
+<span class="ln">    <span class="kw">for</span> w <span class="kw">in</span> <span class="kw">move</span> extra {</span>
+<span class="ln">        words.push(w)</span>
+<span class="ln">    }</span>
+<span class="ln">    std.sys.Stdio.write_out(<span class="str">"$words\n"</span>)?</span>
+<span class="ln">}</span></code></pre></figure>
+<figure class="term" aria-label="Output of blood run"><figcaption><span>$ blood run</span></figcaption><pre>[ink, pen, more ink, more pen]</pre></figure>
+<p><code>for w in move extra</code> gives the new texts away one by one, so nothing has to be cloned.</p>
+<p><strong>To remove elements,</strong> use <code>retain</code>, which keeps those that pass a test:</p>
+<figure class="listing" aria-label="Program removed.blood"><figcaption><span>main.blood</span><a href="examples/removed.blood">whole file<span class="vh">, removed.blood</span></a></figcaption><pre data-name="Program removed.blood"><code><span class="ln"><span class="kw">namespace</span> hello</span>
+<span class="ln"></span>
+<span class="ln"><span class="kw">pub</span> <span class="kw">fn</span> main() <span class="kw">needs</span> { std.sys.Stdio } <span class="kw">fails</span> { std.sys.IoError } {</span>
+<span class="ln">    <span class="kw">let</span> sizes: Vec&lt;u64&gt; = [<span class="num">3</span>, <span class="num">40</span>, <span class="num">5</span>]</span>
+<span class="ln">    sizes.retain { n =&gt; n &lt; <span class="num">10</span> }</span>
+<span class="ln">    std.sys.Stdio.write_out(<span class="str">"$sizes\n"</span>)?</span>
+<span class="ln">}</span></code></pre></figure>
+<figure class="term" aria-label="Output of blood run"><figcaption><span>$ blood run</span></figcaption><pre>[3, 5]</pre></figure>
+<p><strong>To change each value where it is,</strong> write <code>for s in mut scores</code>. That moves nothing, so it is allowed.</p>
+<p><a href="../../chapters/02-lending/">Chapter 2</a> shows what happens in memory, and <a href="../../chapters/06-fixing/">chapter 6</a> has a longer example.</p>
+
+
+</main>
+<nav class="contents" id="contents" aria-label="Course contents"><h2>Contents</h2><ol><li><a href="../../chapters/00-setup/">0. Set up and run</a></li><li><a href="../../chapters/01-values/">1. Values and tests</a></li><li><a href="../../chapters/02-lending/">2. Lending a value</a></li><li><a href="../../chapters/03-shapes/">3. Shapes of data</a></li><li class="rev"><a href="../../reviews/a/">Review A: Chapters 0 to 3</a></li><li><a href="../../chapters/04-giving/">4. Giving a value away</a></li><li><a href="../../chapters/05-views/">5. Looking inside a value</a></li><li><a href="../../chapters/06-fixing/">6. Fixing ownership errors</a></li><li class="rev"><a href="../../reviews/b/">Review B: Chapters 2 to 6</a></li><li><a href="../../chapters/07-failures/">7. When things fail</a></li><li><a href="../../chapters/08-services/">8. Asking for services</a></li><li class="rev"><a href="../../practice/agent/">Practice: Reviewing an agent's changes</a></li><li class="part">Going further</li><li><a href="../../chapters/09-word-counter/">9. Build the word counter</a></li><li class="rev"><a href="../../practice/bill/">Practice: Splitting a bill</a></li><li class="rev"><a href="../../reviews/c/">Review C: The whole course</a></li></ol></nav>
+</div>
+<footer class="foot">
+<p>Blood is made by <a href="https://github.com/anomalyco/blood">the Blood project</a> and published under the MIT license. This is an independent tutorial about it, not an official Blood resource. Its examples were run with Blood 0.0.26.</p>
+<p><a href="https://github.com/anomalyco/blood">Blood on GitHub</a> · <a href="https://blood-lang.org/">blood-lang.org</a> · <a href="https://github.com/Code-in-Blood/Tutorial-in-Blood">Source of this tutorial</a> · <a href="../../accessibility/">Accessibility</a> · Text under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
+</footer>
+</body>
+</html>

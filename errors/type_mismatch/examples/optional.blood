@@ -1,0 +1,16 @@
+namespace hello
+
+fn place(words: Vec<str>, wanted: str) -> Option<u64> {
+    for i in 0..words.len() {
+        if words[i] == wanted {
+            return .Some(i)
+        }
+    }
+    .None
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let words: Vec<str> = ["ink", "pen"]
+    let at: u64 = place(words, "pen")
+    std.sys.Stdio.write_out("$at\n")?
+}

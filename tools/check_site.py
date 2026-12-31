@@ -4,6 +4,7 @@
     python3 tools/check_site.py             local checks only
     python3 tools/check_site.py --external  also request every outside link
 """
+import json
 import re
 import sys
 import urllib.error
@@ -14,7 +15,8 @@ from pathlib import Path
 from urllib.parse import unquote, urldefrag
 
 ROOT = Path(__file__).resolve().parent.parent
-PAGES = sorted([ROOT / "index.html", ROOT / "about/index.html", ROOT / "why/index.html", *ROOT.glob("practice/*/index.html"), *ROOT.glob("chapters/*/index.html"), *ROOT.glob("reviews/*/index.html")])
+# tools/ is not published.
+PAGES = sorted(p for p in ROOT.glob("**/index.html") if p.relative_to(ROOT).parts[0] != "tools")
 VOID = set("area base br col embed hr img input link meta source track wbr path line rect circle polyline polygon use ellipse".split())
 # Hosts that refuse scripts but work in a browser.
 REFUSES_SCRIPTS = ("doi.org",)
@@ -112,6 +114,11 @@ def check(page, pages):
         elif anchor and file in pages and anchor not in pages[file].ids:
             found.append(f"line {line}: {link} has no such anchor")
     text = page.path.read_text()
+    for block in re.findall(r'<script type="application/ld\+json">(.*?)</script>', text):
+        try:
+            json.loads(block)
+        except ValueError as error:
+            found.append(f"structured data cannot be read: {error}")
     if re.search(r"\b(TODO|FIXME|TBD|lorem)\b", text):
         found.append("unfinished text")
     return found

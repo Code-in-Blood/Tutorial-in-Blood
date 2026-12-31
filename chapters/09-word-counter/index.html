@@ -7,26 +7,35 @@
 <meta name="description" content="A guided project in Blood that combines the whole course into a tested command-line program that counts the words in a file.">
 <meta property="og:title" content="Build a word counter in Blood · Tutorial in Blood">
 <meta property="og:description" content="A guided project in Blood that combines the whole course into a tested command-line program that counts the words in a file.">
-<meta property="og:type" content="website">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Tutorial in Blood">
+<meta property="og:image" content="https://code-in-blood.github.io/Tutorial-in-Blood/assets/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Tutorial in Blood: a free course in the Blood programming language for people who know Python">
+<meta name="twitter:card" content="summary_large_image">
 <meta property="og:url" content="https://code-in-blood.github.io/Tutorial-in-Blood/chapters/09-word-counter/">
 <link rel="canonical" href="https://code-in-blood.github.io/Tutorial-in-Blood/chapters/09-word-counter/">
 <link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../../assets/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "TechArticle", "headline": "Build a word counter in Blood · Tutorial in Blood", "url": "https://code-in-blood.github.io/Tutorial-in-Blood/chapters/09-word-counter/", "description": "A guided project in Blood that combines the whole course into a tested command-line program that counts the words in a file.", "inLanguage": "en", "datePublished": "2026-12-28", "dateModified": "2026-12-31", "author": {"@type": "Organization", "name": "Tutorial in Blood contributors", "url": "https://github.com/Code-in-Blood/Tutorial-in-Blood"}, "license": "https://creativecommons.org/licenses/by/4.0/", "isAccessibleForFree": true, "about": {"@type": "ComputerLanguage", "name": "Blood", "url": "https://blood-lang.org/"}, "image": "https://code-in-blood.github.io/Tutorial-in-Blood/assets/share.png", "isPartOf": {"@type": "Course", "@id": "https://code-in-blood.github.io/Tutorial-in-Blood/#course", "name": "Tutorial in Blood", "url": "https://code-in-blood.github.io/Tutorial-in-Blood/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Tutorial in Blood", "item": "https://code-in-blood.github.io/Tutorial-in-Blood/"}, {"@type": "ListItem", "position": 2, "name": "Build the word counter", "item": "https://code-in-blood.github.io/Tutorial-in-Blood/chapters/09-word-counter/"}]}]}</script>
 <script src="../../assets/course.js" defer></script>
 <noscript><style>.why[hidden]{display:block!important}form button{display:none}</style></noscript>
 </head>
 <body>
 <a class="skip" href="#main">Skip to the text</a>
 <header class="top"><a class="name" href="../../">Tutorial in Blood</a>
-<nav aria-label="Site"><a href="#contents">Contents</a><a href="../../why/">Why Blood</a><a href="../../about/">About</a><a href="https://blood-lang.org/">Blood</a></nav></header>
+<nav aria-label="Site"><a href="#contents">Contents</a><a href="../../python/">From Python</a><a href="../../errors/">Errors</a><a href="../../why/">Why Blood</a><a href="../../about/">About</a><a href="https://blood-lang.org/">Blood</a></nav></header>
 <div class="layout">
 <main id="main">
 <p class="kicker">Chapter 9</p><h1>Build the word counter</h1>
 <p class="lede">You have every piece you need. This chapter puts them into one program, and gives you less help with each step.</p>
+<p class="checked">Last checked with Blood 0.0.26. Page updated <time datetime="2026-12-31">31 December 2026</time>.</p>
+<details class="summary"><summary>Summary of this chapter, for looking things up (gives away some answers)</summary><p>A guided project: a command-line program that reads a file and prints its most frequent words. It is split into small functions, each with tests, and only the function that reads the file needs <code>std.sys.Fs</code>. It uses <code>Map</code>, <code>split_whitespace</code>, <code>sort_by</code>, command-line arguments and an exit status.</p></details>
 <p>This chapter is for readers who want to write Blood themselves. If you have skipped the optional exercises so far, do those of chapters 4 to 6 first.</p>
 <div class="recall"><p class="lead">From memory, before you open the answers</p><details><summary>You want a function that is easy to test. What should its signature leave out?</summary><p><code>needs</code>. Then the result depends only on the arguments.</p></details><details><summary><code>for w in words</code> lends you each word. What must you do before a map can keep one?</summary><p>Clone it, or loop with <code>move words</code> if the list isn't needed afterwards.</p></details><details><summary>What do <code>sort</code> and <code>sort_by</code> do to the list they are called on?</summary><p>They change its order. To keep the old order, sort a clone.</p></details><details><summary>Which <code>main</code> ends with a status that says something went wrong?</summary><p>One that returns a <code>u8</code> other than 0, or lets a failure through.</p></details></div>
 <p>The program takes the name of a text file and prints the five most frequent words:</p>
-<figure class="term"><figcaption><span>$ blood run -- harbour.txt</span></figcaption><pre tabindex="0">6 the
+<figure class="term" aria-label="Output of blood run -- harbour.txt"><figcaption><span>$ blood run -- harbour.txt</span></figcaption><pre>6 the
 3 boat
 3 harbour
 3 was
@@ -34,11 +43,11 @@
 <p>It should treat <code>The</code> and <code>the</code> as one word, ignore the punctuation around words, and say something helpful when the file isn't there. Start a new project with <code>blood new counter</code>. <code>blood new</code> puts <code>namespace counter</code> at the top of the file. Leave that line as it is and put your code below it. The listings here say <code>namespace hello</code>.</p>
 <h2 id="a-plan-in-signatures">A plan in signatures</h2>
 <p>Before writing any bodies, decide what each part takes and gives. In Blood a signature says so much that this is most of the design:</p>
-<div class="scroll" tabindex="0" role="region" aria-label="Table"><table><thead><tr><th scope="col">Function</th><th scope="col">Takes</th><th scope="col">Gives</th></tr></thead><tbody><tr><td><code>count_words</code></td><td>the text</td><td>a map from word to count</td></tr><tr><td><code>tidy</code></td><td>one word</td><td>the same word in lower case, without punctuation around it</td></tr><tr><td><code>ranked</code></td><td>the map</td><td>a list of entries, most frequent first</td></tr><tr><td><code>report</code></td><td>the list and how many to show</td><td>the text to print</td></tr><tr><td><code>report_file</code></td><td>a path and how many to show</td><td>the same text, or a failure</td></tr></tbody></table></div>
+<div class="scroll" data-name="Table: A plan in signatures"><table><thead><tr><th scope="col">Function</th><th scope="col">Takes</th><th scope="col">Gives</th></tr></thead><tbody><tr><th scope="row"><code>count_words</code></th><td>the text</td><td>a map from word to count</td></tr><tr><th scope="row"><code>tidy</code></th><td>one word</td><td>the same word in lower case, without punctuation around it</td></tr><tr><th scope="row"><code>ranked</code></th><td>the map</td><td>a list of entries, most frequent first</td></tr><tr><th scope="row"><code>report</code></th><td>the list and how many to show</td><td>the text to print</td></tr><tr><th scope="row"><code>report_file</code></th><td>a path and how many to show</td><td>the same text, or a failure</td></tr></tbody></table></div>
 <form class="quiz" id="q1"><fieldset><legend>Before you start</legend><p>How many of these functions need <code>std.sys.Fs</code>?</p><div class="opt"><label><input type="radio" name="q1" value="0"><span>All of them, since they all work on the contents of a file.</span></label><p class="why" hidden><strong>Not this one.</strong> They work on text. Where it came from is not their concern.</p></div><div class="opt"><label><input type="radio" name="q1" value="1" data-right><span>One, <code>report_file</code>.</span></label><p class="why" hidden><strong>Right.</strong> The others get their input as arguments. They can be tested without a file, pretend or real.</p></div><div class="opt"><label><input type="radio" name="q1" value="2"><span>Two, <code>count_words</code> and <code>report_file</code>.</span></label><p class="why" hidden><strong>Not this one.</strong> <code>count_words</code> takes the text itself, not a path.</p></div><div class="opt"><label><input type="radio" name="q1" value="3"><span>None, because <code>main</code> provides the file system.</span></label><p class="why" hidden><strong>Not this one.</strong> <code>main</code> provides it, but the function that reads has to ask for it.</p></div><button type="submit">Check answer</button><div class="fb" role="status"></div></fieldset></form>
 <h2 id="step-1-count-the-words">Step 1: count the words</h2>
 <p>This step is worked out in full. It starts from <code>tally</code> in chapter 4, with <code>split_views</code> from chapter 5 supplying the words. The second test is there because files have more than one line.</p>
-<figure class="listing"><figcaption><span>main.blood</span><a href="examples/count_bug.blood">whole file</a></figcaption><pre tabindex="0"><code><span class="ln"><span class="kw">namespace</span> hello</span>
+<figure class="listing" aria-label="Program count_bug.blood"><figcaption><span>main.blood</span><a href="examples/count_bug.blood">whole file<span class="vh">, count_bug.blood</span></a></figcaption><pre data-name="Program count_bug.blood"><code><span class="ln"><span class="kw">namespace</span> hello</span>
 <span class="ln"></span>
 <span class="ln"><span class="kw">fn</span> count_words(text: str) -&gt; Map&lt;str, u64&gt; {</span>
 <span class="ln">    <span class="kw">let</span> counts: Map&lt;str, u64&gt; = Map.new()</span>
@@ -62,7 +71,7 @@
 <span class="ln">}</span>
 <span class="ln"></span>
 <span class="ln"><span class="kw">pub</span> <span class="kw">fn</span> main() {}</span></code></pre></figure>
-<figure class="term"><figcaption><span>$ blood test</span></figcaption><pre tabindex="0">query-v2 test scope=workspace
+<figure class="term" aria-label="Output of blood test"><figcaption><span>$ blood test</span></figcaption><pre>query-v2 test scope=workspace
 hello.a new line separates words too (depth 0, Direct) native
   fail cases=1: blood failure: assert failed in hello:hello.a new line separates words too (main.blood:20)
 
@@ -71,7 +80,7 @@ listed=0 picked=2 executed=2 passed=1 failed=1 skipped=0 refused=0</pre></figure
 <p>The assertion compares two <code>Option</code> values, and this time the message doesn't show them. When that happens, print or work out the value yourself.</p>
 <form class="quiz" id="q2"><fieldset><legend>Diagnose</legend><p>For <code>"the cat\nthe dog\n"</code>, what did <code>count_words</code> count?</p><div class="opt"><label><input type="radio" name="q2" value="0"><span><code>the</code> twice, and also two empty words</span></label><p class="why" hidden><strong>Not this one.</strong> There are no two spaces in a row here, so there are no empty pieces.</p></div><div class="opt"><label><input type="radio" name="q2" value="1"><span><code>the</code> once, because the map keeps only the last count</span></label><p class="why" hidden><strong>Not this one.</strong> The first test shows that counts add up.</p></div><div class="opt"><label><input type="radio" name="q2" value="2" data-right><span><code>the</code>, <code>cat\nthe</code> and <code>dog\n</code>, once each</span></label><p class="why" hidden><strong>Right.</strong> The text is cut only at spaces. A line break stays inside the piece, so the second <code>the</code> was never seen as a word.</p></div><div class="opt"><label><input type="radio" name="q2" value="3"><span><code>the</code>, <code>cat</code>, <code>the</code> and <code>dog</code>, with <code>the</code> as two keys</span></label><p class="why" hidden><strong>Not this one.</strong> A map has one entry for each key. Equal text is the same key.</p></div><button type="submit">Check answer</button><div class="fb" role="status"></div></fieldset></form>
 <p><code>std.text.split_whitespace</code> cuts at spaces, tabs and line breaks alike, and leaves out empty pieces. It gives a <code>Vec&lt;str&gt;</code> of owned words, so inside the loop <code>word</code> is a borrowed <code>str</code> and the way to copy it is <code>.clone()</code>:</p>
-<figure class="listing"><figcaption><span>main.blood, part</span><a href="examples/count.blood">whole file</a></figcaption><pre tabindex="0" style="counter-reset:ln 2"><code><span class="ln"><span class="kw">fn</span> count_words(text: str) -&gt; Map&lt;str, u64&gt; {</span>
+<figure class="listing" aria-label="Program count.blood"><figcaption><span>main.blood, part</span><a href="examples/count.blood">whole file<span class="vh">, count.blood</span></a></figcaption><pre data-name="Program count.blood" style="counter-reset:ln 2"><code><span class="ln"><span class="kw">fn</span> count_words(text: str) -&gt; Map&lt;str, u64&gt; {</span>
 <span class="ln">    <span class="kw">let</span> counts: Map&lt;str, u64&gt; = Map.new()</span>
 <span class="ln">    <span class="kw">for</span> word <span class="kw">in</span> std.text.split_whitespace(text) {</span>
 <span class="ln">        <span class="kw">let</span> so_far = counts.lookup(word) ?? <span class="num">0</span></span>
@@ -79,10 +88,10 @@ listed=0 picked=2 executed=2 passed=1 failed=1 skipped=0 refused=0</pre></figure
 <span class="ln">    }</span>
 <span class="ln">    counts</span>
 <span class="ln">}</span></code></pre></figure>
-<figure class="term"><figcaption><span>$ blood test</span></figcaption><pre tabindex="0">ok listed=0 picked=2 executed=2 passed=2 failed=0 skipped=0 refused=0</pre></figure>
+<figure class="term" aria-label="Output of blood test"><figcaption><span>$ blood test</span></figcaption><pre>ok listed=0 picked=2 executed=2 passed=2 failed=0 skipped=0 refused=0</pre></figure>
 <h2 id="step-2-tidy-each-word">Step 2: tidy each word</h2>
 <p>Two functions from <code>std.text</code> do most of the work: <code>word.lower()</code>, and <code>std.text.trim_matches(word, ".,;")</code>, which removes any of the listed characters from both ends. Here is the frame, with the tests:</p>
-<figure class="listing"><figcaption><span>main.blood</span></figcaption><pre tabindex="0"><code><span class="ln"><span class="kw">fn</span> tidy(word: str) -&gt; str {</span>
+<figure class="listing" aria-label="Program fragment"><figcaption><span>main.blood</span></figcaption><pre data-name="Program fragment"><code><span class="ln"><span class="kw">fn</span> tidy(word: str) -&gt; str {</span>
 <span class="ln">    <span class="com">// lower case first, then trim . , ; : ! ? ( ) " '</span></span>
 <span class="ln">}</span>
 <span class="ln"></span>
@@ -94,7 +103,7 @@ listed=0 picked=2 executed=2 passed=1 failed=1 skipped=0 refused=0</pre></figure
 <p>Inside text, a double quote is written <code>\"</code>.</p>
 <p>After that, use <code>tidy</code> in <code>count_words</code>. The last assertion shows why that takes more than one changed line. Add a test for <code>count_words</code> with a text that contains <code>...</code> on its own.</p>
 <details class="hint"><summary>Hint</summary><p><code>tidy("...")</code> is empty, and an empty word should not be counted. The body of the loop needs an <code>if</code>.</p></details>
-<details class="solution"><summary>One solution</summary><figure class="listing"><figcaption><span>main.blood, part</span><a href="examples/word_counter.blood">whole file</a></figcaption><pre tabindex="0" style="counter-reset:ln 7"><code><span class="ln"><span class="kw">fn</span> tidy(word: str) -&gt; str {</span>
+<details class="solution"><summary>One solution</summary><figure class="listing" aria-label="Program word_counter.blood"><figcaption><span>main.blood, part</span><a href="examples/word_counter.blood">whole file<span class="vh">, word_counter.blood</span></a></figcaption><pre data-name="Program word_counter.blood" style="counter-reset:ln 7"><code><span class="ln"><span class="kw">fn</span> tidy(word: str) -&gt; str {</span>
 <span class="ln">    std.text.trim_matches(word.lower(), <span class="str">".,;:!?()\"'"</span>)</span>
 <span class="ln">}</span>
 <span class="ln"></span>
@@ -115,7 +124,7 @@ listed=0 picked=2 executed=2 passed=1 failed=1 skipped=0 refused=0</pre></figure
 <p>Words with equal counts need a rule too, or the order would depend on where they first stood in the text. Use alphabetical order. For text, <code>a.word.cmp(b.word)</code> puts the earlier word first.</p>
 <details class="hint"><summary>Hint 1</summary><p>The keys you loop over are borrowed from the map, and an <code>Entry</code> owns its word.</p></details>
 <details class="hint"><summary>Hint 2</summary><p>The result of the closure can come from an <code>if</code>: when the counts are equal, compare the words, otherwise compare the counts.</p></details>
-<details class="solution"><summary>One solution</summary><figure class="listing"><figcaption><span>main.blood, part</span><a href="examples/word_counter.blood">whole file</a></figcaption><pre tabindex="0" style="counter-reset:ln 23"><code><span class="ln"><span class="kw">fn</span> ranked(counts: Map&lt;str, u64&gt;) -&gt; Vec&lt;Entry&gt; {</span>
+<details class="solution"><summary>One solution</summary><figure class="listing" aria-label="Program word_counter.blood"><figcaption><span>main.blood, part</span><a href="examples/word_counter.blood">whole file<span class="vh">, word_counter.blood</span></a></figcaption><pre data-name="Program word_counter.blood" style="counter-reset:ln 23"><code><span class="ln"><span class="kw">fn</span> ranked(counts: Map&lt;str, u64&gt;) -&gt; Vec&lt;Entry&gt; {</span>
 <span class="ln">    <span class="kw">let</span> entries: Vec&lt;Entry&gt; = []</span>
 <span class="ln">    <span class="kw">for</span> word <span class="kw">in</span> counts.keys_view() {</span>
 <span class="ln">        entries.push(Entry { word: word.clone(), count: counts.lookup(word) ?? <span class="num">0</span> })</span>
@@ -129,14 +138,14 @@ listed=0 picked=2 executed=2 passed=1 failed=1 skipped=0 refused=0</pre></figure
 <h2 id="step-4-write-the-report">Step 4: write the report</h2>
 <p><code>report(entries: Vec&lt;Entry&gt;, most: u64) -&gt; str</code> gives one line for each entry, such as <code>6 the</code>, and at most <code>most</code> lines. Decide what should happen when there are fewer entries than that, and when there are none, and write those tests first.</p>
 <details class="hint"><summary>Hint</summary><p><code>entries[i]</code> traps past the end. How far may <code>i</code> go?</p></details>
-<details class="solution"><summary>One solution</summary><figure class="listing"><figcaption><span>main.blood, part</span><a href="examples/word_counter.blood">whole file</a></figcaption><pre tabindex="0" style="counter-reset:ln 34"><code><span class="ln"><span class="kw">fn</span> report(entries: Vec&lt;Entry&gt;, most: u64) -&gt; str {</span>
+<details class="solution"><summary>One solution</summary><figure class="listing" aria-label="Program word_counter.blood"><figcaption><span>main.blood, part</span><a href="examples/word_counter.blood">whole file<span class="vh">, word_counter.blood</span></a></figcaption><pre data-name="Program word_counter.blood" style="counter-reset:ln 34"><code><span class="ln"><span class="kw">fn</span> report(entries: Vec&lt;Entry&gt;, most: u64) -&gt; str {</span>
 <span class="ln">    <span class="kw">let</span> text: str = <span class="str">""</span></span>
 <span class="ln">    <span class="kw">for</span> i <span class="kw">in</span> <span class="num">0..</span>std.num.min(most, entries.len()) {</span>
 <span class="ln">        text.push(<span class="str">"${entries[i].count} ${entries[i].word}\n"</span>)</span>
 <span class="ln">    }</span>
 <span class="ln">    text</span>
 <span class="ln">}</span></code></pre></figure>
-<figure class="listing"><figcaption><span>main.blood, the test</span><a href="examples/word_counter.blood">whole file</a></figcaption><pre tabindex="0" style="counter-reset:ln 61"><code><span class="ln"><span class="kw">test</span> <span class="str">"most frequent first, ties in alphabetical order"</span> {</span>
+<figure class="listing" aria-label="Program word_counter.blood"><figcaption><span>main.blood, the test</span><a href="examples/word_counter.blood">whole file<span class="vh">, word_counter.blood</span></a></figcaption><pre data-name="Program word_counter.blood" style="counter-reset:ln 61"><code><span class="ln"><span class="kw">test</span> <span class="str">"most frequent first, ties in alphabetical order"</span> {</span>
 <span class="ln">    <span class="kw">let</span> entries = ranked(count_words(<span class="str">"b a c b"</span>))</span>
 <span class="ln">    <span class="kw">assert</span> report(entries, <span class="num">10</span>) == <span class="str">"2 b\n1 a\n1 c\n"</span></span>
 <span class="ln">    <span class="kw">assert</span> report(entries, <span class="num">1</span>) == <span class="str">"2 b\n"</span></span>
@@ -145,11 +154,11 @@ listed=0 picked=2 executed=2 passed=1 failed=1 skipped=0 refused=0</pre></figure
 <h2 id="step-5-read-the-file">Step 5: read the file</h2>
 <p><code>report_file(path: str, most: u64) -&gt; str</code> reads the file and passes the text through the other functions. Test it with a pretend file system.</p>
 <p>No hint for this one. If you get stuck, look at <code>total_in</code> in chapter 8.</p>
-<details class="solution"><summary>One solution</summary><figure class="listing"><figcaption><span>main.blood, part</span><a href="examples/word_counter.blood">whole file</a></figcaption><pre tabindex="0" style="counter-reset:ln 42"><code><span class="ln"><span class="kw">fn</span> report_file(path: str, most: u64) -&gt; str <span class="kw">needs</span> { std.sys.Fs } <span class="kw">fails</span> { std.sys.IoError, std.Malformed } {</span>
+<details class="solution"><summary>One solution</summary><figure class="listing" aria-label="Program word_counter.blood"><figcaption><span>main.blood, part</span><a href="examples/word_counter.blood">whole file<span class="vh">, word_counter.blood</span></a></figcaption><pre data-name="Program word_counter.blood" style="counter-reset:ln 42"><code><span class="ln"><span class="kw">fn</span> report_file(path: str, most: u64) -&gt; str <span class="kw">needs</span> { std.sys.Fs } <span class="kw">fails</span> { std.sys.IoError, std.Malformed } {</span>
 <span class="ln">    <span class="kw">let</span> text = std.sys.Fs.read_text(path)?</span>
 <span class="ln">    report(ranked(count_words(text)), most)</span>
 <span class="ln">}</span></code></pre></figure>
-<figure class="listing"><figcaption><span>main.blood, the test</span><a href="examples/word_counter.blood">whole file</a></figcaption><pre tabindex="0" style="counter-reset:ln 68"><code><span class="ln"><span class="kw">test</span> <span class="str">"reads the file it is given"</span> {</span>
+<figure class="listing" aria-label="Program word_counter.blood"><figcaption><span>main.blood, the test</span><a href="examples/word_counter.blood">whole file<span class="vh">, word_counter.blood</span></a></figcaption><pre data-name="Program word_counter.blood" style="counter-reset:ln 68"><code><span class="ln"><span class="kw">test</span> <span class="str">"reads the file it is given"</span> {</span>
 <span class="ln">    <span class="kw">provide</span> { std.sys.MemFs } {</span>
 <span class="ln">        std.sys.write_text(<span class="str">"in.txt"</span>, <span class="str">"one two two\n"</span>)?</span>
 <span class="ln">        <span class="kw">assert</span> report_file(<span class="str">"in.txt"</span>, <span class="num">5</span>)? == <span class="str">"2 two\n1 one\n"</span></span>
@@ -160,7 +169,7 @@ listed=0 picked=2 executed=2 passed=1 failed=1 skipped=0 refused=0</pre></figure
 <p>An arm of a <code>catch</code> can be a block that returns from <code>main</code>. <code>std.sys.IoError</code> has two fields worth showing, <code>path</code> and <code>kind</code>.</p>
 <details class="hint"><summary>Hint 1</summary><p>The outline is <code>let text = try { report_file(args[0], 5)? } catch { ... }</code>, followed by one <code>write_out</code>. Which two errors can <code>report_file</code> give?</p></details>
 <details class="hint"><summary>Hint 2</summary><p>An arm looks like this: <code>std.sys.IoError { path, kind } =&gt; { ... }</code>. Print to the error output with <code>eprintln</code>, then <code>return 1</code>.</p></details>
-<details class="solution"><summary>One solution</summary><figure class="listing"><figcaption><span>main.blood, part</span><a href="examples/word_counter.blood">whole file</a></figcaption><pre tabindex="0" style="counter-reset:ln 75"><code><span class="ln"><span class="kw">pub</span> <span class="kw">fn</span> main() -&gt; u8 <span class="kw">fails</span> { std.sys.IoError } {</span>
+<details class="solution"><summary>One solution</summary><figure class="listing" aria-label="Program word_counter.blood"><figcaption><span>main.blood, part</span><a href="examples/word_counter.blood">whole file<span class="vh">, word_counter.blood</span></a></figcaption><pre data-name="Program word_counter.blood" style="counter-reset:ln 75"><code><span class="ln"><span class="kw">pub</span> <span class="kw">fn</span> main() -&gt; u8 <span class="kw">fails</span> { std.sys.IoError } {</span>
 <span class="ln">    <span class="kw">provide</span> { std.sys.Host } {</span>
 <span class="ln">        <span class="kw">let</span> args = std.os.args()</span>
 <span class="ln">        <span class="kw">if</span> args.is_empty() {</span>
@@ -184,9 +193,9 @@ listed=0 picked=2 executed=2 passed=1 failed=1 skipped=0 refused=0</pre></figure
 <span class="ln">    }</span>
 <span class="ln">}</span></code></pre></figure></details>
 <p>Try it on a file of your own, then on a name that doesn't exist, then with no name:</p>
-<figure class="term"><figcaption><span>$ blood run -- nowhere.txt</span></figcaption><pre tabindex="0">cannot read nowhere.txt: No such file or directory</pre></figure>
-<figure class="term"><figcaption><span>$ blood run</span></figcaption><pre tabindex="0">usage: hello FILE</pre></figure>
-<details class="solution"><summary>The whole program</summary><figure class="listing"><figcaption><span>main.blood</span><a href="examples/word_counter.blood">whole file</a></figcaption><pre tabindex="0"><code><span class="ln"><span class="kw">namespace</span> hello</span>
+<figure class="term" aria-label="Output of blood run -- nowhere.txt"><figcaption><span>$ blood run -- nowhere.txt</span></figcaption><pre>cannot read nowhere.txt: No such file or directory</pre></figure>
+<figure class="term" aria-label="Output of blood run"><figcaption><span>$ blood run</span></figcaption><pre>usage: hello FILE</pre></figure>
+<details class="solution"><summary>The whole program</summary><figure class="listing" aria-label="Program word_counter.blood"><figcaption><span>main.blood</span><a href="examples/word_counter.blood">whole file<span class="vh">, word_counter.blood</span></a></figcaption><pre data-name="Program word_counter.blood"><code><span class="ln"><span class="kw">namespace</span> hello</span>
 <span class="ln"></span>
 <span class="ln"><span class="kw">struct</span> Entry {</span>
 <span class="ln">    word: str</span>
@@ -294,13 +303,14 @@ listed=0 picked=2 executed=2 passed=1 failed=1 skipped=0 refused=0</pre></figure
 <p>After that, go to the source. The <a href="https://github.com/anomalyco/blood">Blood repository</a> has <a href="https://github.com/anomalyco/blood/blob/v0.0.26/docs/guide/README.md">guides</a>, <a href="https://github.com/anomalyco/blood/tree/v0.0.26/examples">examples</a> and the standard library itself, which is written in Blood. <code>blood guide ownership</code> states the rules of chapters 2 to 6 in one page, and you should now be able to read it. Concurrency, generics and building for the web are covered there and not in this course.</p>
 <p>Blood is made by a small project at an early stage. If this course was useful to you, <a href="https://github.com/anomalyco/blood">their repository</a> is the place to follow the language, report a problem or leave a star.</p>
 <p>A second program, <a href="../../practice/bill/">splitting a bill</a>, adds rules for arguments and tests that make up their own input. <a href="../../reviews/c/">Review C</a> covers the whole course. Give it a few days.</p>
+
 <nav class="pager" aria-label="Previous and next"><a rel="prev" class="prev" href="../../practice/agent/"><span>Previous</span> Practice: Reviewing an agent's changes</a><a rel="next" class="next" href="../../practice/bill/"><span>Next</span> Practice: Splitting a bill</a></nav>
 </main>
 <nav class="contents" id="contents" aria-label="Course contents"><h2>Contents</h2><ol><li><a href="../../chapters/00-setup/">0. Set up and run</a></li><li><a href="../../chapters/01-values/">1. Values and tests</a></li><li><a href="../../chapters/02-lending/">2. Lending a value</a></li><li><a href="../../chapters/03-shapes/">3. Shapes of data</a></li><li class="rev"><a href="../../reviews/a/">Review A: Chapters 0 to 3</a></li><li><a href="../../chapters/04-giving/">4. Giving a value away</a></li><li><a href="../../chapters/05-views/">5. Looking inside a value</a></li><li><a href="../../chapters/06-fixing/">6. Fixing ownership errors</a></li><li class="rev"><a href="../../reviews/b/">Review B: Chapters 2 to 6</a></li><li><a href="../../chapters/07-failures/">7. When things fail</a></li><li><a href="../../chapters/08-services/">8. Asking for services</a></li><li class="rev"><a href="../../practice/agent/">Practice: Reviewing an agent's changes</a></li><li class="part">Going further</li><li><a href="../../chapters/09-word-counter/" aria-current="page">9. Build the word counter</a><ol><li><a href="#a-plan-in-signatures">A plan in signatures</a></li><li><a href="#step-1-count-the-words">Step 1: count the words</a></li><li><a href="#step-2-tidy-each-word">Step 2: tidy each word</a></li><li><a href="#step-3-put-them-in-order">Step 3: put them in order</a></li><li><a href="#step-4-write-the-report">Step 4: write the report</a></li><li><a href="#step-5-read-the-file">Step 5: read the file</a></li><li><a href="#step-6-main">Step 6: main</a></li><li><a href="#read-it-once-more">Read it once more</a></li><li><a href="#where-to-go-from-here">Where to go from here</a></li></ol></li><li class="rev"><a href="../../practice/bill/">Practice: Splitting a bill</a></li><li class="rev"><a href="../../reviews/c/">Review C: The whole course</a></li></ol></nav>
 </div>
 <footer class="foot">
 <p>Blood is made by <a href="https://github.com/anomalyco/blood">the Blood project</a> and published under the MIT license. This is an independent tutorial about it, not an official Blood resource. Its examples were run with Blood 0.0.26.</p>
-<p><a href="https://github.com/anomalyco/blood">Blood on GitHub</a> · <a href="https://blood-lang.org/">blood-lang.org</a> · <a href="https://github.com/Code-in-Blood/Tutorial-in-Blood">Source of this tutorial</a> · Text under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
+<p><a href="https://github.com/anomalyco/blood">Blood on GitHub</a> · <a href="https://blood-lang.org/">blood-lang.org</a> · <a href="https://github.com/Code-in-Blood/Tutorial-in-Blood">Source of this tutorial</a> · <a href="../../accessibility/">Accessibility</a> · Text under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
 </footer>
 </body>
 </html>

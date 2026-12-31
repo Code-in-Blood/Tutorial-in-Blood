@@ -1,0 +1,4 @@
+[load] rejected unbound_name: label is not bound; did you mean std.test.TrapKind.label or std.testing.TrapKind.label?; `$label` in a string interpolates `label`: write `$$` for a literal `$` (main.blood) at main.blood:8:30
+ --> main.blood:8:30
+  |
+8 |     std.sys.Stdio.write_out("$label\n")?

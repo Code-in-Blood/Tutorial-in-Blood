@@ -3,6 +3,8 @@ title: Splitting a bill
 search: Property tests and requires in Blood: splitting a bill
 description: A small tested Blood program that splits a bill, with requires rules, tests on random input and limits on what a package may use.
 lede: A second complete program, shorter than the word counter. It brings three new things: rules for arguments, tests that make up their own input, and a list of what the program may touch.
+published: 2026-12-29
+updated: 2026-12-31
 ---
 {recall From memory, before you open the answers}
 What does `7 % 3` give, and what does `7 / 3` give when both are `u64`? || 1 and 2. Division of whole numbers drops the rest.

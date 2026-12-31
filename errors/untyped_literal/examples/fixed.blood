@@ -1,0 +1,7 @@
+namespace hello
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let count: u64 = 0
+    let limit = 10u64
+    std.sys.Stdio.write_out("$count of $limit\n")?
+}

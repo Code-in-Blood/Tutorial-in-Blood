@@ -35,8 +35,10 @@ def arrow(x1, y1, x2, y2, kind="own"):
 
 
 def panel(title, height, *parts, desc):
-    return (f'<svg viewBox="0 0 {W} {height}" role="img" aria-label="{html.escape(title + ". " + desc)}">'
-            + text(14, 24, title, "b") + "".join(parts) + "</svg>")
+    """One drawing, its title, and the words that say the same as the drawing."""
+    drawing = (f'<svg viewBox="0 0 {W} {height}" role="img" aria-label="Drawing: {html.escape(title)}">'
+               + text(14, 24, title, "b") + "".join(parts) + "</svg>")
+    return drawing, title, desc
 
 
 def timeline(title, lines, spans, desc, bad=None):
@@ -142,4 +144,5 @@ FIGURES = {f.__name__: f for f in (lending, growing, two_names, double_free, vie
 
 
 def draw(which):
-    return "".join(FIGURES[which.strip()]())
+    """The panels of a figure, as (drawing, title, description)."""
+    return FIGURES[which.strip()]()

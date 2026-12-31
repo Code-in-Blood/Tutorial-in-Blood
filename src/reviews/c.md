@@ -3,6 +3,8 @@ title: The whole course
 search: Blood exercises: the whole course
 description: Mixed practice on everything in the Blood course, with failures, services, ownership and tests in one larger exercise.
 lede: The last review. The final exercise is about as large as the word counter, and comes without a plan.
+published: 2026-12-28
+updated: 2026-12-31
 ---
 {recall From memory, before you open the answers}
 What does each part of this signature tell you? `fn save(path: str, mut log: Vec<str>) needs { std.sys.Fs } fails { std.sys.IoError }` || It reads `path`, may change `log`, uses the file system, can fail with an input or output error, and gives nothing back.
