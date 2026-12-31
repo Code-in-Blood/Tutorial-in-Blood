@@ -1,0 +1,21 @@
+namespace hello
+
+struct Item {
+    name: str
+    cents: u64
+}
+
+/// Takes the discount, in cents, off every item. No price goes below 0.
+fn discount(basket: Vec<Item>, cents: u64) {
+    let items = basket.clone()
+    for item in mut items {
+        item.cents = if item.cents > cents { item.cents - cents } else { 0 }
+    }
+}
+
+test "every price goes down, and none below 0" {
+    let basket: Vec<Item> = [Item { name: "tea", cents: 450 }, Item { name: "salt", cents: 90 }]
+    discount(basket, 100)
+    assert basket[0].cents == 350
+    assert basket[1].cents == 0
+}

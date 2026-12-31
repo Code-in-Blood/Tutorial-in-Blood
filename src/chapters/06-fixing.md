@@ -122,6 +122,20 @@ A clone is right when you really do want a second, independent value. Here the r
 - Replace it with `mut`, so that no one else can use the list meanwhile. || Every caller would then see `mut` and expect a change that never comes.
 {/quiz}
 
+## What the linter notices
+
+`blood lint` looks for code that is allowed but probably not meant. It knows some needless clones. In this program, `letters` only reads the names, and the call gives it a copy:
+
+{code letters @fn letters..main}
+
+{output letters_lint}
+
+It is worth running after every repair. Now try it on `clone_silences`, where the clone lost the bonus:
+
+{output clone_silences_lint}
+
+The linter can see that a copy is never needed. It can't see that you wanted the other list to change. That stays your job, and it is why the fourth question is there.
+
 ## Three to repair
 
 Work through the four questions before you open an answer. For each program, also say whether it was unsafe or only refused.
@@ -177,7 +191,7 @@ If you clone only `emma`, because that is the one the message names, the next ch
 {/solution}
 {/try}
 
-{try Write it: a podium}
+{deeper Write it: a podium}
 Write two functions. `add_entry` puts a name and a score at the end of a list of entries. `podium` gives the names of the three best, in order, as a `Vec<str>` that the caller can keep. The list must stay in the order people entered. Decide on each parameter before you write a body.
 
 {hint Hint 1}
@@ -191,7 +205,7 @@ Which of the two functions keeps something it is given? Which one changes the li
 
 There are two clones here. The first keeps the order of entry, and the second lets the names outlive `sorted`. `Entry { name, score }` is short for `Entry { name: name, score: score }`.
 {/solution}
-{/try}
+{/deeper}
 
 ## What acceptance does not prove
 

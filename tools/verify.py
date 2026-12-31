@@ -12,6 +12,7 @@ Each examples/manifest.txt line is: NAME MODE [expected-code] [args=a,b] [files=
     run       builds, runs and exits 0          test      every test passes
     trap      stops while running with CODE     testfail  at least one test fails
     refuse    blood check refuses it with CODE  check     blood check accepts it
+    lint      blood lint mentions CODE, or finds nothing if there is no CODE
 
 The compiler must be exactly VERSION. Set BLOOD to use one that is not on PATH.
 """
@@ -62,6 +63,9 @@ def run_example(job):
             ok = checked
         elif not checked:
             ok = False
+        elif mode == "lint":
+            status, out = blood(project, "lint")
+            ok = f"lint[{code}]" in out if code else out == "ok: 0 lint findings\n"
         elif mode in ("run", "trap"):
             args = opts.get("args", "")
             status, out = blood(project, "run", *(["--", *args.split(",")] if args else []))

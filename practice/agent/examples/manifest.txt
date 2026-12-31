@@ -1,0 +1,23 @@
+shortcuts run
+shortcuts_lint lint needless_clone of=shortcuts
+cheapest run
+cheapest_test test of=cheapest
+cheapest_lint lint of=cheapest
+discount run
+discount_test test of=discount
+discount_lint lint of=discount
+discount_caught testfail assert
+discount_fixed test
+total run
+total_test test of=total
+total_lint lint of=total
+takings run
+takings_test test of=takings
+takings_lint lint of=takings
+load run files=monday.txt
+load_test test of=load
+load_lint lint of=load
+change run
+change_lint lint of=change
+change_fixed run
+change_fixed_test test of=change_fixed

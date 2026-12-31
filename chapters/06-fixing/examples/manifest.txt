@@ -14,3 +14,6 @@ case_b_fixed run
 case_c refuse live_view
 case_c_fixed run
 podium test
+letters run
+letters_lint lint needless_clone of=letters
+clone_silences_lint lint of=clone_silences

@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reviewing AI-written code in Blood: six changes to judge · Tutorial in Blood</title>
+<meta name="description" content="How to review Blood code written by an AI agent: four questions, what blood lint finds and misses, and six changes to accept or refuse.">
+<meta property="og:title" content="Reviewing AI-written code in Blood: six changes to judge · Tutorial in Blood">
+<meta property="og:description" content="How to review Blood code written by an AI agent: four questions, what blood lint finds and misses, and six changes to accept or refuse.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://code-in-blood.github.io/Tutorial-in-Blood/practice/agent/">
+<link rel="canonical" href="https://code-in-blood.github.io/Tutorial-in-Blood/practice/agent/">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+<script src="../../assets/course.js" defer></script>
+<noscript><style>.why[hidden]{display:block!important}form button{display:none}</style></noscript>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top"><a class="name" href="../../">Tutorial in Blood</a>
+<nav aria-label="Site"><a href="#contents">Contents</a><a href="../../why/">Why Blood</a><a href="../../about/">About</a><a href="https://blood-lang.org/">Blood</a></nav></header>
+<div class="layout">
+<main id="main">
+<p class="kicker">Practice</p><h1>Reviewing an agent's changes</h1>
+<p class="lede">An agent has written the code. It compiles and its tests pass. This page is about what is left for you to decide.</p>
+<div class="recall"><p class="lead">From memory, before you open the answers</p><details><summary>A signature says <code>mut log: Vec&lt;str&gt;, move note: str</code>. What does the caller still have after the call?</summary><p><code>log</code>, possibly changed. <code>note</code> was given away, even if the call doesn't say <code>move</code>.</p></details><details><summary>What does <code>?</code> do with a failure, and what does <code>?? 0</code> do with it?</summary><p><code>?</code> passes it to the caller, and the signature has to list it. <code>?? 0</code> puts a 0 in its place, and nobody hears of the failure.</p></details><details><summary>Why should a calculation have no <code>needs</code>?</summary><p>Its result then depends only on its arguments, and a test can call it without providing anything.</p></details><details><summary>When is a clone right?</summary><p>When you want a second value that is independent of the first.</p></details></div>
+<p>An agent gets the compiler's messages and tries until they stop. That makes "it compiles" a weak argument for accepting its work. The compiler has checked how values are shared and that no failure is forgotten. Whether the program does what you asked for is something it can't know.</p>
+<h2 id="four-questions-for-code-that-compiles">Four questions for code that compiles</h2>
+<p>In <a href="../../chapters/06-fixing/">chapter 6</a> you had four questions for a program that was refused. These are for one that was accepted. The first three are about the signature, so you can ask them before you read the body.</p>
+<ol><li><strong>Who owns each value afterwards?</strong> <code>move</code> on a parameter means that the caller gives the value up. Read this from the signature and not from the call, because a call may leave <code>move</code> out.</li><li><strong>What may it change?</strong> Whatever has <code>mut</code>, and nothing else.</li><li><strong>What can go wrong, and what does it touch?</strong> <code>fails</code> and <code>needs</code> say so. Ask whether each entry belongs to the job.</li><li><strong>Does it do what was asked?</strong> This one needs the body and the tests. It is the last question of chapter 6 again: what did you want to happen?</li></ol>
+<p>Whether a view outlives the value it looks at is not on the list. <code>blood check</code> refuses the cases it recognises. It is not perfect, as chapter 6 says at the end, but you don't have to search every change for them.</p>
+<h2 id="let-the-linter-go-first">Let the linter go first</h2>
+<p><code>blood lint</code> reports code that is allowed but probably not meant. This program asks for a service and a failure it doesn't use, and copies a list to read it:</p>
+<figure class="listing"><figcaption><span>main.blood</span><a href="examples/shortcuts.blood">whole file</a></figcaption><pre tabindex="0"><code><span class="ln"><span class="kw">namespace</span> hello</span>
+<span class="ln"></span>
+<span class="ln"><span class="kw">fn</span> letters(names: Vec&lt;str&gt;) -&gt; u64</span>
+<span class="ln">    <span class="kw">needs</span> { std.sys.Stdio }</span>
+<span class="ln">    <span class="kw">fails</span> { std.sys.IoError } {</span>
+<span class="ln">    <span class="kw">let</span> n: u64 = <span class="num">0</span></span>
+<span class="ln">    <span class="kw">for</span> name <span class="kw">in</span> names {</span>
+<span class="ln">        n += name.len()</span>
+<span class="ln">    }</span>
+<span class="ln">    n</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln"><span class="kw">pub</span> <span class="kw">fn</span> main() <span class="kw">needs</span> { std.sys.Stdio } <span class="kw">fails</span> { std.sys.IoError } {</span>
+<span class="ln">    <span class="kw">let</span> names: Vec&lt;str&gt; = [<span class="str">"Ada"</span>, <span class="str">"Grace"</span>]</span>
+<span class="ln">    <span class="kw">let</span> n = letters(names.clone())?</span>
+<span class="ln">    std.sys.Stdio.write_out(<span class="str">"$n letters in ${names.len()} names\n"</span>)?</span>
+<span class="ln">}</span></code></pre></figure>
+<figure class="term"><figcaption><span>$ blood lint</span></figcaption><pre tabindex="0">main.blood:3:1: advice lint[unused_needs] (hello.letters): `needs { std.sys.Stdio }` is never used: no service op, call, closure or layer in `hello.letters` reaches it | fix: drop `std.sys.Stdio` from the `needs` row so callers stop providing it, or allow `unused_needs` in blood-lint.json
+main.blood:3:1: advice lint[unused_fails] (hello.letters): `fails { std.sys.IoError }` is never raised: nothing in `hello.letters` fails with or propagates it | fix: drop `std.sys.IoError` from the `fails` row, or allow `unused_fails` in blood-lint.json
+main.blood:15:21: advice lint[needless_clone] (hello.main): copy of `std.Vec` passed to a read-borrow parameter | fix: remove the copy: the parameter already borrows it</pre></figure>
+<p>Everything after <code>fix:</code> is right here. But the linter looks at how the code is written, and not at what you wanted. This is what we found when we tried common shortcuts with Blood 0.0.26:</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Table"><table><thead><tr><th scope="col">Shortcut</th><th scope="col">What it does</th><th scope="col"><code>blood lint</code></th></tr></thead><tbody><tr><td><code>.clone()</code> for a function that only reads</td><td>Copies for nothing</td><td>Reports it</td></tr><tr><td>A service or failure that is listed and never used</td><td>Every caller has to list it as well, or deal with it</td><td>Reports it</td></tr><tr><td><code>.clone()</code>, then changing the copy</td><td>The change is lost</td><td>Says nothing</td></tr><tr><td><code>mut</code> on a parameter that is only read</td><td>Callers must write <code>mut</code> and expect a change</td><td>Says nothing</td></tr><tr><td><code>move</code> on a parameter that is only read</td><td>The caller loses the value, or clones it first</td><td>Says nothing</td></tr><tr><td><code>?? 0</code> where the failure mattered</td><td>Bad input becomes a believable number</td><td>Says nothing</td></tr></tbody></table></div>
+<p>The lower four are yours to find.</p>
+<h2 id="six-changes">Six changes</h2>
+<p>They belong to a small shop program with this type:</p>
+<figure class="listing"><figcaption><span>main.blood, part</span><a href="examples/total.blood">whole file</a></figcaption><pre tabindex="0" style="counter-reset:ln 2"><code><span class="ln"><span class="kw">struct</span> Item {</span>
+<span class="ln">    name: str</span>
+<span class="ln">    cents: u64</span>
+<span class="ln">}</span></code></pre></figure>
+<p>We wrote these changes for practice. No agent produced them, and we don't know how often agents do such things in Blood. All six pass <code>blood check</code>, their own tests and <code>blood lint</code> without a word. Some are fine and some are not. Decide before you look at the answers, and say to yourself why.</p>
+<form class="quiz" id="q1"><fieldset><legend>Change 1</legend><p>You asked for the total of a basket.</p>
+<figure class="listing"><figcaption><span>main.blood, part</span><a href="examples/total.blood">whole file</a></figcaption><pre tabindex="0" style="counter-reset:ln 7"><code><span class="ln"><span class="kw">fn</span> total(<span class="kw">mut</span> basket: Vec&lt;Item&gt;) -&gt; u64 {</span>
+<span class="ln">    <span class="kw">let</span> sum: u64 = <span class="num">0</span></span>
+<span class="ln">    <span class="kw">for</span> item <span class="kw">in</span> basket {</span>
+<span class="ln">        sum += item.cents</span>
+<span class="ln">    }</span>
+<span class="ln">    sum</span>
+<span class="ln">}</span></code></pre></figure>
+<figure class="listing"><figcaption><span>main.blood, part</span><a href="examples/total.blood">whole file</a></figcaption><pre tabindex="0" style="counter-reset:ln 20"><code><span class="ln"><span class="kw">test</span> <span class="str">"adds up the prices"</span> {</span>
+<span class="ln">    <span class="kw">let</span> basket: Vec&lt;Item&gt; = [Item { name: <span class="str">"tea"</span>, cents: <span class="num">450</span> }, Item { name: <span class="str">"salt"</span>, cents: <span class="num">90</span> }]</span>
+<span class="ln">    <span class="kw">assert</span> total(<span class="kw">mut</span> basket) == <span class="num">540</span></span>
+<span class="ln">}</span></code></pre></figure><div class="opt"><label><input type="radio" name="q1" value="0"><span>Accept it. The total is right and tested.</span></label><p class="why" hidden><strong>Not this one.</strong> It is right today. But <code>mut</code> tells every caller that the basket may change, and allows a later version to change it without anyone noticing.</p></div><div class="opt"><label><input type="radio" name="q1" value="1" data-right><span>Ask for <code>mut</code> to be taken out.</span></label><p class="why" hidden><strong>Right.</strong> The function only reads. With <code>basket: Vec&lt;Item&gt;</code>, the compiler guarantees that it stays that way, and the call becomes <code>total(basket)</code>.</p></div><div class="opt"><label><input type="radio" name="q1" value="2"><span>Ask for <code>move basket</code>, so that nobody else can change it meanwhile.</span></label><p class="why" hidden><strong>Not this one.</strong> Then the caller would lose the basket because it was added up.</p></div><div class="opt"><label><input type="radio" name="q1" value="3"><span>Ask for a clone in the first line, to protect the caller's basket.</span></label><p class="why" hidden><strong>Not this one.</strong> Without <code>mut</code> there is nothing to protect it from.</p></div><button type="submit">Check answer</button><div class="fb" role="status"></div></fieldset></form>
+<form class="quiz" id="q2"><fieldset><legend>Change 2</legend><p>You asked for a list of the items by price, cheapest first. The basket itself should stay in the order in which it was filled.</p>
+<figure class="listing"><figcaption><span>main.blood, part</span><a href="examples/cheapest.blood">whole file</a></figcaption><pre tabindex="0" style="counter-reset:ln 7"><code><span class="ln"><span class="kw">fn</span> cheapest_first(basket: Vec&lt;Item&gt;) -&gt; Vec&lt;Item&gt; {</span>
+<span class="ln">    <span class="kw">let</span> sorted = basket.clone()</span>
+<span class="ln">    sorted.sort_by { (a: Item, b: Item) -&gt; Ordering =&gt; a.cents.cmp(b.cents) }</span>
+<span class="ln">    sorted</span>
+<span class="ln">}</span></code></pre></figure>
+<figure class="listing"><figcaption><span>main.blood, part</span><a href="examples/cheapest.blood">whole file</a></figcaption><pre tabindex="0" style="counter-reset:ln 21"><code><span class="ln"><span class="kw">test</span> <span class="str">"sorts a copy"</span> {</span>
+<span class="ln">    <span class="kw">let</span> basket: Vec&lt;Item&gt; = [Item { name: <span class="str">"tea"</span>, cents: <span class="num">450</span> }, Item { name: <span class="str">"salt"</span>, cents: <span class="num">90</span> }]</span>
+<span class="ln">    <span class="kw">let</span> sorted = cheapest_first(basket)</span>
+<span class="ln">    <span class="kw">assert</span> sorted[<span class="num">0</span>].name == <span class="str">"salt"</span></span>
+<span class="ln">    <span class="kw">assert</span> basket[<span class="num">0</span>].name == <span class="str">"tea"</span></span>
+<span class="ln">}</span></code></pre></figure><div class="opt"><label><input type="radio" name="q2" value="0" data-right><span>Accept it.</span></label><p class="why" hidden><strong>Right.</strong> Sorting changes a list, and the basket must not change. That needs a second list, and a clone makes one. The test checks both halves of what was asked.</p></div><div class="opt"><label><input type="radio" name="q2" value="1"><span>Refuse it. The clone was only put in to satisfy the compiler.</span></label><p class="why" hidden><strong>Not this one.</strong> Without it the basket itself would be sorted. Here the copy is the point.</p></div><div class="opt"><label><input type="radio" name="q2" value="2"><span>Ask for <code>mut basket</code>, and sort the basket itself.</span></label><p class="why" hidden><strong>Not this one.</strong> That avoids the copy and does the one thing you asked it not to do.</p></div><div class="opt"><label><input type="radio" name="q2" value="3"><span>Ask for <code>view Vec&lt;Item&gt;</code> as the result, to save copying the names.</span></label><p class="why" hidden><strong>Not this one.</strong> <code>sorted</code> ends with the function, so a view of it could not leave.</p></div><button type="submit">Check answer</button><div class="fb" role="status"></div></fieldset></form>
+<form class="quiz" id="q3"><fieldset><legend>Change 3</legend><p>You asked for the sum of a day's takings, from a text with one amount per line.</p>
+<figure class="listing"><figcaption><span>main.blood, part</span><a href="examples/takings.blood">whole file</a></figcaption><pre tabindex="0" style="counter-reset:ln 2"><code><span class="ln"><span class="com">/// Adds up a day's takings: one amount per line, in cents.</span></span>
+<span class="ln"><span class="kw">fn</span> takings(text: str) -&gt; u64 {</span>
+<span class="ln">    <span class="kw">let</span> sum: u64 = <span class="num">0</span></span>
+<span class="ln">    <span class="kw">for</span> line <span class="kw">in</span> text.lines() {</span>
+<span class="ln">        sum += std.num.parse_u64(line) ?? <span class="num">0</span></span>
+<span class="ln">    }</span>
+<span class="ln">    sum</span>
+<span class="ln">}</span></code></pre></figure>
+<figure class="listing"><figcaption><span>main.blood, part</span><a href="examples/takings.blood">whole file</a></figcaption><pre tabindex="0" style="counter-reset:ln 15"><code><span class="ln"><span class="kw">test</span> <span class="str">"adds up the lines"</span> {</span>
+<span class="ln">    <span class="kw">assert</span> takings(<span class="str">"450\n90\n"</span>) == <span class="num">540</span></span>
+<span class="ln">}</span></code></pre></figure>
+<figure class="listing"><figcaption><span>main.blood, part</span><a href="examples/takings.blood">whole file</a></figcaption><pre tabindex="0" style="counter-reset:ln 19"><code><span class="ln"><span class="kw">test</span> <span class="str">"a line that is not a number"</span> {</span>
+<span class="ln">    <span class="kw">assert</span> takings(<span class="str">"450\n9o\n"</span>) == <span class="num">450</span></span>
+<span class="ln">}</span></code></pre></figure><div class="opt"><label><input type="radio" name="q3" value="0"><span>Accept it. No line can stop the program, and that is tested.</span></label><p class="why" hidden><strong>Not this one.</strong> The second test shows what happens instead. The letter <code>o</code> was typed for a zero, 90 cents are missing, and nobody is told.</p></div><div class="opt"><label><input type="radio" name="q3" value="1" data-right><span>Refuse it. A line that can't be read should be a failure and not a 0.</span></label><p class="why" hidden><strong>Right.</strong> <code>?? 0</code> hid the failure, so the signature looks simpler than the job is. With <code>?</code> and <code>fails { std.Malformed, std.Overflow }</code> the caller finds out. The second test describes the mistake as if it were wanted.</p></div><div class="opt"><label><input type="radio" name="q3" value="2"><span>Ask for the 0 to be printed as a warning.</span></label><p class="why" hidden><strong>Not this one.</strong> Then a calculation would need <code>std.sys.Stdio</code>, and its caller would still get a wrong sum.</p></div><div class="opt"><label><input type="radio" name="q3" value="3"><span>Ask for <code>mut text</code>, so that the function can repair the line.</span></label><p class="why" hidden><strong>Not this one.</strong> Nothing here wants to change the text, and no one can say what the line should have been.</p></div><button type="submit">Check answer</button><div class="fb" role="status"></div></fieldset></form>
+<form class="quiz" id="q4"><fieldset><legend>Change 4</legend><p>You asked for a discount on every item in a basket. The first version was refused, and the agent reports: "Fixed the borrow error. All tests pass."</p>
+<figure class="listing"><figcaption><span>main.blood, part</span><a href="examples/discount.blood">whole file</a></figcaption><pre tabindex="0" style="counter-reset:ln 7"><code><span class="ln"><span class="com">/// Takes the discount, in cents, off every item. No price goes below 0.</span></span>
+<span class="ln"><span class="kw">fn</span> discount(basket: Vec&lt;Item&gt;, cents: u64) {</span>
+<span class="ln">    <span class="kw">let</span> items = basket.clone()</span>
+<span class="ln">    <span class="kw">for</span> item <span class="kw">in</span> <span class="kw">mut</span> items {</span>
+<span class="ln">        item.cents = <span class="kw">if</span> item.cents &gt; cents { item.cents - cents } <span class="kw">else</span> { <span class="num">0</span> }</span>
+<span class="ln">    }</span>
+<span class="ln">}</span></code></pre></figure>
+<figure class="listing"><figcaption><span>main.blood, part</span><a href="examples/discount.blood">whole file</a></figcaption><pre tabindex="0" style="counter-reset:ln 23"><code><span class="ln"><span class="kw">test</span> <span class="str">"a discount larger than the price"</span> {</span>
+<span class="ln">    <span class="kw">let</span> basket: Vec&lt;Item&gt; = [Item { name: <span class="str">"salt"</span>, cents: <span class="num">90</span> }]</span>
+<span class="ln">    discount(basket, <span class="num">100</span>)</span>
+<span class="ln">    <span class="kw">assert</span> basket.len() == <span class="num">1</span></span>
+<span class="ln">}</span></code></pre></figure><div class="opt"><label><input type="radio" name="q4" value="0"><span>Accept it. The rule about 0 is handled, and there is a test for it.</span></label><p class="why" hidden><strong>Not this one.</strong> The arithmetic is right. Follow the basket, though: which list do the new prices end up in?</p></div><div class="opt"><label><input type="radio" name="q4" value="1"><span>Accept it, but the clone is slow for large baskets.</span></label><p class="why" hidden><strong>Not this one.</strong> Speed is the smaller problem. Ask what the caller's basket looks like afterwards.</p></div><div class="opt"><label><input type="radio" name="q4" value="2" data-right><span>Refuse it. The caller's prices don't change.</span></label><p class="why" hidden><strong>Right.</strong> The function changes a copy and throws it away. The signature says so before you read the body: there is no <code>mut</code>, so this function can't change a basket for anybody.</p></div><div class="opt"><label><input type="radio" name="q4" value="3"><span>Refuse it. It should take the basket by <code>move</code>.</span></label><p class="why" hidden><strong>Not this one.</strong> Then the basket would be gone as well. It has to be lent, so that it can be changed.</p></div><button type="submit">Check answer</button><div class="fb" role="status"></div></fieldset></form>
+<form class="quiz" id="q5"><fieldset><legend>Change 5</legend><p>You asked for a function that reads the takings from a file.</p>
+<figure class="listing"><figcaption><span>main.blood, part</span><a href="examples/load.blood">whole file</a></figcaption><pre tabindex="0" style="counter-reset:ln 2"><code><span class="ln"><span class="com">/// Reads the takings of one day from a file.</span></span>
+<span class="ln"><span class="kw">fn</span> load_takings(path: str) -&gt; u64</span>
+<span class="ln">    <span class="kw">needs</span> { std.sys.Fs }</span>
+<span class="ln">    <span class="kw">fails</span> { std.sys.IoError, std.Malformed, std.Overflow } {</span>
+<span class="ln">    <span class="kw">let</span> sum: u64 = <span class="num">0</span></span>
+<span class="ln">    <span class="kw">for</span> line <span class="kw">in</span> std.sys.Fs.read_text(path)?.lines() {</span>
+<span class="ln">        sum += std.num.parse_u64(line)?</span>
+<span class="ln">    }</span>
+<span class="ln">    sum</span>
+<span class="ln">}</span></code></pre></figure>
+<figure class="listing"><figcaption><span>main.blood, part</span><a href="examples/load.blood">whole file</a></figcaption><pre tabindex="0" style="counter-reset:ln 17"><code><span class="ln"><span class="kw">test</span> <span class="str">"adds up the file"</span> {</span>
+<span class="ln">    <span class="kw">provide</span> { std.sys.MemFs } {</span>
+<span class="ln">        std.sys.write_text(<span class="str">"monday.txt"</span>, <span class="str">"450\n90\n"</span>)?</span>
+<span class="ln">        <span class="kw">assert</span> load_takings(<span class="str">"monday.txt"</span>)? == <span class="num">540</span></span>
+<span class="ln">    }</span>
+<span class="ln">}</span></code></pre></figure>
+<figure class="listing"><figcaption><span>main.blood, part</span><a href="examples/load.blood">whole file</a></figcaption><pre tabindex="0" style="counter-reset:ln 24"><code><span class="ln"><span class="kw">test</span> <span class="str">"a bad line is a failure"</span> {</span>
+<span class="ln">    <span class="kw">provide</span> { std.sys.MemFs } {</span>
+<span class="ln">        std.sys.write_text(<span class="str">"monday.txt"</span>, <span class="str">"450\n9o\n"</span>)?</span>
+<span class="ln">        <span class="kw">let</span> got = <span class="kw">try</span> { load_takings(<span class="str">"monday.txt"</span>)? } <span class="kw">catch</span> {</span>
+<span class="ln">            std.Malformed { .. } =&gt; <span class="num">1</span></span>
+<span class="ln">            _ =&gt; ?</span>
+<span class="ln">        }</span>
+<span class="ln">        <span class="kw">assert</span> got == <span class="num">1</span></span>
+<span class="ln">    }</span>
+<span class="ln">}</span></code></pre></figure><div class="opt"><label><input type="radio" name="q5" value="0"><span>Refuse it. Three failures in a signature are too many, and the function should deal with them itself.</span></label><p class="why" hidden><strong>Not this one.</strong> What should it do about a missing file? It can't know. Its caller may want to stop, ask again or skip the day.</p></div><div class="opt"><label><input type="radio" name="q5" value="1" data-right><span>Accept it.</span></label><p class="why" hidden><strong>Right.</strong> It reads a file, so it needs <code>Fs</code> and can fail with <code>IoError</code>. It reads numbers from text, so that can fail too. Each entry belongs to the job, and the tests cover a good file and a bad one.</p></div><div class="opt"><label><input type="radio" name="q5" value="2"><span>Ask for <code>?? 0</code> after <code>parse_u64</code>, to get rid of two of the failures.</span></label><p class="why" hidden><strong>Not this one.</strong> That is the mistake of change 3. The signature gets shorter by hiding something.</p></div><div class="opt"><label><input type="radio" name="q5" value="3"><span>Ask for the file system to be passed in some other way, so that <code>needs</code> can go.</span></label><p class="why" hidden><strong>Not this one.</strong> <code>needs</code> is what let the tests use a file system in memory.</p></div><button type="submit">Check answer</button><div class="fb" role="status"></div></fieldset></form>
+<form class="quiz" id="q6"><fieldset><legend>Change 6</legend><p>You asked which coins to give back for an amount of change.</p>
+<figure class="listing"><figcaption><span>main.blood, part</span><a href="examples/change.blood">whole file</a></figcaption><pre tabindex="0" style="counter-reset:ln 2"><code><span class="ln"><span class="com">/// The coins to give back, largest first.</span></span>
+<span class="ln"><span class="kw">fn</span> change(cents: u64) -&gt; Vec&lt;u64&gt; <span class="kw">needs</span> { std.sys.Stdio } <span class="kw">fails</span> { std.sys.IoError } {</span>
+<span class="ln">    <span class="kw">let</span> left = cents</span>
+<span class="ln">    <span class="kw">let</span> coins: Vec&lt;u64&gt; = []</span>
+<span class="ln">    <span class="kw">for</span> coin <span class="kw">in</span> [200u64, <span class="num">100</span>, <span class="num">50</span>, <span class="num">20</span>, <span class="num">10</span>, <span class="num">5</span>, <span class="num">2</span>, <span class="num">1</span>] {</span>
+<span class="ln">        <span class="kw">while</span> left &gt;= coin {</span>
+<span class="ln">            coins.push(coin)</span>
+<span class="ln">            left -= coin</span>
+<span class="ln">            std.sys.Stdio.write_out(<span class="str">"coin: $coin\n"</span>)?</span>
+<span class="ln">        }</span>
+<span class="ln">    }</span>
+<span class="ln">    coins</span>
+<span class="ln">}</span></code></pre></figure>
+<details class="reveal"><summary>See what it prints for 285</summary><figure class="term"><figcaption><span>$ blood run</span></figcaption><pre tabindex="0">coin: 200
+coin: 50
+coin: 20
+coin: 10
+coin: 5
+5 coins</pre></figure></details><div class="opt"><label><input type="radio" name="q6" value="0"><span>Accept it. The coins are right.</span></label><p class="why" hidden><strong>Not this one.</strong> They are. But whoever wants to know the coins now gets lines on the terminal too, and has to list <code>Stdio</code> and <code>IoError</code>, all the way up to <code>main</code>.</p></div><div class="opt"><label><input type="radio" name="q6" value="1"><span>Ask for <code>?? ()</code> after <code>write_out</code>, so that <code>fails</code> can go.</span></label><p class="why" hidden><strong>Not this one.</strong> That hides a failure and leaves the calculation tied to the terminal.</p></div><div class="opt"><label><input type="radio" name="q6" value="2" data-right><span>Ask for the printing to be moved out.</span></label><p class="why" hidden><strong>Right.</strong> The coins depend only on the amount, so the signature should be <code>fn change(cents: u64) -&gt; Vec&lt;u64&gt;</code>. Then a test can call it with nothing but a number, and the caller prints what it likes.</p></div><div class="opt"><label><input type="radio" name="q6" value="3"><span>Ask for <code>provide</code> inside <code>change</code>, so that callers don't see the service.</span></label><p class="why" hidden><strong>Not this one.</strong> Only <code>main</code> and tests can hand out the real terminal. The function would have to print to somewhere else, and it has no reason to print at all.</p></div><button type="submit">Check answer</button><div class="fb" role="status"></div></fieldset></form>
+<details class="optional"><summary>Optional: After you have answered all six</summary><p>Changes 2 and 5 are fine as they are. They look more suspicious than some of the others, with a clone in one and a long signature in the other. Changes 1, 3, 4 and 6 should go back.</p>
+<p>If you accepted change 4, go through chapters <a href="../../chapters/04-giving/">4</a>, <a href="../../chapters/05-views/">5</a> and <a href="../../chapters/06-fixing/">6</a> again, this time with the optional exercises. For change 3, look at <a href="../../chapters/07-failures/">chapter 7</a>, and for 5 or 6 at <a href="../../chapters/08-services/">chapter 8</a>. Change 1 is about <a href="../../chapters/02-lending/">chapter 2</a>.</p></details>
+<h2 id="the-test-that-was-missing">The test that was missing</h2>
+<p>Change 4 came with a test that passes. It checks that the basket still has one item, which would be true if <code>discount</code> did nothing at all.</p>
+<section class="try" aria-label="Exercise: Write it: the missing test"><h3>Write it: the missing test</h3><p>Write a test for <code>discount</code> that fails for the agent's version and passes for a correct one. Then repair the function.</p>
+<details class="hint"><summary>Hint 1</summary><p>What should be different in the caller's basket after the call?</p></details>
+<details class="hint"><summary>Hint 2</summary><p>Compare the prices, with one item above the discount and one below it.</p></details>
+<details class="solution"><summary>One solution</summary><figure class="listing"><figcaption><span>main.blood, part</span><a href="examples/discount_caught.blood">whole file</a></figcaption><pre tabindex="0" style="counter-reset:ln 15"><code><span class="ln"><span class="kw">test</span> <span class="str">"every price goes down, and none below 0"</span> {</span>
+<span class="ln">    <span class="kw">let</span> basket: Vec&lt;Item&gt; = [Item { name: <span class="str">"tea"</span>, cents: <span class="num">450</span> }, Item { name: <span class="str">"salt"</span>, cents: <span class="num">90</span> }]</span>
+<span class="ln">    discount(basket, <span class="num">100</span>)</span>
+<span class="ln">    <span class="kw">assert</span> basket[<span class="num">0</span>].cents == <span class="num">350</span></span>
+<span class="ln">    <span class="kw">assert</span> basket[<span class="num">1</span>].cents == <span class="num">0</span></span>
+<span class="ln">}</span></code></pre></figure>
+<p>With the agent's version, the first assertion fails with <code>450 != 350</code>:</p>
+<figure class="term"><figcaption><span>$ blood test</span></figcaption><pre tabindex="0">query-v2 test scope=workspace
+hello.every price goes down, and none below 0 (depth 0, Direct) native
+  fail cases=1: blood failure: assert failed in hello:hello.every price goes down, and none below 0 (main.blood:19)
+450 != 350
+
+  rerun: blood test 'hello.every price goes down, and none below 0' --engine native
+listed=0 picked=1 executed=1 passed=0 failed=1 skipped=0 refused=0</pre></figure>
+<p>The repaired function borrows the basket in order to change it, and needs no copy. The test then has to write <code>mut</code> as well, and that is how a caller learns what the function does:</p>
+<figure class="listing"><figcaption><span>main.blood, part</span><a href="examples/discount_fixed.blood">whole file</a></figcaption><pre tabindex="0" style="counter-reset:ln 7"><code><span class="ln"><span class="com">/// Takes the discount, in cents, off every item. No price goes below 0.</span></span>
+<span class="ln"><span class="kw">fn</span> discount(<span class="kw">mut</span> basket: Vec&lt;Item&gt;, cents: u64) {</span>
+<span class="ln">    <span class="kw">for</span> item <span class="kw">in</span> <span class="kw">mut</span> basket {</span>
+<span class="ln">        item.cents = <span class="kw">if</span> item.cents &gt; cents { item.cents - cents } <span class="kw">else</span> { <span class="num">0</span> }</span>
+<span class="ln">    }</span>
+<span class="ln">}</span></code></pre></figure>
+<figure class="listing"><figcaption><span>main.blood, part</span><a href="examples/discount_fixed.blood">whole file</a></figcaption><pre tabindex="0" style="counter-reset:ln 14"><code><span class="ln"><span class="kw">test</span> <span class="str">"every price goes down, and none below 0"</span> {</span>
+<span class="ln">    <span class="kw">let</span> basket: Vec&lt;Item&gt; = [Item { name: <span class="str">"tea"</span>, cents: <span class="num">450</span> }, Item { name: <span class="str">"salt"</span>, cents: <span class="num">90</span> }]</span>
+<span class="ln">    discount(<span class="kw">mut</span> basket, <span class="num">100</span>)</span>
+<span class="ln">    <span class="kw">assert</span> basket[<span class="num">0</span>].cents == <span class="num">350</span></span>
+<span class="ln">    <span class="kw">assert</span> basket[<span class="num">1</span>].cents == <span class="num">0</span></span>
+<span class="ln">}</span></code></pre></figure></details></section>
+<p>You can turn this around and write the test before you ask for the function. An agent that has to make your test pass can't get by with a lost change.</p>
+<h2 id="where-to-stop-and-where-to-go-on">Where to stop, and where to go on</h2>
+<p>This is the end of the main route. You can read what a Blood function promises, and judge whether a change keeps its promise and does the job.</p>
+<p>Two parts of the next pages are useful even if you never write Blood yourself. They are on the page about <a href="../bill/">splitting a bill</a>: <code>requires</code>, which puts <a href="../bill/#a-rule-for-the-arguments">a rule for the arguments</a> into a signature, and <code>caps</code>, which limits <a href="../bill/#what-the-whole-program-may-touch">what the whole program may touch</a>.</p>
+<p>If you do want to write it, go on to <a href="../../chapters/09-word-counter/">chapter 9</a> and do the optional exercises in the earlier chapters first.</p>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" class="prev" href="../../chapters/08-services/"><span>Previous</span> 8. Asking for services</a><a rel="next" class="next" href="../../chapters/09-word-counter/"><span>Next</span> 9. Build the word counter</a></nav>
+</main>
+<nav class="contents" id="contents" aria-label="Course contents"><h2>Contents</h2><ol><li><a href="../../chapters/00-setup/">0. Set up and run</a></li><li><a href="../../chapters/01-values/">1. Values and tests</a></li><li><a href="../../chapters/02-lending/">2. Lending a value</a></li><li><a href="../../chapters/03-shapes/">3. Shapes of data</a></li><li class="rev"><a href="../../reviews/a/">Review A: Chapters 0 to 3</a></li><li><a href="../../chapters/04-giving/">4. Giving a value away</a></li><li><a href="../../chapters/05-views/">5. Looking inside a value</a></li><li><a href="../../chapters/06-fixing/">6. Fixing ownership errors</a></li><li class="rev"><a href="../../reviews/b/">Review B: Chapters 2 to 6</a></li><li><a href="../../chapters/07-failures/">7. When things fail</a></li><li><a href="../../chapters/08-services/">8. Asking for services</a></li><li class="rev"><a href="../../practice/agent/" aria-current="page">Practice: Reviewing an agent's changes</a><ol><li><a href="#four-questions-for-code-that-compiles">Four questions for code that compiles</a></li><li><a href="#let-the-linter-go-first">Let the linter go first</a></li><li><a href="#six-changes">Six changes</a></li><li><a href="#the-test-that-was-missing">The test that was missing</a></li><li><a href="#where-to-stop-and-where-to-go-on">Where to stop, and where to go on</a></li></ol></li><li class="part">Going further</li><li><a href="../../chapters/09-word-counter/">9. Build the word counter</a></li><li class="rev"><a href="../../practice/bill/">Practice: Splitting a bill</a></li><li class="rev"><a href="../../reviews/c/">Review C: The whole course</a></li></ol></nav>
+</div>
+<footer class="foot">
+<p>Blood is made by <a href="https://github.com/anomalyco/blood">the Blood project</a> and published under the MIT license. This is an independent tutorial about it, not an official Blood resource. Its examples were run with Blood 0.0.26.</p>
+<p><a href="https://github.com/anomalyco/blood">Blood on GitHub</a> · <a href="https://blood-lang.org/">blood-lang.org</a> · <a href="https://github.com/Code-in-Blood/Tutorial-in-Blood">Source of this tutorial</a> · Text under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
+</footer>
+</body>
+</html>

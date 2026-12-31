@@ -1,0 +1,3 @@
+main.blood:3:1: advice lint[unused_needs] (hello.letters): `needs { std.sys.Stdio }` is never used: no service op, call, closure or layer in `hello.letters` reaches it | fix: drop `std.sys.Stdio` from the `needs` row so callers stop providing it, or allow `unused_needs` in blood-lint.json
+main.blood:3:1: advice lint[unused_fails] (hello.letters): `fails { std.sys.IoError }` is never raised: nothing in `hello.letters` fails with or propagates it | fix: drop `std.sys.IoError` from the `fails` row, or allow `unused_fails` in blood-lint.json
+main.blood:15:21: advice lint[needless_clone] (hello.main): copy of `std.Vec` passed to a read-borrow parameter | fix: remove the copy: the parameter already borrows it

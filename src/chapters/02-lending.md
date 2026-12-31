@@ -137,7 +137,7 @@ Changing each value where it sits does not move anything, so there is a loop for
 
 With `mut scores`, `s` stands for the value in the list, not for a copy of it. A plain `for s in scores` only reads, and assigning to `s` there is refused.
 
-{try Change it: a curve}
+{deeper Change it: a curve}
 Write `curve`, which adds `points` to every score but never takes one above 100, and `count_over`, which counts the scores above a limit. Decide for each one what its signature should promise.
 
 ```blood
@@ -161,4 +161,4 @@ The tests already tell you which function needs `mut`. For the limit of 100, cha
 
 If `count_over` had asked for `mut`, it would still work. Every caller would then have to write `mut` and wonder what was about to happen to the scores.
 {/solution}
-{/try}
+{/deeper}

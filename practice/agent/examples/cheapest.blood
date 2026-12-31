@@ -1,0 +1,27 @@
+namespace hello
+
+struct Item {
+    name: str
+    cents: u64
+}
+
+fn cheapest_first(basket: Vec<Item>) -> Vec<Item> {
+    let sorted = basket.clone()
+    sorted.sort_by { (a: Item, b: Item) -> Ordering => a.cents.cmp(b.cents) }
+    sorted
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let basket: Vec<Item> = [Item { name: "tea", cents: 450 }, Item { name: "salt", cents: 90 }]
+    for item in cheapest_first(basket) {
+        std.sys.Stdio.write_out("${item.name}\n")?
+    }
+    std.sys.Stdio.write_out("last in the basket: ${basket[basket.len() - 1].name}\n")?
+}
+
+test "sorts a copy" {
+    let basket: Vec<Item> = [Item { name: "tea", cents: 450 }, Item { name: "salt", cents: 90 }]
+    let sorted = cheapest_first(basket)
+    assert sorted[0].name == "salt"
+    assert basket[0].name == "tea"
+}
