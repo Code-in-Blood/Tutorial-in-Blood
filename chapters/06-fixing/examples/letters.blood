@@ -1,0 +1,15 @@
+namespace hello
+
+fn letters(names: Vec<str>) -> u64 {
+    let n: u64 = 0
+    for name in names {
+        n += name.len()
+    }
+    n
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let names: Vec<str> = ["Ada", "Grace"]
+    let n = letters(names.clone())
+    std.sys.Stdio.write_out("$n letters in ${names.len()} names\n")?
+}

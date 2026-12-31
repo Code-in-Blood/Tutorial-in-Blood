@@ -1,6 +1,6 @@
 # Tutorial in Blood
 
-> A free course in the Blood programming language for people who know Python and have never managed memory, borrowed or owned a value.
+> A free course in the Blood programming language for people who know Python. Learn to read Blood, fix ownership errors, and judge code written by AI agents.
 
 Independent of the Blood project. Every program was run with Blood 0.0.26, an early pre-alpha version, and others may behave differently. Blood's own documentation is at https://github.com/anomalyco/blood.
 
@@ -30,7 +30,7 @@ Independent of the Blood project. Every program was run with Blood 0.0.26, an ea
 - [contract_violation_static](https://code-in-blood.github.io/Tutorial-in-Blood/errors/contract_violation_static/): What the Blood compiler error contract_violation_static means, and how requires and where rules limit values in Blood.
 - [Traps: errors while the program runs](https://code-in-blood.github.io/Tutorial-in-Blood/errors/traps/): What a blood trap is, and how to fix integer_overflow, bounds_check, division_by_zero, utf8_boundary and requires_violation.
 
-## Course
+## Course: reading and judging Blood
 
 - [Chapter 0: Set up and run](https://code-in-blood.github.io/Tutorial-in-Blood/chapters/00-setup/): Install Blood 0.0.26 on Linux, or on Windows through WSL 2, then create, test and run a first program and read two kinds of error.
 - [Chapter 1: Values and tests](https://code-in-blood.github.io/Tutorial-in-Blood/chapters/01-values/): Number types and their limits, text, lists and writing tests in Blood, for programmers who know Python.
@@ -43,6 +43,10 @@ Independent of the Blood project. Every program was run with Blood 0.0.26, an ea
 - [Review B: Chapters 2 to 6](https://code-in-blood.github.io/Tutorial-in-Blood/reviews/b/): Mixed practice on borrowing, moves, views and fixing ownership errors in Blood.
 - [Chapter 7: When things fail](https://code-in-blood.github.io/Tutorial-in-Blood/chapters/07-failures/): Failures in Blood, with fails, the question mark, the double question mark and catch, compared with Python exceptions.
 - [Chapter 8: Asking for services](https://code-in-blood.github.io/Tutorial-in-Blood/chapters/08-services/): How Blood functions declare the files, terminal and other services they use with needs, and how provide replaces them in tests.
+- [Practice: Reviewing an agent's changes](https://code-in-blood.github.io/Tutorial-in-Blood/practice/agent/): How to review Blood code written by an AI agent: four questions, what blood lint finds and misses, and six changes to accept or refuse.
+
+## Going further: writing Blood
+
 - [Chapter 9: Build the word counter](https://code-in-blood.github.io/Tutorial-in-Blood/chapters/09-word-counter/): A guided project in Blood that combines the whole course into a tested command-line program that counts the words in a file.
 - [Practice: Splitting a bill](https://code-in-blood.github.io/Tutorial-in-Blood/practice/bill/): A small tested Blood program that splits a bill, with requires rules, tests on random input and limits on what a package may use.
 - [Review C: The whole course](https://code-in-blood.github.io/Tutorial-in-Blood/reviews/c/): Mixed practice on everything in the Blood course, with failures, services, ownership and tests in one larger exercise.

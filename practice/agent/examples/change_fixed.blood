@@ -1,0 +1,26 @@
+namespace hello
+
+/// The coins to give back, largest first.
+fn change(cents: u64) -> Vec<u64> {
+    let left = cents
+    let coins: Vec<u64> = []
+    for coin in [200u64, 100, 50, 20, 10, 5, 2, 1] {
+        while left >= coin {
+            coins.push(coin)
+            left -= coin
+        }
+    }
+    coins
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let coins = change(285)
+    for coin in coins {
+        std.sys.Stdio.write_out("coin: $coin\n")?
+    }
+    std.sys.Stdio.write_out("${coins.len()} coins\n")?
+}
+
+test "uses the largest coins first" {
+    assert change(285) == [200, 50, 20, 10, 5]
+}

@@ -153,7 +153,7 @@ A colleague gets rid of an error by changing the signature to `fn tally(move vot
 - The map would then hold votes that had been given back. || Moving into the map is safe. The map becomes the owner.
 {/quiz}
 
-{try Change it: unpack a box}
+{deeper Change it: unpack a box}
 Write `merge`, which puts every title from a box onto a shelf. The box is thrown away afterwards, so nothing should be cloned.
 
 ```blood
@@ -174,9 +174,9 @@ Take the signature from the call in the test. One parameter is changed and the o
 {solution}
 {code merge @fn merge}
 {/solution}
-{/try}
+{/deeper}
 
-{try Write it: words by length}
+{deeper Write it: words by length}
 Write `by_length(words: Vec<str>) -> Map<u64, u64>`, which counts how many words have each length. The words `the cat sat down` give 3 for length 3 and 1 for length 4. Before you run it, decide whether you need `.clone()` anywhere, and why.
 
 {hint}
@@ -187,4 +187,4 @@ It is `tally` with a different key. What type is the key now, and what does that
 
 The key is a `u64`. Numbers are copied, so there is nothing to clone.
 {/solution}
-{/try}
+{/deeper}

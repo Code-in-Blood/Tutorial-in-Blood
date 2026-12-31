@@ -1,6 +1,6 @@
 # Tutorial in Blood
 
-A free course in the [Blood programming language](https://github.com/anomalyco/blood) for people who know Python, or something like it, and have never had to think about memory.
+A free course in the [Blood programming language](https://github.com/anomalyco/blood) for people who know Python, or something like it, and have never had to think about memory. The main route teaches you to read Blood and to judge it, including code that an AI agent wrote. Writing whole programs comes after that, for those who want it.
 
 **Read it at <https://code-in-blood.github.io/Tutorial-in-Blood/>.**
 
@@ -29,6 +29,8 @@ The course is based on lessons from two studies of how people learn Rust: [A Gro
 | | [Review B](reviews/b/) |
 | 7 | [When things fail](chapters/07-failures/) |
 | 8 | [Asking for services](chapters/08-services/) |
+| | [Practice: reviewing an agent's changes](practice/agent/) |
+| | **Going further** |
 | 9 | [Build the word counter](chapters/09-word-counter/) |
 | | [Practice: splitting a bill](practice/bill/) |
 | | [Review C](reviews/c/) |

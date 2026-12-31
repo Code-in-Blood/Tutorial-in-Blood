@@ -186,7 +186,7 @@ There are two spaces between `me` and `Ishmael`, so there is an empty piece betw
 
 The message suggests `.clone()`. For a value whose type is spelled `view str`, that copies only the view. The method that turns a view into owned text is `.to_owned()`, as in the working version above. Everywhere else, `.clone()` is what you want.
 
-{try Write it: the longest word itself}
+{deeper Write it: the longest word itself}
 Write `longest(words: Vec<str>) -> view str`, which gives the word and not its position, and an empty text for an empty list. Then add a push after the call in your test, in a place where it is allowed.
 
 {hint Hint 1}
@@ -200,9 +200,9 @@ Whose words are they? If the caller owns them, returning a view is fine.
 
 `assert longest(words) == ...` uses the view on the spot, so the borrow is over by the end of the line and the push can follow.
 {/solution}
-{/try}
+{/deeper}
 
-{try Write it: the last word}
+{deeper Write it: the last word}
 Write `last_word(line: str) -> str`, which gives the last word of a line as text the caller owns. Ignore spaces at the end. Test that the caller can change `line` while still holding the word.
 
 {hint}
@@ -213,4 +213,4 @@ Loop over `split_views`, skip empty pieces, and remember the last one you saw. C
 
 Copying inside the loop would work too, but it would copy every word and throw away all except one.
 {/solution}
-{/try}
+{/deeper}

@@ -7,6 +7,8 @@ published: 2026-12-28
 updated: 2026-12-31
 summary: A guided project: a command-line program that reads a file and prints its most frequent words. It is split into small functions, each with tests, and only the function that reads the file needs `std.sys.Fs`. It uses `Map`, `split_whitespace`, `sort_by`, command-line arguments and an exit status.
 ---
+This chapter is for readers who want to write Blood themselves. If you have skipped the optional exercises so far, do those of chapters 4 to 6 first.
+
 {recall From memory, before you open the answers}
 You want a function that is easy to test. What should its signature leave out? || `needs`. Then the result depends only on the arguments.
 `for w in words` lends you each word. What must you do before a map can keep one? || Clone it, or loop with `move words` if the list isn't needed afterwards.

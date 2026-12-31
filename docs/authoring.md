@@ -28,6 +28,7 @@ A page starts with a title, a search title, a description and a lede between two
 | `{predict NAME \| TITLE}` … `{/predict}` | The reader types the output of `NAME`. Expected mistakes follow as `- output \|\| why` |
 | `{errors}` … `{/errors}` | The list of error pages |
 | `{try TITLE}`, `{hint}`, `{solution}`, `{optional TITLE}` | An exercise, and parts that stay closed until opened |
+| `{deeper TITLE}` … `{/deeper}` | An exercise off the main route. It stays closed until opened and is marked optional |
 
 A fenced block marked `copy` gets a copy button. One marked `blood` is coloured but **not checked by any tool**, so use it only for fragments that can't stand alone.
 

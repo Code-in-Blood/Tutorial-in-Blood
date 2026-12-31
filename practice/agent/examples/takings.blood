@@ -1,0 +1,22 @@
+namespace hello
+
+/// Adds up a day's takings: one amount per line, in cents.
+fn takings(text: str) -> u64 {
+    let sum: u64 = 0
+    for line in text.lines() {
+        sum += std.num.parse_u64(line) ?? 0
+    }
+    sum
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    std.sys.Stdio.write_out("${takings("450\n9o\n")}\n")?
+}
+
+test "adds up the lines" {
+    assert takings("450\n90\n") == 540
+}
+
+test "a line that is not a number" {
+    assert takings("450\n9o\n") == 450
+}

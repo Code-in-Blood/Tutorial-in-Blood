@@ -36,10 +36,13 @@ PAGES = [
     ("reviews/b", "Review B", "Chapters 2 to 6"),
     ("chapters/07-failures", "7", "When things fail"),
     ("chapters/08-services", "8", "Asking for services"),
+    ("practice/agent", "Practice", "Reviewing an agent's changes"),
     ("chapters/09-word-counter", "9", "Build the word counter"),
     ("practice/bill", "Practice", "Splitting a bill"),
     ("reviews/c", "Review C", "The whole course"),
 ]
+# Pages from here on are for readers who want to write Blood themselves.
+FURTHER = "chapters/09-word-counter"
 VERSION = "0.0.26"  # the Blood the examples were run with
 
 # One page per error code, in the order of errors/. (code, what happened)
@@ -136,7 +139,7 @@ class Examples:
     """The programs beside a page, with the output verify.py recorded for them."""
 
     COMMAND = {"run": "blood run", "trap": "blood run", "test": "blood test", "testfail": "blood test",
-               "refuse": "blood check", "check": "blood check"}
+               "refuse": "blood check", "check": "blood check", "lint": "blood lint"}
 
     def __init__(self, folder):
         self.dir = folder / "examples"
@@ -189,7 +192,7 @@ class Page:
             line = lines[i]
             if not line.strip():
                 i += 1
-            elif m := re.fullmatch(r"\{(quiz|predict|hint|solution|recall|optional|figure|try|errors)\b ?(.*)\}", line):
+            elif m := re.fullmatch(r"\{(quiz|predict|hint|solution|recall|optional|figure|try|deeper|errors)\b ?(.*)\}", line):
                 end = self.closing(lines, i, m[1])
                 out.append(getattr(self, "b_" + m[1])(m[2], lines[i + 1 : end]))
                 i = end + 1
@@ -379,6 +382,10 @@ class Page:
     def b_try(self, title, lines):
         return f'<section class="try" aria-label="Exercise: {html.escape(title)}"><h3>{inline(title)}</h3>{self.blocks(lines)}</section>'
 
+    def b_deeper(self, title, lines):
+        """An exercise off the main route, closed until the reader opens it."""
+        return f'<details class="optional"><summary>Optional exercise. {inline(title)}</summary>{self.blocks(lines)}</details>'
+
     def b_figure(self, name, lines):
         caption = inline(" ".join(l for l in lines if l.strip()))
         panels = figures.draw(name)
@@ -411,6 +418,8 @@ class Page:
         items = []
         for folder, label, title in PAGES:
             here = folder == self.folder
+            if folder == FURTHER:
+                items.append('<li class="part">Going further</li>')
             name = f"{label}. {title}" if label.isdigit() else f"{label}: {title}"
             sub = ""
             if here and self.sections:
@@ -539,12 +548,13 @@ def llms(pages):
         m = by[folder].meta
         return f"- [{name or re.sub('[`*]', '', m['title'])}]({PUBLIC}{folder}/): {m['description']}\n"
 
-    chapters = "".join(row(f, f"{'Chapter ' if l.isdigit() else ''}{l}: {t}") for f, l, t in PAGES)
+    rows = [row(f, f"{'Chapter ' if l.isdigit() else ''}{l}: {t}") for f, l, t in PAGES]
+    cut = [f for f, _, _ in PAGES].index(FURTHER)
     return (f"# Tutorial in Blood\n\n> {by[''].meta['description']}\n\n"
             f"Independent of the Blood project. Every program was run with Blood {VERSION}, an early pre-alpha version, and others may behave differently. "
             f"Blood's own documentation is at {UPSTREAM}.\n\n## Reference\n\n{row('python')}{row('errors')}"
             f"\n## Compiler errors\n\n{''.join(row('errors/' + code) for code, _ in ERRORS)}"
-            f"\n## Course\n\n{chapters}\n## Optional\n\n{row('why')}{row('about')}{row('accessibility')}")
+            f"\n## Course: reading and judging Blood\n\n{''.join(rows[:cut])}\n## Going further: writing Blood\n\n{''.join(rows[cut:])}\n## Optional\n\n{row('why')}{row('about')}{row('accessibility')}")
 
 
 def main():

@@ -1,8 +1,8 @@
 ---
 title: Tutorial in Blood
 search: Tutorial in Blood: the Blood programming language for Python programmers
-description: A free course in the Blood programming language for people who know Python and have never managed memory, borrowed or owned a value.
-lede: A course in the Blood programming language for people who know Python, or something like it, and have never had to think about memory.
+description: A free course in the Blood programming language for people who know Python. Learn to read Blood, fix ownership errors, and judge code written by AI agents.
+lede: A course in the Blood programming language for people who know Python, or something like it, and have never had to think about memory. You learn to read Blood and to judge it, whether you, a colleague or an AI agent wrote it.
 published: 2026-12-28
 updated: 2026-12-31
 ---
@@ -20,7 +20,9 @@ A Blood signature answers questions that you would settle in Python by reading t
 
 [Why Blood?](why/) compares it with Python, Go and Rust, looks at the case for AI agents, and says what speaks against it today.
 
-## The chapters
+## The course
+
+Chapters 0 to 8 are about reading Blood: what a function may change, what it takes away, how it can fail, and whether a repair still does what was meant. At the end you review six changes of the kind an AI agent might hand you.
 
 <ol class="toc">
 <li><span class="n">Chapter 0</span><a href="chapters/00-setup/">Set up and run</a><p>Install Blood on Linux or Windows, run a test, read two errors.</p></li>
@@ -34,6 +36,14 @@ A Blood signature answers questions that you would settle in Python by reading t
 <li><span class="n">Review B</span><a href="reviews/b/">Chapters 2 to 6</a><p>Lending, giving and looking, mixed together.</p></li>
 <li><span class="n">Chapter 7</span><a href="chapters/07-failures/">When things fail</a><p><code>fails</code>, <code>?</code>, <code>??</code> and <code>catch</code> instead of exceptions.</p></li>
 <li><span class="n">Chapter 8</span><a href="chapters/08-services/">Asking for services</a><p>Files and output as something a function must ask for, and a test can replace.</p></li>
+<li><span class="n">Practice</span><a href="practice/agent/">Reviewing an agent's changes</a><p>Six changes that compile. Which would you accept?</p></li>
+</ol>
+
+## Going further
+
+This part is for writing Blood yourself. The chapters above also have exercises marked "optional", in which you write functions from an empty file. Nothing in the main route depends on them. Do them first if you want to go on here.
+
+<ol class="toc">
 <li><span class="n">Chapter 9</span><a href="chapters/09-word-counter/">Build the word counter</a><p>A complete command-line program, with less help at each step.</p></li>
 <li><span class="n">Practice</span><a href="practice/bill/">Splitting a bill</a><p>A second program, with rules for arguments and tests that make up their own input.</p></li>
 <li><span class="n">Review C</span><a href="reviews/c/">The whole course</a><p>A last set of problems and one larger exercise.</p></li>
@@ -52,16 +62,19 @@ You need a computer with Linux, or Windows 10 or 11 with Linux running inside it
 
 By the end you will be able to:
 
-- write, test and run a small command-line program in Blood
+- read from a signature what a function can change, what it can touch and how it can fail
 - say when a value is borrowed, changed or given away, and why the compiler objects
 - repair an ownership error on purpose, without adding `.clone()` until it compiles
-- read from a signature what a function can touch and how it can fail
+- tell whether someone else's repair kept the meaning of the program
+- run the tests of a Blood program, and write one that catches a mistake
+
+If you go further, you will also write, test and run a small command-line program of your own.
 
 **Blood is early pre-alpha software.** Its authors promise no compatibility before version 1.0 and advise against using it in production. The course was written for version 0.0.26, and every program and message in it came from that version. Learn it out of curiosity, or for the ideas. Ownership and borrowing work in much the same way in Rust.
 
 ## How to work through it
 
-Type the programs in and run them. When a page asks for a prediction, write one down before you look, even if it is a guess. Leave a day between a chapter and the questions at the start of the next, and at least a day before each review.
+Type the programs in and run them, even if you mean to leave the writing to an agent. When a page asks for a prediction, write one down before you look, even if it is a guess. Leave a day between a chapter and the questions at the start of the next, and at least a day before each review.
 
 Your answers stay in your browser. Nothing is stored or sent, and there is nothing to sign up for.
 
