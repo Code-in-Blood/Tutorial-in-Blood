@@ -1,0 +1,12 @@
+namespace hello
+
+fn file(mut drawer: Vec<str>, move letter: str) {
+    drawer.push(letter)
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let drawer: Vec<str> = []
+    let letter: str = "Dear Ada"
+    file(mut drawer, letter.clone())
+    std.sys.Stdio.write_out("filed $letter in $drawer\n")?
+}

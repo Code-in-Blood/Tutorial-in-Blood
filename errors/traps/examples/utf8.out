@@ -1,0 +1,2 @@
+blood trap: utf8_boundary in hello:hello.main at main.blood:5
+hint: slice at a character boundary (`s.get_view`, `s.is_char_boundary`, `s.floor_char_boundary`, `s.chars()`, `s.char_indices()`), or validate raw UTF-8 bytes from buffers/FFI with `std.bytes.validate_utf8`

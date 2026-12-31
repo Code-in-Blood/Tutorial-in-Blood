@@ -3,6 +3,9 @@ title: Fixing ownership errors
 search: Fixing ownership errors in Blood
 description: A four-step method for ownership errors in Blood, telling unsafe programs from ones the compiler merely refuses, and when clone is the right fix.
 lede: You know the rules. This chapter is about what to do when a program you care about breaks one of them.
+published: 2026-12-28
+updated: 2026-12-31
+summary: For any ownership error, ask four questions: who owns the value, who is borrowing it, where is the last use, and what did you want to happen? Some refused programs are unsafe, and others are harmless but beyond what the compiler can prove. Try moving a line first. A `.clone()` can satisfy the compiler and lose the change you meant to make.
 ---
 {recall From memory, before you open the answers}
 Where does the borrow made by `let first = names[0]` end? || At the last line that uses `first`.
@@ -59,7 +62,7 @@ What would happen if the compiler let this call through?
 
 The compiler has to answer for every program, and some questions it can't settle. `trade(mut scores[i], mut scores[j])` is fine when `i` and `j` differ and not when they are equal, and in general it can't know. So it refuses anything it can't show to be safe. Being refused means one of two things:
 
-| | Unsafe | Only refused |
+| Question | Unsafe | Only refused |
 | --- | --- | --- |
 | What would happen | A view would be used after its memory was given back or changed | Nothing bad |
 | What you need | A different order, a different signature or a separate value | Another way to write the same thing |

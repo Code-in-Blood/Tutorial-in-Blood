@@ -1,0 +1,11 @@
+namespace hello
+
+fn double(mut n: u64) {
+    n = n * 2
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let pages: u64 = 12
+    double(pages)
+    std.sys.Stdio.write_out("$pages\n")?
+}

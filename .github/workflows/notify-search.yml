@@ -1,0 +1,21 @@
+# Tells Bing, and the search engines that share its IndexNow list, which pages changed.
+name: Notify search engines
+on:
+  push:
+    branches: [main]
+    paths: [sitemap.xml]
+permissions:
+  contents: read
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - run: |
+          git show "$BEFORE:sitemap.xml" > /tmp/before.xml || rm -f /tmp/before.xml
+          python3 tools/notify_search.py /tmp/before.xml
+        env:
+          BEFORE: ${{ github.event.before }}

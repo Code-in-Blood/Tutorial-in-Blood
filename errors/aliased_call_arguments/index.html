@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blood error aliased_call_arguments: two arguments reach the same value · Tutorial in Blood</title>
+<meta name="description" content="What the Blood compiler error aliased_call_arguments means, why one value cannot be passed twice when one side may change it, and how to fix it.">
+<meta property="og:title" content="Blood error aliased_call_arguments: two arguments reach the same value · Tutorial in Blood">
+<meta property="og:description" content="What the Blood compiler error aliased_call_arguments means, why one value cannot be passed twice when one side may change it, and how to fix it.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Tutorial in Blood">
+<meta property="og:image" content="https://code-in-blood.github.io/Tutorial-in-Blood/assets/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Tutorial in Blood: a free course in the Blood programming language for people who know Python">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:url" content="https://code-in-blood.github.io/Tutorial-in-Blood/errors/aliased_call_arguments/">
+<link rel="canonical" href="https://code-in-blood.github.io/Tutorial-in-Blood/errors/aliased_call_arguments/">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "TechArticle", "headline": "Blood error aliased_call_arguments: two arguments reach the same value · Tutorial in Blood", "url": "https://code-in-blood.github.io/Tutorial-in-Blood/errors/aliased_call_arguments/", "description": "What the Blood compiler error aliased_call_arguments means, why one value cannot be passed twice when one side may change it, and how to fix it.", "inLanguage": "en", "datePublished": "2026-12-31", "dateModified": "2026-12-31", "author": {"@type": "Organization", "name": "Tutorial in Blood contributors", "url": "https://github.com/Code-in-Blood/Tutorial-in-Blood"}, "license": "https://creativecommons.org/licenses/by/4.0/", "isAccessibleForFree": true, "about": {"@type": "ComputerLanguage", "name": "Blood", "url": "https://blood-lang.org/"}, "image": "https://code-in-blood.github.io/Tutorial-in-Blood/assets/share.png", "isPartOf": {"@type": "Course", "@id": "https://code-in-blood.github.io/Tutorial-in-Blood/#course", "name": "Tutorial in Blood", "url": "https://code-in-blood.github.io/Tutorial-in-Blood/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Tutorial in Blood", "item": "https://code-in-blood.github.io/Tutorial-in-Blood/"}, {"@type": "ListItem", "position": 2, "name": "Compiler errors", "item": "https://code-in-blood.github.io/Tutorial-in-Blood/errors/"}, {"@type": "ListItem", "position": 3, "name": "aliased_call_arguments", "item": "https://code-in-blood.github.io/Tutorial-in-Blood/errors/aliased_call_arguments/"}]}]}</script>
+<script src="../../assets/course.js" defer></script>
+<noscript><style>.why[hidden]{display:block!important}form button{display:none}</style></noscript>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top"><a class="name" href="../../">Tutorial in Blood</a>
+<nav aria-label="Site"><a href="#contents">Contents</a><a href="../../python/">From Python</a><a href="../../errors/">Errors</a><a href="../../why/">Why Blood</a><a href="../../about/">About</a><a href="https://blood-lang.org/">Blood</a></nav></header>
+<div class="layout">
+<main id="main">
+<p class="kicker"><a href="../../errors/">Compiler errors</a></p><h1><code>aliased_call_arguments</code></h1>
+<p class="lede">One call uses the same value twice, and at least one of the two may change it. Clone one side first, or use an operation that does the whole job in one call, such as <code>swap</code>.</p>
+<p class="checked">Last checked with Blood 0.0.26. Page updated <time datetime="2026-12-31">31 December 2026</time>.</p>
+
+<h2 id="a-program-that-causes-it">A program that causes it</h2>
+<figure class="listing" aria-label="Program broken.blood"><figcaption><span>main.blood</span><a href="examples/broken.blood">whole file<span class="vh">, broken.blood</span></a></figcaption><pre data-name="Program broken.blood"><code><span class="ln"><span class="kw">namespace</span> hello</span>
+<span class="ln"></span>
+<span class="ln"><span class="kw">fn</span> append(<span class="kw">mut</span> target: Vec&lt;u64&gt;, extra: Vec&lt;u64&gt;) {</span>
+<span class="ln">    <span class="kw">for</span> n <span class="kw">in</span> extra {</span>
+<span class="ln">        target.push(n)</span>
+<span class="ln">    }</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln"><span class="kw">pub</span> <span class="kw">fn</span> main() <span class="kw">needs</span> { std.sys.Stdio } <span class="kw">fails</span> { std.sys.IoError } {</span>
+<span class="ln">    <span class="kw">let</span> days: Vec&lt;u64&gt; = [<span class="num">3</span>, <span class="num">5</span>]</span>
+<span class="ln">    append(<span class="kw">mut</span> days, days)</span>
+<span class="ln">    std.sys.Stdio.write_out(<span class="str">"$days\n"</span>)?</span>
+<span class="ln">}</span></code></pre></figure>
+<figure class="term" aria-label="Output of blood check"><figcaption><span>$ blood check</span></figcaption><pre>[access] rejected aliased_call_arguments: argument 2 uses the same place argument 1 lends `mut` — pass two disjoint places, or `.clone()` the read side before the call; two arguments of this call reach the same `mut` owner: compute one into a local first (`let n = c.ns.clone(); f(mut c, move n)`) (hello:hello.main) at main.blood:11:5 (expr 5)
+  --&gt; main.blood:11:5
+   |
+11 |     append(mut days, days)
+error: 1 definition(s) refused</pre></figure>
+<h2 id="why-blood-refuses-it">Why Blood refuses it</h2>
+<p>Inside <code>append</code>, <code>target</code> and <code>extra</code> would be the same list. A <code>push</code> through <code>target</code> can move the list to new memory while the loop is still reading <code>extra</code>. The rule is that a value can have many readers or one writer, but not both at once.</p>
+<h2 id="how-to-fix-it">How to fix it</h2>
+<p><strong>Clone the side that is only read,</strong> before the call:</p>
+<figure class="listing" aria-label="Program fixed.blood"><figcaption><span>main.blood</span><a href="examples/fixed.blood">whole file<span class="vh">, fixed.blood</span></a></figcaption><pre data-name="Program fixed.blood"><code><span class="ln"><span class="kw">namespace</span> hello</span>
+<span class="ln"></span>
+<span class="ln"><span class="kw">fn</span> append(<span class="kw">mut</span> target: Vec&lt;u64&gt;, extra: Vec&lt;u64&gt;) {</span>
+<span class="ln">    <span class="kw">for</span> n <span class="kw">in</span> extra {</span>
+<span class="ln">        target.push(n)</span>
+<span class="ln">    }</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln"><span class="kw">pub</span> <span class="kw">fn</span> main() <span class="kw">needs</span> { std.sys.Stdio } <span class="kw">fails</span> { std.sys.IoError } {</span>
+<span class="ln">    <span class="kw">let</span> days: Vec&lt;u64&gt; = [<span class="num">3</span>, <span class="num">5</span>]</span>
+<span class="ln">    <span class="kw">let</span> before = days.clone()</span>
+<span class="ln">    append(<span class="kw">mut</span> days, before)</span>
+<span class="ln">    std.sys.Stdio.write_out(<span class="str">"$days\n"</span>)?</span>
+<span class="ln">}</span></code></pre></figure>
+<figure class="term" aria-label="Output of blood run"><figcaption><span>$ blood run</span></figcaption><pre>[3, 5, 3, 5]</pre></figure>
+<h2 id="two-elements-of-one-list">Two elements of one list</h2>
+<p>This is refused with the same code, although it would work:</p>
+<figure class="listing" aria-label="Program elements.blood"><figcaption><span>main.blood</span><a href="examples/elements.blood">whole file<span class="vh">, elements.blood</span></a></figcaption><pre data-name="Program elements.blood"><code><span class="ln"><span class="kw">namespace</span> hello</span>
+<span class="ln"></span>
+<span class="ln"><span class="kw">fn</span> trade(<span class="kw">mut</span> a: u64, <span class="kw">mut</span> b: u64) {</span>
+<span class="ln">    <span class="kw">let</span> old = a</span>
+<span class="ln">    a = b</span>
+<span class="ln">    b = old</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln"><span class="kw">pub</span> <span class="kw">fn</span> main() <span class="kw">needs</span> { std.sys.Stdio } <span class="kw">fails</span> { std.sys.IoError } {</span>
+<span class="ln">    <span class="kw">let</span> days: Vec&lt;u64&gt; = [<span class="num">3</span>, <span class="num">5</span>]</span>
+<span class="ln">    trade(<span class="kw">mut</span> days[<span class="num">0</span>], <span class="kw">mut</span> days[<span class="num">1</span>])</span>
+<span class="ln">    std.sys.Stdio.write_out(<span class="str">"$days\n"</span>)?</span>
+<span class="ln">}</span></code></pre></figure>
+<figure class="term" aria-label="Output of blood check"><figcaption><span>$ blood check</span></figcaption><pre>[access] rejected aliased_call_arguments: argument 2 uses the same place argument 1 lends `mut` — pass two disjoint places, or `.clone()` the read side before the call; two arguments of this call reach the same `mut` owner: compute one into a local first (`let n = c.ns.clone(); f(mut c, move n)`) (hello:hello.main) at main.blood:11:5 (expr 5)
+  --&gt; main.blood:11:5
+   |
+11 |     trade(mut days[0], mut days[1])
+error: 1 definition(s) refused</pre></figure>
+<p>The compiler sees two <code>mut</code> borrows of <code>days</code> and does not compare the positions. A clone would be the wrong fix, because the change would go to the copy and be lost. Lists have an operation for it:</p>
+<figure class="listing" aria-label="Program swapped.blood"><figcaption><span>main.blood</span><a href="examples/swapped.blood">whole file<span class="vh">, swapped.blood</span></a></figcaption><pre data-name="Program swapped.blood"><code><span class="ln"><span class="kw">namespace</span> hello</span>
+<span class="ln"></span>
+<span class="ln"><span class="kw">pub</span> <span class="kw">fn</span> main() <span class="kw">needs</span> { std.sys.Stdio } <span class="kw">fails</span> { std.sys.IoError } {</span>
+<span class="ln">    <span class="kw">let</span> days: Vec&lt;u64&gt; = [<span class="num">3</span>, <span class="num">5</span>]</span>
+<span class="ln">    days.swap(<span class="num">0</span>, <span class="num">1</span>)</span>
+<span class="ln">    std.sys.Stdio.write_out(<span class="str">"$days\n"</span>)?</span>
+<span class="ln">}</span></code></pre></figure>
+<figure class="term" aria-label="Output of blood run"><figcaption><span>$ blood run</span></figcaption><pre>[5, 3]</pre></figure>
+<p><a href="../../chapters/02-lending/">Chapter 2</a> explains the rule, and <a href="../../chapters/06-fixing/">chapter 6</a> how to tell an unsafe program from one that is merely refused.</p>
+
+
+</main>
+<nav class="contents" id="contents" aria-label="Course contents"><h2>Contents</h2><ol><li><a href="../../chapters/00-setup/">0. Set up and run</a></li><li><a href="../../chapters/01-values/">1. Values and tests</a></li><li><a href="../../chapters/02-lending/">2. Lending a value</a></li><li><a href="../../chapters/03-shapes/">3. Shapes of data</a></li><li class="rev"><a href="../../reviews/a/">Review A: Chapters 0 to 3</a></li><li><a href="../../chapters/04-giving/">4. Giving a value away</a></li><li><a href="../../chapters/05-views/">5. Looking inside a value</a></li><li><a href="../../chapters/06-fixing/">6. Fixing ownership errors</a></li><li class="rev"><a href="../../reviews/b/">Review B: Chapters 2 to 6</a></li><li><a href="../../chapters/07-failures/">7. When things fail</a></li><li><a href="../../chapters/08-services/">8. Asking for services</a></li><li><a href="../../chapters/09-word-counter/">9. Build the word counter</a></li><li class="rev"><a href="../../practice/bill/">Practice: Splitting a bill</a></li><li class="rev"><a href="../../reviews/c/">Review C: The whole course</a></li></ol></nav>
+</div>
+<footer class="foot">
+<p>Blood is made by <a href="https://github.com/anomalyco/blood">the Blood project</a> and published under the MIT license. This is an independent tutorial about it, not an official Blood resource. Its examples were run with Blood 0.0.26.</p>
+<p><a href="https://github.com/anomalyco/blood">Blood on GitHub</a> · <a href="https://blood-lang.org/">blood-lang.org</a> · <a href="https://github.com/Code-in-Blood/Tutorial-in-Blood">Source of this tutorial</a> · <a href="../../accessibility/">Accessibility</a> · Text under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
+</footer>
+</body>
+</html>

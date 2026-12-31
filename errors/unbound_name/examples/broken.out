@@ -1,0 +1,4 @@
+[load] rejected unbound_name: totl is not bound; did you mean total? (main.blood) at main.blood:5:32
+ --> main.blood:5:32
+  |
+5 |     std.sys.Stdio.write_out("${totl + 1}\n")?

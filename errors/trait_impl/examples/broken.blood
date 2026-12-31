@@ -1,0 +1,12 @@
+namespace hello
+
+struct Point {
+    x: u64
+    y: u64
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let a = Point { x: 1, y: 2 }
+    let b = Point { x: 1, y: 2 }
+    std.sys.Stdio.write_out("${a == b}\n")?
+}

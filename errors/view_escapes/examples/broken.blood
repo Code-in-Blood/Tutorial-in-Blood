@@ -1,0 +1,10 @@
+namespace hello
+
+fn shout(word: str) -> view str {
+    let loud = "$word!"
+    loud[0..loud.len()]
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    std.sys.Stdio.write_out("${shout("hello")}\n")?
+}

@@ -1,0 +1,8 @@
+namespace hello
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let stock: u64 = 2
+    let sold: u64 = 3
+    let left = if sold > stock { 0 } else { stock - sold }
+    std.sys.Stdio.write_out("$left left\n")?
+}

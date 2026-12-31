@@ -1,0 +1,9 @@
+namespace hello
+
+fn announce(name: str) needs { std.sys.Stdio } fails { std.sys.IoError } {
+    std.sys.Stdio.write_out("welcome, $name\n")?
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    announce("Ada")?
+}

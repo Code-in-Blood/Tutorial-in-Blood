@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blood error contract_violation_static: breaks a requires or where rule · Tutorial in Blood</title>
+<meta name="description" content="What the Blood compiler error contract_violation_static means, and how requires and where rules limit values in Blood.">
+<meta property="og:title" content="Blood error contract_violation_static: breaks a requires or where rule · Tutorial in Blood">
+<meta property="og:description" content="What the Blood compiler error contract_violation_static means, and how requires and where rules limit values in Blood.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Tutorial in Blood">
+<meta property="og:image" content="https://code-in-blood.github.io/Tutorial-in-Blood/assets/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Tutorial in Blood: a free course in the Blood programming language for people who know Python">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:url" content="https://code-in-blood.github.io/Tutorial-in-Blood/errors/contract_violation_static/">
+<link rel="canonical" href="https://code-in-blood.github.io/Tutorial-in-Blood/errors/contract_violation_static/">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "TechArticle", "headline": "Blood error contract_violation_static: breaks a requires or where rule · Tutorial in Blood", "url": "https://code-in-blood.github.io/Tutorial-in-Blood/errors/contract_violation_static/", "description": "What the Blood compiler error contract_violation_static means, and how requires and where rules limit values in Blood.", "inLanguage": "en", "datePublished": "2026-12-31", "dateModified": "2026-12-31", "author": {"@type": "Organization", "name": "Tutorial in Blood contributors", "url": "https://github.com/Code-in-Blood/Tutorial-in-Blood"}, "license": "https://creativecommons.org/licenses/by/4.0/", "isAccessibleForFree": true, "about": {"@type": "ComputerLanguage", "name": "Blood", "url": "https://blood-lang.org/"}, "image": "https://code-in-blood.github.io/Tutorial-in-Blood/assets/share.png", "isPartOf": {"@type": "Course", "@id": "https://code-in-blood.github.io/Tutorial-in-Blood/#course", "name": "Tutorial in Blood", "url": "https://code-in-blood.github.io/Tutorial-in-Blood/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Tutorial in Blood", "item": "https://code-in-blood.github.io/Tutorial-in-Blood/"}, {"@type": "ListItem", "position": 2, "name": "Compiler errors", "item": "https://code-in-blood.github.io/Tutorial-in-Blood/errors/"}, {"@type": "ListItem", "position": 3, "name": "contract_violation_static", "item": "https://code-in-blood.github.io/Tutorial-in-Blood/errors/contract_violation_static/"}]}]}</script>
+<script src="../../assets/course.js" defer></script>
+<noscript><style>.why[hidden]{display:block!important}form button{display:none}</style></noscript>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top"><a class="name" href="../../">Tutorial in Blood</a>
+<nav aria-label="Site"><a href="#contents">Contents</a><a href="../../python/">From Python</a><a href="../../errors/">Errors</a><a href="../../why/">Why Blood</a><a href="../../about/">About</a><a href="https://blood-lang.org/">Blood</a></nav></header>
+<div class="layout">
+<main id="main">
+<p class="kicker"><a href="../../errors/">Compiler errors</a></p><h1><code>contract_violation_static</code></h1>
+<p class="lede">A value in your code always breaks a rule that a function or type has set. Pass a value that meets the rule, or correct the rule.</p>
+<p class="checked">Last checked with Blood 0.0.26. Page updated <time datetime="2026-12-31">31 December 2026</time>.</p>
+
+<h2 id="a-program-that-causes-it">A program that causes it</h2>
+<figure class="listing" aria-label="Program broken.blood"><figcaption><span>main.blood</span><a href="examples/broken.blood">whole file<span class="vh">, broken.blood</span></a></figcaption><pre data-name="Program broken.blood"><code><span class="ln"><span class="kw">namespace</span> hello</span>
+<span class="ln"></span>
+<span class="ln"><span class="kw">fn</span> share(total: u64, people: u64) -&gt; u64 <span class="kw">requires</span> people &gt; <span class="num">0</span> {</span>
+<span class="ln">    total / people</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln"><span class="kw">pub</span> <span class="kw">fn</span> main() <span class="kw">needs</span> { std.sys.Stdio } <span class="kw">fails</span> { std.sys.IoError } {</span>
+<span class="ln">    std.sys.Stdio.write_out(<span class="str">"${share(900, 0)}\n"</span>)?</span>
+<span class="ln">}</span></code></pre></figure>
+<figure class="term" aria-label="Output of blood check"><figcaption><span>$ blood check</span></figcaption><pre>[check] rejected contract_violation_static: the arguments here always break a `requires` of the function called: pass values that meet it, or correct the rule (hello.main) at main.blood:8:32 (expr 7)
+ --&gt; main.blood:8:32
+  |
+8 |     std.sys.Stdio.write_out("${share(900, 0)}\n")?
+error: 1 definition(s) refused</pre></figure>
+<h2 id="why-blood-refuses-it">Why Blood refuses it</h2>
+<p><code>share</code> says <code>requires people &gt; 0</code>, and the call passes 0. The compiler can see both numbers, so it reports the mistake before the program runs.</p>
+<h2 id="how-to-fix-it">How to fix it</h2>
+<p>Pass a value that meets the rule:</p>
+<figure class="listing" aria-label="Program fixed.blood"><figcaption><span>main.blood</span><a href="examples/fixed.blood">whole file<span class="vh">, fixed.blood</span></a></figcaption><pre data-name="Program fixed.blood"><code><span class="ln"><span class="kw">namespace</span> hello</span>
+<span class="ln"></span>
+<span class="ln"><span class="kw">fn</span> share(total: u64, people: u64) -&gt; u64 <span class="kw">requires</span> people &gt; <span class="num">0</span> {</span>
+<span class="ln">    total / people</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln"><span class="kw">pub</span> <span class="kw">fn</span> main() <span class="kw">needs</span> { std.sys.Stdio } <span class="kw">fails</span> { std.sys.IoError } {</span>
+<span class="ln">    std.sys.Stdio.write_out(<span class="str">"${share(900, 3)}\n"</span>)?</span>
+<span class="ln">}</span></code></pre></figure>
+<figure class="term" aria-label="Output of blood run"><figcaption><span>$ blood run</span></figcaption><pre>300</pre></figure>
+<p>If the rule itself is wrong, change it where the function is defined.</p>
+<h2 id="a-type-with-a-limit">A type with a limit</h2>
+<p>A type can carry a rule as well, after <code>where</code>:</p>
+<figure class="listing" aria-label="Program limited.blood"><figcaption><span>main.blood</span><a href="examples/limited.blood">whole file<span class="vh">, limited.blood</span></a></figcaption><pre data-name="Program limited.blood"><code><span class="ln"><span class="kw">namespace</span> hello</span>
+<span class="ln"></span>
+<span class="ln"><span class="kw">type</span> Percent = u64 <span class="kw">where</span> self &lt;= <span class="num">100</span></span>
+<span class="ln"></span>
+<span class="ln"><span class="kw">pub</span> <span class="kw">fn</span> main() <span class="kw">needs</span> { std.sys.Stdio } <span class="kw">fails</span> { std.sys.IoError } {</span>
+<span class="ln">    <span class="kw">let</span> done: Percent = <span class="num">150</span></span>
+<span class="ln">    std.sys.Stdio.write_out(<span class="str">"done\n"</span>)?</span>
+<span class="ln">}</span></code></pre></figure>
+<figure class="term" aria-label="Output of blood check"><figcaption><span>$ blood check</span></figcaption><pre>[check] rejected contract_violation_static: this value is always above 100, and the type's `where` rule allows nothing above that: pass a smaller value, or change the rule (hello.main) at main.blood:6:25 (expr 1)
+ --&gt; main.blood:6:25
+  |
+6 |     let done: Percent = 150
+error: 1 definition(s) refused</pre></figure>
+<h2 id="when-the-value-isn-t-known-yet">When the value isn't known yet</h2>
+<p>If the number comes from a file or a calculation, the compiler can't check it. The rule is then checked while the program runs, and a bad value stops it with the trap <a href="../traps/#requires-violation"><code>requires_violation</code></a>.</p>
+<p>The practice page <a href="../../practice/bill/">Splitting a bill</a> uses <code>requires</code> in a complete program.</p>
+
+
+</main>
+<nav class="contents" id="contents" aria-label="Course contents"><h2>Contents</h2><ol><li><a href="../../chapters/00-setup/">0. Set up and run</a></li><li><a href="../../chapters/01-values/">1. Values and tests</a></li><li><a href="../../chapters/02-lending/">2. Lending a value</a></li><li><a href="../../chapters/03-shapes/">3. Shapes of data</a></li><li class="rev"><a href="../../reviews/a/">Review A: Chapters 0 to 3</a></li><li><a href="../../chapters/04-giving/">4. Giving a value away</a></li><li><a href="../../chapters/05-views/">5. Looking inside a value</a></li><li><a href="../../chapters/06-fixing/">6. Fixing ownership errors</a></li><li class="rev"><a href="../../reviews/b/">Review B: Chapters 2 to 6</a></li><li><a href="../../chapters/07-failures/">7. When things fail</a></li><li><a href="../../chapters/08-services/">8. Asking for services</a></li><li><a href="../../chapters/09-word-counter/">9. Build the word counter</a></li><li class="rev"><a href="../../practice/bill/">Practice: Splitting a bill</a></li><li class="rev"><a href="../../reviews/c/">Review C: The whole course</a></li></ol></nav>
+</div>
+<footer class="foot">
+<p>Blood is made by <a href="https://github.com/anomalyco/blood">the Blood project</a> and published under the MIT license. This is an independent tutorial about it, not an official Blood resource. Its examples were run with Blood 0.0.26.</p>
+<p><a href="https://github.com/anomalyco/blood">Blood on GitHub</a> · <a href="https://blood-lang.org/">blood-lang.org</a> · <a href="https://github.com/Code-in-Blood/Tutorial-in-Blood">Source of this tutorial</a> · <a href="../../accessibility/">Accessibility</a> · Text under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
+</footer>
+</body>
+</html>

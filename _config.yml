@@ -1,2 +1,2 @@
-# GitHub Pages: the source text and the scripts are not part of the site.
-exclude: [src, tools]
+# GitHub Pages: what helps to write the course is not part of the site.
+exclude: [src, tools, docs, probes, top-level-site, README.md, LICENSE-TEXT]

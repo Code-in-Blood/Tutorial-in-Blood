@@ -1,0 +1,19 @@
+namespace hello
+
+enum Light {
+    Red
+    Amber
+    Green
+}
+
+fn advice(light: Light) -> str {
+    match light {
+        .Red => "stop"
+        .Amber => "get ready"
+        .Green => "go"
+    }
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    std.sys.Stdio.write_out("${advice(.Amber)}\n")?
+}

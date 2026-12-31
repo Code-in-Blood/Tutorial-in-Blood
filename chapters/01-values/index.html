@@ -7,27 +7,36 @@
 <meta name="description" content="Number types and their limits, text, lists and writing tests in Blood, for programmers who know Python.">
 <meta property="og:title" content="Blood numbers, text, lists and tests · Tutorial in Blood">
 <meta property="og:description" content="Number types and their limits, text, lists and writing tests in Blood, for programmers who know Python.">
-<meta property="og:type" content="website">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Tutorial in Blood">
+<meta property="og:image" content="https://code-in-blood.github.io/Tutorial-in-Blood/assets/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Tutorial in Blood: a free course in the Blood programming language for people who know Python">
+<meta name="twitter:card" content="summary_large_image">
 <meta property="og:url" content="https://code-in-blood.github.io/Tutorial-in-Blood/chapters/01-values/">
 <link rel="canonical" href="https://code-in-blood.github.io/Tutorial-in-Blood/chapters/01-values/">
 <link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../../assets/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "TechArticle", "headline": "Blood numbers, text, lists and tests · Tutorial in Blood", "url": "https://code-in-blood.github.io/Tutorial-in-Blood/chapters/01-values/", "description": "Number types and their limits, text, lists and writing tests in Blood, for programmers who know Python.", "inLanguage": "en", "datePublished": "2026-12-28", "dateModified": "2026-12-31", "author": {"@type": "Organization", "name": "Tutorial in Blood contributors", "url": "https://github.com/Code-in-Blood/Tutorial-in-Blood"}, "license": "https://creativecommons.org/licenses/by/4.0/", "isAccessibleForFree": true, "about": {"@type": "ComputerLanguage", "name": "Blood", "url": "https://blood-lang.org/"}, "image": "https://code-in-blood.github.io/Tutorial-in-Blood/assets/share.png", "isPartOf": {"@type": "Course", "@id": "https://code-in-blood.github.io/Tutorial-in-Blood/#course", "name": "Tutorial in Blood", "url": "https://code-in-blood.github.io/Tutorial-in-Blood/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Tutorial in Blood", "item": "https://code-in-blood.github.io/Tutorial-in-Blood/"}, {"@type": "ListItem", "position": 2, "name": "Values and tests", "item": "https://code-in-blood.github.io/Tutorial-in-Blood/chapters/01-values/"}]}]}</script>
 <script src="../../assets/course.js" defer></script>
 <noscript><style>.why[hidden]{display:block!important}form button{display:none}</style></noscript>
 </head>
 <body>
 <a class="skip" href="#main">Skip to the text</a>
 <header class="top"><a class="name" href="../../">Tutorial in Blood</a>
-<nav aria-label="Site"><a href="#contents">Contents</a><a href="../../why/">Why Blood</a><a href="../../about/">About</a><a href="https://blood-lang.org/">Blood</a></nav></header>
+<nav aria-label="Site"><a href="#contents">Contents</a><a href="../../python/">From Python</a><a href="../../errors/">Errors</a><a href="../../why/">Why Blood</a><a href="../../about/">About</a><a href="https://blood-lang.org/">Blood</a></nav></header>
 <div class="layout">
 <main id="main">
 <p class="kicker">Chapter 1</p><h1>Values and tests</h1>
 <p class="lede">A Python integer grows until memory runs out. A Blood integer has a fixed size, and you choose it.</p>
+<p class="checked">Last checked with Blood 0.0.26. Page updated <time datetime="2026-12-31">31 December 2026</time>.</p>
+<details class="summary"><summary>Summary of this chapter, for looking things up (gives away some answers)</summary><p>Blood numbers have a fixed size: <code>u64</code> is a whole number from 0 up, <code>i64</code> can be negative, and <code>f64</code> has a fraction. A calculation that does not fit its type stops the program with a trap, but a conversion such as <code>.to_u8()</code> silently keeps only the part that fits. Text is joined with <code>"$a$b"</code> and not with <code>+</code>, <code>len</code> and slices count bytes, and a list is a <code>Vec</code>.</p></details>
 <p>Answer these from memory before you read on. They are from the setup chapter.</p>
 <div class="recall"><details><summary>You changed a function and <code>blood run</code> still works. What has that told you about your tests?</summary><p>Nothing. <code>blood run</code> does not run them. Only <code>blood test</code> does.</p></details><details><summary>Which command looks at functions that nothing calls?</summary><p><code>blood check</code>. <code>blood run</code> skips them.</p></details><details><summary>Where in a function is its result?</summary><p>It is the last value in the function.</p></details></div>
 <p>Work in the <code>hello</code> project you already have. Each program in this course is a complete <code>main.blood</code>, so you can replace the whole file with it.</p>
 <h2 id="every-value-has-a-type">Every value has a type</h2>
-<figure class="listing"><figcaption><span>main.blood</span><a href="examples/types.blood">whole file</a></figcaption><pre tabindex="0"><code><span class="ln"><span class="kw">namespace</span> hello</span>
+<figure class="listing" aria-label="Program types.blood"><figcaption><span>main.blood</span><a href="examples/types.blood">whole file<span class="vh">, types.blood</span></a></figcaption><pre data-name="Program types.blood"><code><span class="ln"><span class="kw">namespace</span> hello</span>
 <span class="ln"></span>
 <span class="ln"><span class="kw">pub</span> <span class="kw">fn</span> main() <span class="kw">needs</span> { std.sys.Stdio } <span class="kw">fails</span> { std.sys.IoError } {</span>
 <span class="ln">    <span class="kw">let</span> title: str = <span class="str">"Emma"</span></span>
@@ -38,18 +47,18 @@
 <span class="ln">    std.sys.Stdio.write_out(<span class="str">"$title: $pages pages, lent: $lent\n"</span>)?</span>
 <span class="ln">    std.sys.Stdio.write_out(<span class="str">"next month: ${price + 0.5} ($change copies)\n"</span>)?</span>
 <span class="ln">}</span></code></pre></figure>
-<figure class="term"><figcaption><span>$ blood run</span></figcaption><pre tabindex="0">Emma: 320 pages, lent: false
+<figure class="term" aria-label="Output of blood run"><figcaption><span>$ blood run</span></figcaption><pre>Emma: 320 pages, lent: false
 next month: 10.0 (-12 copies)</pre></figure>
 <p><code>u64</code> is a whole number that is never negative, and it takes up 64 bits. Use it for counting things. <code>i64</code> is the same size but can go below zero. <code>f64</code> is a number with a fraction, the same kind as a Python <code>float</code>. <code>str</code> is text, and <code>bool</code> is <code>true</code> or <code>false</code>.</p>
 <p>Inside text, <code>$title</code> puts in a value. For anything longer than a name, use braces: <code>${price + 0.5}</code>.</p>
 <p>In Python you would leave the types out. Blood can often work a type out too, but a bare number does not say how big it should be:</p>
-<figure class="listing"><figcaption><span>main.blood</span><a href="examples/no_type.blood">whole file</a></figcaption><pre tabindex="0"><code><span class="ln"><span class="kw">namespace</span> hello</span>
+<figure class="listing" aria-label="Program no_type.blood"><figcaption><span>main.blood</span><a href="examples/no_type.blood">whole file<span class="vh">, no_type.blood</span></a></figcaption><pre data-name="Program no_type.blood"><code><span class="ln"><span class="kw">namespace</span> hello</span>
 <span class="ln"></span>
 <span class="ln"><span class="kw">pub</span> <span class="kw">fn</span> main() <span class="kw">needs</span> { std.sys.Stdio } <span class="kw">fails</span> { std.sys.IoError } {</span>
 <span class="ln">    <span class="kw">let</span> pages = <span class="num">320</span></span>
 <span class="ln">    std.sys.Stdio.write_out(<span class="str">"$pages\n"</span>)?</span>
 <span class="ln">}</span></code></pre></figure>
-<figure class="term"><figcaption><span>$ blood check</span></figcaption><pre tabindex="0">[check] rejected untyped_literal: type variable ?1 is still open here; its type came from the parameter 0: annotate that type (hello.main) at main.blood:4:17 (expr 1)
+<figure class="term" aria-label="Output of blood check"><figcaption><span>$ blood check</span></figcaption><pre>[check] rejected untyped_literal: type variable ?1 is still open here; its type came from the parameter 0: annotate that type (hello.main) at main.blood:4:17 (expr 1)
  --&gt; main.blood:4:17
   |
 4 |     let pages = 320
@@ -58,7 +67,7 @@ error: 1 definition(s) refused</pre></figure>
 <p><code>let pages: u64 = 320</code> settles the question. Once one side has a type, the other side follows: in <code>pages + 1</code>, the <code>1</code> becomes a <code>u64</code> too.</p>
 <h2 id="numbers-with-edges">Numbers with edges</h2>
 <p>Somebody marks one page too many as read.</p>
-<figure class="listing"><figcaption><span>main.blood</span><a href="examples/below_zero.blood">whole file</a></figcaption><pre tabindex="0"><code><span class="ln"><span class="kw">namespace</span> hello</span>
+<figure class="listing" aria-label="Program below_zero.blood"><figcaption><span>main.blood</span><a href="examples/below_zero.blood">whole file<span class="vh">, below_zero.blood</span></a></figcaption><pre data-name="Program below_zero.blood"><code><span class="ln"><span class="kw">namespace</span> hello</span>
 <span class="ln"></span>
 <span class="ln"><span class="kw">pub</span> <span class="kw">fn</span> main() <span class="kw">needs</span> { std.sys.Stdio } <span class="kw">fails</span> { std.sys.IoError } {</span>
 <span class="ln">    <span class="kw">let</span> pages: u64 = <span class="num">320</span></span>
@@ -66,36 +75,36 @@ error: 1 definition(s) refused</pre></figure>
 <span class="ln">    std.sys.Stdio.write_out(<span class="str">"${pages - read} pages left\n"</span>)?</span>
 <span class="ln">}</span></code></pre></figure>
 <form class="quiz" id="q1"><fieldset><legend>Predict</legend><p><code>pages</code> is 320 and <code>read</code> is 321, both <code>u64</code>. What happens?</p><div class="opt"><label><input type="radio" name="q1" value="0"><span>It prints <code>-1 pages left</code>.</span></label><p class="why" hidden><strong>Not this one.</strong> Python would. A <code>u64</code> has no way to hold -1.</p></div><div class="opt"><label><input type="radio" name="q1" value="1"><span>It prints <code>0 pages left</code>, because a <code>u64</code> can't go lower.</span></label><p class="why" hidden><strong>Not this one.</strong> Stopping at zero would hide the mistake. Blood does not guess that you wanted that.</p></div><div class="opt"><label><input type="radio" name="q1" value="2"><span><code>blood check</code> refuses it, because the answer is negative.</span></label><p class="why" hidden><strong>Not this one.</strong> The check looks at types, and both sides are <code>u64</code>. It does not work out the values.</p></div><div class="opt"><label><input type="radio" name="q1" value="3" data-right><span>It builds and starts, then stops at the subtraction.</span></label><p class="why" hidden><strong>Right.</strong> The types are fine, so the check passes. The subtraction has no <code>u64</code> answer, so the program stops there instead of carrying on with a wrong number.</p></div><button type="submit">Check answer</button><div class="fb" role="status"></div></fieldset></form>
-<details class="reveal"><summary>See what it does</summary><figure class="term"><figcaption><span>$ blood run</span></figcaption><pre tabindex="0">blood trap: integer_overflow in hello:hello.main at main.blood:6</pre></figure></details>
+<details class="reveal"><summary>See what it does</summary><figure class="term" aria-label="Output of blood run"><figcaption><span>$ blood run</span></figcaption><pre>blood trap: integer_overflow in hello:hello.main at main.blood:6</pre></figure></details>
 <p>Blood calls this a <strong>trap</strong>. The program ends at once, and nothing after that line runs. Your terminal also shows a list headed <code>backtrace</code>, which this course leaves out because its numbers change on every run.</p>
 <p>The same thing happens at the top end. A <code>u8</code> holds 0 to 255, so adding 1 to 255 in a <code>u8</code> traps as well. With <code>u64</code> the top is about 18 quintillion, so in everyday code it is the bottom edge that catches you: any subtraction of two <code>u64</code> values can trap.</p>
 <p>Numbers of different types don't mix:</p>
-<figure class="listing"><figcaption><span>main.blood</span><a href="examples/mixed.blood">whole file</a></figcaption><pre tabindex="0"><code><span class="ln"><span class="kw">namespace</span> hello</span>
+<figure class="listing" aria-label="Program mixed.blood"><figcaption><span>main.blood</span><a href="examples/mixed.blood">whole file<span class="vh">, mixed.blood</span></a></figcaption><pre data-name="Program mixed.blood"><code><span class="ln"><span class="kw">namespace</span> hello</span>
 <span class="ln"></span>
 <span class="ln"><span class="kw">pub</span> <span class="kw">fn</span> main() <span class="kw">needs</span> { std.sys.Stdio } <span class="kw">fails</span> { std.sys.IoError } {</span>
 <span class="ln">    <span class="kw">let</span> copies: u8 = <span class="num">3</span></span>
 <span class="ln">    <span class="kw">let</span> pages: u64 = <span class="num">320</span></span>
 <span class="ln">    std.sys.Stdio.write_out(<span class="str">"${copies * pages}\n"</span>)?</span>
 <span class="ln">}</span></code></pre></figure>
-<figure class="term"><figcaption><span>$ blood check</span></figcaption><pre tabindex="0">[check] rejected type_mismatch: expected `u8`, found `u64`: convert it with `.to_u8()` (hello.main) at main.blood:6:32 (expr 11)
+<figure class="term" aria-label="Output of blood check"><figcaption><span>$ blood check</span></figcaption><pre>[check] rejected type_mismatch: expected `u8`, found `u64`: convert it with `.to_u8()` (hello.main) at main.blood:6:32 (expr 11)
  --&gt; main.blood:6:32
   |
 6 |     std.sys.Stdio.write_out("${copies * pages}\n")?
 error: 1 definition(s) refused</pre></figure>
 <p>The message proposes <code>.to_u8()</code>, because it reads the line from left to right and takes the first type as the one you wanted. Following that advice would be a mistake. See what <code>to_u8</code> does to 320:</p>
-<figure class="listing"><figcaption><span>main.blood</span><a href="examples/shrink.blood">whole file</a></figcaption><pre tabindex="0"><code><span class="ln"><span class="kw">namespace</span> hello</span>
+<figure class="listing" aria-label="Program shrink.blood"><figcaption><span>main.blood</span><a href="examples/shrink.blood">whole file<span class="vh">, shrink.blood</span></a></figcaption><pre data-name="Program shrink.blood"><code><span class="ln"><span class="kw">namespace</span> hello</span>
 <span class="ln"></span>
 <span class="ln"><span class="kw">pub</span> <span class="kw">fn</span> main() <span class="kw">needs</span> { std.sys.Stdio } <span class="kw">fails</span> { std.sys.IoError } {</span>
 <span class="ln">    <span class="kw">let</span> pages: u64 = <span class="num">320</span></span>
 <span class="ln">    <span class="kw">let</span> small = pages.to_u8()</span>
 <span class="ln">    std.sys.Stdio.write_out(<span class="str">"$small\n"</span>)?</span>
 <span class="ln">}</span></code></pre></figure>
-<figure class="term"><figcaption><span>$ blood run</span></figcaption><pre tabindex="0">64</pre></figure>
+<figure class="term" aria-label="Output of blood run"><figcaption><span>$ blood run</span></figcaption><pre>64</pre></figure>
 <p>320 does not fit in a <code>u8</code>, and a conversion does not trap. It keeps the part that fits, which is 320 - 256. So convert towards the larger type, <code>copies.to_u64() * pages</code>, and read a compiler's suggestion as one possible change, not as the answer.</p>
 <form class="quiz" id="q2"><fieldset><legend>Explain it</legend><p><code>copies</code> is a <code>u8</code> and <code>pages</code> is a <code>u64</code>. Why is <code>copies.to_u64() * pages</code> the better fix?</p><div class="opt"><label><input type="radio" name="q2" value="0"><span><code>u64</code> arithmetic is faster than <code>u8</code> arithmetic.</span></label><p class="why" hidden><strong>Not this one.</strong> Speed is not the problem here. The answer would be wrong.</p></div><div class="opt"><label><input type="radio" name="q2" value="1" data-right><span>Every <code>u8</code> value fits in a <code>u64</code>, so nothing can be lost.</span></label><p class="why" hidden><strong>Right.</strong> Going the other way, any <code>pages</code> above 255 would silently turn into a different number.</p></div><div class="opt"><label><input type="radio" name="q2" value="2"><span><code>.to_u8()</code> would trap on 320.</span></label><p class="why" hidden><strong>Not this one.</strong> Arithmetic traps, but conversions don't. <code>.to_u8()</code> quietly gives 64, which is worse than a trap.</p></div><div class="opt"><label><input type="radio" name="q2" value="3"><span>The result of a multiplication must always be <code>u64</code>.</span></label><p class="why" hidden><strong>Not this one.</strong> Two <code>u8</code> values multiply to a <code>u8</code>. The two sides only have to agree.</p></div><button type="submit">Check answer</button><div class="fb" role="status"></div></fieldset></form>
 <h2 id="text">Text</h2>
 <p><code>+</code> does not join text. Build it with <code>$</code>, or add to the end with <code>push</code>:</p>
-<figure class="listing"><figcaption><span>main.blood</span><a href="examples/text.blood">whole file</a></figcaption><pre tabindex="0"><code><span class="ln"><span class="kw">namespace</span> hello</span>
+<figure class="listing" aria-label="Program text.blood"><figcaption><span>main.blood</span><a href="examples/text.blood">whole file<span class="vh">, text.blood</span></a></figcaption><pre data-name="Program text.blood"><code><span class="ln"><span class="kw">namespace</span> hello</span>
 <span class="ln"></span>
 <span class="ln"><span class="kw">pub</span> <span class="kw">fn</span> main() <span class="kw">needs</span> { std.sys.Stdio } <span class="kw">fails</span> { std.sys.IoError } {</span>
 <span class="ln">    <span class="kw">let</span> title: str = <span class="str">"Emma"</span></span>
@@ -104,20 +113,20 @@ error: 1 definition(s) refused</pre></figure>
 <span class="ln">    std.sys.Stdio.write_out(<span class="str">"$label\n"</span>)?</span>
 <span class="ln">    std.sys.Stdio.write_out(<span class="str">"${label.contains("Austen")} ${label.lower()}\n"</span>)?</span>
 <span class="ln">}</span></code></pre></figure>
-<figure class="term"><figcaption><span>$ blood run</span></figcaption><pre tabindex="0">Emma by Jane Austen (1815)
+<figure class="term" aria-label="Output of blood run"><figcaption><span>$ blood run</span></figcaption><pre>Emma by Jane Austen (1815)
 true emma by jane austen (1815)</pre></figure>
 <p><code>push</code> changed <code>label</code> itself. In Python a string never changes, and <code>s += "!"</code> makes a new one. In Blood, text can grow in place the way a Python list does, and that will matter from the next chapter on.</p>
 <form class="predict" id="p3"><fieldset><legend>Predict the output</legend><p><code>len</code> counts something other than letters here, and <code>word[0..3]</code> means "from position 0 up to, not including, 3".</p>
-<figure class="listing"><figcaption><span>main.blood</span><a href="examples/cafe.blood">whole file</a></figcaption><pre tabindex="0"><code><span class="ln"><span class="kw">namespace</span> hello</span>
+<figure class="listing" aria-label="Program cafe.blood"><figcaption><span>main.blood</span><a href="examples/cafe.blood">whole file<span class="vh">, cafe.blood</span></a></figcaption><pre data-name="Program cafe.blood"><code><span class="ln"><span class="kw">namespace</span> hello</span>
 <span class="ln"></span>
 <span class="ln"><span class="kw">pub</span> <span class="kw">fn</span> main() <span class="kw">needs</span> { std.sys.Stdio } <span class="kw">fails</span> { std.sys.IoError } {</span>
 <span class="ln">    <span class="kw">let</span> word: str = <span class="str">"café"</span></span>
 <span class="ln">    std.sys.Stdio.write_out(<span class="str">"${word.len()} ${word[0..3]}\n"</span>)?</span>
-<span class="ln">}</span></code></pre></figure><label for="p3-in">What does it print?</label><textarea id="p3-in" rows="2" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea><ul class="known" hidden><li data-is="4 caf">The slice is right. The length is 5, because <code>len</code> counts bytes, and <code>é</code> takes two bytes.</li><li data-is="5 café">The length is right. The slice stops before position 3, so it takes three bytes: <code>caf</code>.</li><li data-is="4 café">Both parts differ. <code>len</code> counts bytes, and <code>é</code> takes two of them. The slice stops before position 3.</li></ul><button type="submit">Check prediction</button><div class="fb" role="status"></div></fieldset><details><summary>Show the real output</summary><figure class="term"><figcaption><span>$ blood run</span></figcaption><pre tabindex="0">5 caf</pre></figure></details></form>
+<span class="ln">}</span></code></pre></figure><label for="p3-in">What does it print?</label><textarea id="p3-in" rows="2" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea><ul class="known" hidden><li data-is="4 caf">The slice is right. The length is 5, because <code>len</code> counts bytes, and <code>é</code> takes two bytes.</li><li data-is="5 café">The length is right. The slice stops before position 3, so it takes three bytes: <code>caf</code>.</li><li data-is="4 café">Both parts differ. <code>len</code> counts bytes, and <code>é</code> takes two of them. The slice stops before position 3.</li></ul><button type="submit">Check prediction</button><div class="fb" role="status"></div></fieldset><details><summary>Show the real output</summary><figure class="term" aria-label="Output of blood run"><figcaption><span>$ blood run</span></figcaption><pre>5 caf</pre></figure></details></form>
 <p>Text is stored as UTF-8, in which plain English letters take one byte and most others take two to four. <code>len</code> and slices both count bytes. Cutting through the middle of a character, as <code>word[0..4]</code> would here, is a trap with the code <code>utf8_boundary</code>.</p>
 <h2 id="lists-and-loops">Lists and loops</h2>
 <p>A list is a <code>Vec</code>, short for vector, and it says what it holds. A <code>Vec&lt;u64&gt;</code> holds <code>u64</code> values and nothing else.</p>
-<figure class="listing"><figcaption><span>main.blood</span><a href="examples/list.blood">whole file</a></figcaption><pre tabindex="0"><code><span class="ln"><span class="kw">namespace</span> hello</span>
+<figure class="listing" aria-label="Program list.blood"><figcaption><span>main.blood</span><a href="examples/list.blood">whole file<span class="vh">, list.blood</span></a></figcaption><pre data-name="Program list.blood"><code><span class="ln"><span class="kw">namespace</span> hello</span>
 <span class="ln"></span>
 <span class="ln"><span class="kw">pub</span> <span class="kw">fn</span> main() <span class="kw">needs</span> { std.sys.Stdio } <span class="kw">fails</span> { std.sys.IoError } {</span>
 <span class="ln">    <span class="kw">let</span> pages: Vec&lt;u64&gt; = [<span class="num">320</span>, <span class="num">96</span>, <span class="num">210</span>]</span>
@@ -129,17 +138,17 @@ true emma by jane austen (1815)</pre></figure>
 <span class="ln">    }</span>
 <span class="ln">    std.sys.Stdio.write_out(<span class="str">"$total of ${pages.len()}\n"</span>)?</span>
 <span class="ln">}</span></code></pre></figure>
-<form class="predict" id="p4"><fieldset><legend>Trace it</legend><p>Write down <code>total</code> after each time round the loop, then the line it prints.</p><label for="p4-in">What does it print?</label><textarea id="p4-in" rows="2" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea><ul class="known" hidden><li data-is="626 of 3">That adds all three. The <code>if</code> skips 96.</li><li data-is="530 of 2">The total is right. <code>pages.len()</code> is the length of the whole list, not the number of values that were added.</li></ul><button type="submit">Check prediction</button><div class="fb" role="status"></div></fieldset><details><summary>Show the real output</summary><figure class="term"><figcaption><span>$ blood run</span></figcaption><pre tabindex="0">530 of 3</pre></figure></details></form>
+<form class="predict" id="p4"><fieldset><legend>Trace it</legend><p>Write down <code>total</code> after each time round the loop, then the line it prints.</p><label for="p4-in">What does it print?</label><textarea id="p4-in" rows="2" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea><ul class="known" hidden><li data-is="626 of 3">That adds all three. The <code>if</code> skips 96.</li><li data-is="530 of 2">The total is right. <code>pages.len()</code> is the length of the whole list, not the number of values that were added.</li></ul><button type="submit">Check prediction</button><div class="fb" role="status"></div></fieldset><details><summary>Show the real output</summary><figure class="term" aria-label="Output of blood run"><figcaption><span>$ blood run</span></figcaption><pre>530 of 3</pre></figure></details></form>
 <p><code>let total</code> can be changed later, as in Python. There is no <code>elif</code>; write <code>else if</code>. For <code>and</code>, <code>or</code> and <code>not</code>, write <code>&amp;&amp;</code>, <code>||</code> and <code>!</code>. A condition must be a <code>bool</code>, so <code>if pages.len()</code> is refused and you write <code>if pages.len() &gt; 0</code>. <code>if</code> also gives a value: <code>let size = if p &gt; 100 { "long" } else { "short" }</code>.</p>
 <p><code>pages[3]</code> asks for a fourth item. Blood cannot generally know the length before running, so this is a trap and not a refusal:</p>
-<figure class="term"><figcaption><span>$ blood run</span></figcaption><pre tabindex="0">blood trap: bounds_check in hello:hello.main at main.blood:5: index 3 out of bounds for len 3</pre></figure>
+<figure class="term" aria-label="Output of blood run"><figcaption><span>$ blood run</span></figcaption><pre>blood trap: bounds_check in hello:hello.main at main.blood:5: index 3 out of bounds for len 3</pre></figure>
 <p>Python's <code>pages[-1]</code> has no counterpart. The last item is <code>pages[pages.len() - 1]</code>, and on an empty list that subtraction traps.</p>
 <h2 id="write-a-test-before-you-trust-it">Write a test before you trust it</h2>
 <p>Here is a function that turns minutes into hours and minutes, with a test. Follow how the test was chosen, because you will do the next one yourself.</p>
 <p><strong>Say what the function promises.</strong> <code>clock(150)</code> gives <code>"2:30"</code>: hours, a colon, and minutes in two digits.</p>
 <p><strong>Pick an ordinary case.</strong> 150 has an exact answer you can work out by hand.</p>
 <p><strong>Pick a case near an edge.</strong> The promise says two digits, so choose minutes that need only one. 125 is two hours and five minutes.</p>
-<figure class="listing"><figcaption><span>main.blood</span><a href="examples/clock_bug.blood">whole file</a></figcaption><pre tabindex="0"><code><span class="ln"><span class="kw">namespace</span> hello</span>
+<figure class="listing" aria-label="Program clock_bug.blood"><figcaption><span>main.blood</span><a href="examples/clock_bug.blood">whole file<span class="vh">, clock_bug.blood</span></a></figcaption><pre data-name="Program clock_bug.blood"><code><span class="ln"><span class="kw">namespace</span> hello</span>
 <span class="ln"></span>
 <span class="ln"><span class="kw">fn</span> clock(minutes: u64) -&gt; str {</span>
 <span class="ln">    <span class="str">"${minutes / 60}:${minutes % 60}"</span></span>
@@ -153,7 +162,7 @@ true emma by jane austen (1815)</pre></figure>
 <span class="ln"><span class="kw">pub</span> <span class="kw">fn</span> main() {}</span></code></pre></figure>
 <p><code>minutes / 60</code> between two whole numbers gives a whole number, like <code>//</code> in Python, and <code>%</code> is the remainder.</p>
 <p><strong>Run it.</strong></p>
-<figure class="term"><figcaption><span>$ blood test</span></figcaption><pre tabindex="0">query-v2 test scope=workspace
+<figure class="term" aria-label="Output of blood test"><figcaption><span>$ blood test</span></figcaption><pre>query-v2 test scope=workspace
 hello.two digits after the colon (depth 0, Direct) native
   fail cases=1: blood failure: assert failed in hello:hello.two digits after the colon (main.blood:9)
 "2:5" != "2:05"
@@ -161,7 +170,7 @@ hello.two digits after the colon (depth 0, Direct) native
   rerun: blood test 'hello.two digits after the colon' --engine native
 listed=0 picked=1 executed=1 passed=0 failed=1 skipped=0 refused=0</pre></figure>
 <p>The ordinary case passed. The edge found the mistake: <code>125 % 60</code> is 5, and 5 prints as one digit. The left side is what <code>clock</code> gave and the right side is what you asked for, as in chapter 0. The mended version decides what to put before a small number, and its tests also cover the smallest input and the step from 59 to 60:</p>
-<figure class="listing"><figcaption><span>main.blood, part</span><a href="examples/clock.blood">whole file</a></figcaption><pre tabindex="0" style="counter-reset:ln 2"><code><span class="ln"><span class="kw">fn</span> clock(minutes: u64) -&gt; str {</span>
+<figure class="listing" aria-label="Program clock.blood"><figcaption><span>main.blood, part</span><a href="examples/clock.blood">whole file<span class="vh">, clock.blood</span></a></figcaption><pre data-name="Program clock.blood" style="counter-reset:ln 2"><code><span class="ln"><span class="kw">fn</span> clock(minutes: u64) -&gt; str {</span>
 <span class="ln">    <span class="kw">let</span> hours = minutes / <span class="num">60</span></span>
 <span class="ln">    <span class="kw">let</span> rest = minutes % <span class="num">60</span></span>
 <span class="ln">    <span class="kw">if</span> rest &lt; <span class="num">10</span> { <span class="str">"$hours:0$rest"</span> } <span class="kw">else</span> { <span class="str">"$hours:$rest"</span> }</span>
@@ -181,7 +190,7 @@ listed=0 picked=1 executed=1 passed=0 failed=1 skipped=0 refused=0</pre></figure
 <section class="try" aria-label="Exercise: Change it: pages left"><h3>Change it: pages left</h3><p>Write <code>pages_left(pages: u64, read: u64) -&gt; u64</code>. It gives the number of pages still to read, and 0 when <code>read</code> is larger than <code>pages</code>. Test the ordinary case and both sides of the edge.</p>
 <details class="hint"><summary>Hint 1</summary><p>Run the subtraction only when it is safe. What do you need to compare first?</p></details>
 <details class="hint"><summary>Hint 2</summary><p><code>if</code> gives a value, so the body can be a single <code>if read &gt; pages { ... } else { ... }</code>. The edge lies between <code>read == pages</code> and <code>read == pages + 1</code>.</p></details>
-<details class="solution"><summary>One solution</summary><figure class="listing"><figcaption><span>main.blood</span><a href="examples/pages_left.blood">whole file</a></figcaption><pre tabindex="0"><code><span class="ln"><span class="kw">namespace</span> hello</span>
+<details class="solution"><summary>One solution</summary><figure class="listing" aria-label="Program pages_left.blood"><figcaption><span>main.blood</span><a href="examples/pages_left.blood">whole file<span class="vh">, pages_left.blood</span></a></figcaption><pre data-name="Program pages_left.blood"><code><span class="ln"><span class="kw">namespace</span> hello</span>
 <span class="ln"></span>
 <span class="ln"><span class="kw">fn</span> pages_left(pages: u64, read: u64) -&gt; u64 {</span>
 <span class="ln">    <span class="kw">if</span> read &gt; pages { <span class="num">0</span> } <span class="kw">else</span> { pages - read }</span>
@@ -197,7 +206,7 @@ listed=0 picked=1 executed=1 passed=0 failed=1 skipped=0 refused=0</pre></figure
 <p>Computing <code>pages - read</code> first and checking the result afterwards does not work. By then the program has already stopped.</p></details></section>
 <section class="try" aria-label="Exercise: Write it: the longest word"><h3>Write it: the longest word</h3><p>Write <code>longest_len(words: Vec&lt;str&gt;) -&gt; u64</code>, which gives the length of the longest word in a list and 0 for an empty list. You can write a list straight into the test: <code>longest_len(["to", "the"])</code>.</p>
 <details class="hint"><summary>Hint</summary><p>Keep the best length so far in a variable that starts at 0, and compare each word with it.</p></details>
-<details class="solution"><summary>One solution</summary><figure class="listing"><figcaption><span>main.blood</span><a href="examples/longest_len.blood">whole file</a></figcaption><pre tabindex="0"><code><span class="ln"><span class="kw">namespace</span> hello</span>
+<details class="solution"><summary>One solution</summary><figure class="listing" aria-label="Program longest_len.blood"><figcaption><span>main.blood</span><a href="examples/longest_len.blood">whole file<span class="vh">, longest_len.blood</span></a></figcaption><pre data-name="Program longest_len.blood"><code><span class="ln"><span class="kw">namespace</span> hello</span>
 <span class="ln"></span>
 <span class="ln"><span class="kw">fn</span> longest_len(words: Vec&lt;str&gt;) -&gt; u64 {</span>
 <span class="ln">    <span class="kw">let</span> longest: u64 = <span class="num">0</span></span>
@@ -217,13 +226,14 @@ listed=0 picked=1 executed=1 passed=0 failed=1 skipped=0 refused=0</pre></figure
 <span class="ln"></span>
 <span class="ln"><span class="kw">pub</span> <span class="kw">fn</span> main() {}</span></code></pre></figure></details></section>
 <p>You will need <code>longest_len</code> again. In <a href="../05-views/">chapter 5</a> it gives back the word itself, which turns out to be a more interesting problem.</p>
+<h2 id="errors-in-this-chapter">Errors in this chapter</h2><p>Each of these has a page with its cause and its fix: <a href="../../errors/type_mismatch/"><code>type_mismatch</code></a>, <a href="../../errors/untyped_literal/"><code>untyped_literal</code></a>, <a href="../../errors/traps/#integer-overflow"><code>integer_overflow</code></a>, <a href="../../errors/traps/#bounds-check"><code>bounds_check</code></a>.</p>
 <nav class="pager" aria-label="Previous and next"><a rel="prev" class="prev" href="../../chapters/00-setup/"><span>Previous</span> 0. Set up and run</a><a rel="next" class="next" href="../../chapters/02-lending/"><span>Next</span> 2. Lending a value</a></nav>
 </main>
 <nav class="contents" id="contents" aria-label="Course contents"><h2>Contents</h2><ol><li><a href="../../chapters/00-setup/">0. Set up and run</a></li><li><a href="../../chapters/01-values/" aria-current="page">1. Values and tests</a><ol><li><a href="#every-value-has-a-type">Every value has a type</a></li><li><a href="#numbers-with-edges">Numbers with edges</a></li><li><a href="#text">Text</a></li><li><a href="#lists-and-loops">Lists and loops</a></li><li><a href="#write-a-test-before-you-trust-it">Write a test before you trust it</a></li></ol></li><li><a href="../../chapters/02-lending/">2. Lending a value</a></li><li><a href="../../chapters/03-shapes/">3. Shapes of data</a></li><li class="rev"><a href="../../reviews/a/">Review A: Chapters 0 to 3</a></li><li><a href="../../chapters/04-giving/">4. Giving a value away</a></li><li><a href="../../chapters/05-views/">5. Looking inside a value</a></li><li><a href="../../chapters/06-fixing/">6. Fixing ownership errors</a></li><li class="rev"><a href="../../reviews/b/">Review B: Chapters 2 to 6</a></li><li><a href="../../chapters/07-failures/">7. When things fail</a></li><li><a href="../../chapters/08-services/">8. Asking for services</a></li><li><a href="../../chapters/09-word-counter/">9. Build the word counter</a></li><li class="rev"><a href="../../practice/bill/">Practice: Splitting a bill</a></li><li class="rev"><a href="../../reviews/c/">Review C: The whole course</a></li></ol></nav>
 </div>
 <footer class="foot">
 <p>Blood is made by <a href="https://github.com/anomalyco/blood">the Blood project</a> and published under the MIT license. This is an independent tutorial about it, not an official Blood resource. Its examples were run with Blood 0.0.26.</p>
-<p><a href="https://github.com/anomalyco/blood">Blood on GitHub</a> · <a href="https://blood-lang.org/">blood-lang.org</a> · <a href="https://github.com/Code-in-Blood/Tutorial-in-Blood">Source of this tutorial</a> · Text under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
+<p><a href="https://github.com/anomalyco/blood">Blood on GitHub</a> · <a href="https://blood-lang.org/">blood-lang.org</a> · <a href="https://github.com/Code-in-Blood/Tutorial-in-Blood">Source of this tutorial</a> · <a href="../../accessibility/">Accessibility</a> · Text under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
 </footer>
 </body>
 </html>

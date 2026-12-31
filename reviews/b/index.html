@@ -7,27 +7,36 @@
 <meta name="description" content="Mixed practice on borrowing, moves, views and fixing ownership errors in Blood.">
 <meta property="og:title" content="Blood exercises: ownership, moves and views · Tutorial in Blood">
 <meta property="og:description" content="Mixed practice on borrowing, moves, views and fixing ownership errors in Blood.">
-<meta property="og:type" content="website">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Tutorial in Blood">
+<meta property="og:image" content="https://code-in-blood.github.io/Tutorial-in-Blood/assets/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Tutorial in Blood: a free course in the Blood programming language for people who know Python">
+<meta name="twitter:card" content="summary_large_image">
 <meta property="og:url" content="https://code-in-blood.github.io/Tutorial-in-Blood/reviews/b/">
 <link rel="canonical" href="https://code-in-blood.github.io/Tutorial-in-Blood/reviews/b/">
 <link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../../assets/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "TechArticle", "headline": "Blood exercises: ownership, moves and views · Tutorial in Blood", "url": "https://code-in-blood.github.io/Tutorial-in-Blood/reviews/b/", "description": "Mixed practice on borrowing, moves, views and fixing ownership errors in Blood.", "inLanguage": "en", "datePublished": "2026-12-28", "dateModified": "2026-12-31", "author": {"@type": "Organization", "name": "Tutorial in Blood contributors", "url": "https://github.com/Code-in-Blood/Tutorial-in-Blood"}, "license": "https://creativecommons.org/licenses/by/4.0/", "isAccessibleForFree": true, "about": {"@type": "ComputerLanguage", "name": "Blood", "url": "https://blood-lang.org/"}, "image": "https://code-in-blood.github.io/Tutorial-in-Blood/assets/share.png", "isPartOf": {"@type": "Course", "@id": "https://code-in-blood.github.io/Tutorial-in-Blood/#course", "name": "Tutorial in Blood", "url": "https://code-in-blood.github.io/Tutorial-in-Blood/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Tutorial in Blood", "item": "https://code-in-blood.github.io/Tutorial-in-Blood/"}, {"@type": "ListItem", "position": 2, "name": "Chapters 2 to 6", "item": "https://code-in-blood.github.io/Tutorial-in-Blood/reviews/b/"}]}]}</script>
 <script src="../../assets/course.js" defer></script>
 <noscript><style>.why[hidden]{display:block!important}form button{display:none}</style></noscript>
 </head>
 <body>
 <a class="skip" href="#main">Skip to the text</a>
 <header class="top"><a class="name" href="../../">Tutorial in Blood</a>
-<nav aria-label="Site"><a href="#contents">Contents</a><a href="../../why/">Why Blood</a><a href="../../about/">About</a><a href="https://blood-lang.org/">Blood</a></nav></header>
+<nav aria-label="Site"><a href="#contents">Contents</a><a href="../../python/">From Python</a><a href="../../errors/">Errors</a><a href="../../why/">Why Blood</a><a href="../../about/">About</a><a href="https://blood-lang.org/">Blood</a></nav></header>
 <div class="layout">
 <main id="main">
 <p class="kicker">Review B</p><h1>Chapters 2 to 6</h1>
 <p class="lede">Lending, giving and looking, mixed together. The first question each time is which of the three you have in front of you.</p>
+<p class="checked">Last checked with Blood 0.0.26. Page updated <time datetime="2026-12-31">31 December 2026</time>.</p>
+
 <p>As before: tomorrow, a few days later, and after about a week.</p>
 <div class="recall"><details><summary>What makes a plain <code>let b = a</code> a move, and what makes it a borrow?</summary><p>It moves if <code>b</code> is used to change the value, and borrows if <code>b</code> only reads. <code>let b = move a</code> always moves.</p></details><details><summary>What do the four questions ask?</summary><p>Who owns it, who is borrowing it, where the last use is, and what you wanted to happen.</p></details><details><summary>What is the difference between <code>.clone()</code> and <code>.to_owned()</code>?</summary><p><code>.to_owned()</code> turns something spelled <code>view str</code> into owned text. For everything else you copy with <code>.clone()</code>.</p></details><details><summary>What is a <code>u64</code> that is taken out of a list: a view or a copy?</summary><p>A copy. Numbers have no memory of their own to give back.</p></details></div>
 <h2 id="a-log">A log</h2>
 <form class="predict" id="p1"><fieldset><legend>Trace it</legend><p><code>note</code> is used twice. Mark where it is cloned and where it moves.</p>
-<figure class="listing"><figcaption><span>main.blood</span><a href="examples/trace.blood">whole file</a></figcaption><pre tabindex="0"><code><span class="ln"><span class="kw">namespace</span> hello</span>
+<figure class="listing" aria-label="Program trace.blood"><figcaption><span>main.blood</span><a href="examples/trace.blood">whole file<span class="vh">, trace.blood</span></a></figcaption><pre data-name="Program trace.blood"><code><span class="ln"><span class="kw">namespace</span> hello</span>
 <span class="ln"></span>
 <span class="ln"><span class="kw">fn</span> stamp(<span class="kw">mut</span> log: Vec&lt;str&gt;, <span class="kw">move</span> text: str) {</span>
 <span class="ln">    text.push(<span class="str">"!"</span>)</span>
@@ -42,14 +51,14 @@
 <span class="ln">    stamp(<span class="kw">mut</span> log, <span class="kw">move</span> note)</span>
 <span class="ln">    <span class="kw">let</span> first = log[<span class="num">0</span>]</span>
 <span class="ln">    std.sys.Stdio.write_out(<span class="str">"$first ${log.len()} ${log[1]}\n"</span>)?</span>
-<span class="ln">}</span></code></pre></figure><label for="p1-in">What does it print?</label><textarea id="p1-in" rows="2" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea><ul class="known" hidden><li data-is="opened! 2 opened!">The first call got a clone made before <code>push("ed")</code>, so it still says <code>open</code>.</li><li data-is="open! 2 opened"><code>stamp</code> adds <code>!</code> to whatever text it is given, in both calls.</li><li data-is="open 2 opened!"><code>stamp</code> adds <code>!</code> to the clone before it stores it.</li></ul><button type="submit">Check prediction</button><div class="fb" role="status"></div></fieldset><details><summary>Show the real output</summary><figure class="term"><figcaption><span>$ blood run</span></figcaption><pre tabindex="0">open! 2 opened!</pre></figure></details></form>
+<span class="ln">}</span></code></pre></figure><label for="p1-in">What does it print?</label><textarea id="p1-in" rows="2" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea><ul class="known" hidden><li data-is="opened! 2 opened!">The first call got a clone made before <code>push("ed")</code>, so it still says <code>open</code>.</li><li data-is="open! 2 opened"><code>stamp</code> adds <code>!</code> to whatever text it is given, in both calls.</li><li data-is="open 2 opened!"><code>stamp</code> adds <code>!</code> to the clone before it stores it.</li></ul><button type="submit">Check prediction</button><div class="fb" role="status"></div></fieldset><details><summary>Show the real output</summary><figure class="term" aria-label="Output of blood run"><figcaption><span>$ blood run</span></figcaption><pre>open! 2 opened!</pre></figure></details></form>
 <h2 id="three-refusals">Three refusals</h2>
 <p>For each program, decide first whether it was unsafe or only refused.</p>
-<form class="quiz" id="q2"><fieldset><legend>The badge</legend><figure class="listing"><figcaption><span>main.blood, part</span><a href="examples/badge.blood">whole file</a></figcaption><pre tabindex="0" style="counter-reset:ln 2"><code><span class="ln"><span class="kw">fn</span> badge(name: str) -&gt; <span class="kw">view</span> str {</span>
+<form class="quiz" id="q2"><fieldset><legend>The badge</legend><figure class="listing" aria-label="Program badge.blood"><figcaption><span>main.blood, part</span><a href="examples/badge.blood">whole file<span class="vh">, badge.blood</span></a></figcaption><pre data-name="Program badge.blood" style="counter-reset:ln 2"><code><span class="ln"><span class="kw">fn</span> badge(name: str) -&gt; <span class="kw">view</span> str {</span>
 <span class="ln">    <span class="kw">let</span> text = <span class="str">"[$name]"</span></span>
 <span class="ln">    text[<span class="num">0..</span>text.len()]</span>
 <span class="ln">}</span></code></pre></figure>
-<figure class="term"><figcaption><span>$ blood check</span></figcaption><pre tabindex="0">[access] rejected view_escapes: borrowed view (borrowed at expr 12) (hello:hello.badge) at main.blood:5:5 (expr 11)
+<figure class="term" aria-label="Output of blood check"><figcaption><span>$ blood check</span></figcaption><pre>[access] rejected view_escapes: borrowed view (borrowed at expr 12) (hello:hello.badge) at main.blood:5:5 (expr 11)
  --&gt; main.blood:5:5
   |
 5 |     text[0..text.len()]
@@ -60,14 +69,14 @@
   hint: the view borrows local `text` past its scope: write `.clone()` where the view is kept (a local cannot escape via `from`), or `move` `text` if it is owned, or declare `from {}` on the service or trait op when its result owns what it returns
 error: 1 definition(s) refused</pre></figure>
 <p>Which statement is right?</p><div class="opt"><label><input type="radio" name="q2" value="0"><span>Only refused. <code>text</code> is still there when <code>main</code> prints it.</span></label><p class="why" hidden><strong>Not this one.</strong> <code>text</code> belongs to <code>badge</code> and is finished when <code>badge</code> returns.</p></div><div class="opt"><label><input type="radio" name="q2" value="1" data-right><span>Unsafe. Return <code>str</code>, and give back the text itself.</span></label><p class="why" hidden><strong>Right.</strong> The owner is gone before the last use. Handing over the whole value makes the caller the owner.</p></div><div class="opt"><label><input type="radio" name="q2" value="2"><span>Unsafe. Write <code>move name</code> in the signature.</span></label><p class="why" hidden><strong>Not this one.</strong> The view looks at <code>text</code>, not at <code>name</code>. Owning <code>name</code> changes nothing about that.</p></div><div class="opt"><label><input type="radio" name="q2" value="3"><span>Only refused. Return <code>text[0..1]</code>, which is shorter.</span></label><p class="why" hidden><strong>Not this one.</strong> A short view of something that is gone is no better than a long one.</p></div><button type="submit">Check answer</button><div class="fb" role="status"></div></fieldset></form>
-<form class="quiz" id="q3"><fieldset><legend>The playlist</legend><figure class="listing"><figcaption><span>main.blood, part</span><a href="examples/playlist.blood">whole file</a></figcaption><pre tabindex="0" style="counter-reset:ln 19"><code><span class="ln"><span class="kw">pub</span> <span class="kw">fn</span> main() <span class="kw">needs</span> { std.sys.Stdio } <span class="kw">fails</span> { std.sys.IoError } {</span>
+<form class="quiz" id="q3"><fieldset><legend>The playlist</legend><figure class="listing" aria-label="Program playlist.blood"><figcaption><span>main.blood, part</span><a href="examples/playlist.blood">whole file<span class="vh">, playlist.blood</span></a></figcaption><pre data-name="Program playlist.blood" style="counter-reset:ln 19"><code><span class="ln"><span class="kw">pub</span> <span class="kw">fn</span> main() <span class="kw">needs</span> { std.sys.Stdio } <span class="kw">fails</span> { std.sys.IoError } {</span>
 <span class="ln">    <span class="kw">let</span> songs: Vec&lt;Song&gt; = [Song { title: <span class="str">"Blue"</span>, plays: <span class="num">3</span> }]</span>
 <span class="ln">    <span class="kw">let</span> top = most_played(songs)</span>
 <span class="ln">    songs.push(Song { title: <span class="str">"Hejira"</span>, plays: <span class="num">0</span> })</span>
 <span class="ln">    std.sys.Stdio.write_out(<span class="str">"$top of ${songs.len()}\n"</span>)?</span>
 <span class="ln">}</span></code></pre></figure>
 <p><code>most_played(songs)</code> gives a <code>view str</code>, the title of the song with the most plays.</p>
-<figure class="term"><figcaption><span>$ blood check</span></figcaption><pre tabindex="0">[access] rejected live_view: cannot mutate or move `songs` while view `top` borrows it (borrowed at expr 6) — finish using `top` first or `.clone()` it (hello:hello.main) at main.blood:23:5 (expr 9)
+<figure class="term" aria-label="Output of blood check"><figcaption><span>$ blood check</span></figcaption><pre>[access] rejected live_view: cannot mutate or move `songs` while view `top` borrows it (borrowed at expr 6) — finish using `top` first or `.clone()` it (hello:hello.main) at main.blood:23:5 (expr 9)
   --&gt; main.blood:23:5
    |
 23 |     songs.push(Song { title: "Hejira", plays: 0 })
@@ -77,7 +86,7 @@ error: 1 definition(s) refused</pre></figure>
 22 |     let top = most_played(songs)
 error: 1 definition(s) refused</pre></figure>
 <p>You want the title as it was before the new song came in, and the new number of songs. Which repair fits?</p><div class="opt"><label><input type="radio" name="q3" value="0"><span>Call <code>most_played</code> after the push.</span></label><p class="why" hidden><strong>Not this one.</strong> Often the right idea, but this function lets the later song win a tie. If the new song came in with 3 plays, you would get a different title. You wanted the one from before.</p></div><div class="opt"><label><input type="radio" name="q3" value="1"><span>Change <code>songs</code> to <code>mut songs</code> in the call.</span></label><p class="why" hidden><strong>Not this one.</strong> <code>most_played</code> only reads. Asking for more access doesn't make the view last longer.</p></div><div class="opt"><label><input type="radio" name="q3" value="2" data-right><span><code>let top = most_played(songs).to_owned()</code></span></label><p class="why" hidden><strong>Right.</strong> You want a value from an earlier moment that outlasts a change. That is what a separate copy is for.</p></div><div class="opt"><label><input type="radio" name="q3" value="3"><span><code>let top = move most_played(songs)</code></span></label><p class="why" hidden><strong>Not this one.</strong> The function returned a view, not an owner. There is nothing there to move.</p></div><button type="submit">Check answer</button><div class="fb" role="status"></div></fieldset></form>
-<form class="quiz" id="q4"><fieldset><legend>The table</legend><figure class="listing"><figcaption><span>main.blood</span><a href="examples/guests.blood">whole file</a></figcaption><pre tabindex="0"><code><span class="ln"><span class="kw">namespace</span> hello</span>
+<form class="quiz" id="q4"><fieldset><legend>The table</legend><figure class="listing" aria-label="Program guests.blood"><figcaption><span>main.blood</span><a href="examples/guests.blood">whole file<span class="vh">, guests.blood</span></a></figcaption><pre data-name="Program guests.blood"><code><span class="ln"><span class="kw">namespace</span> hello</span>
 <span class="ln"></span>
 <span class="ln"><span class="kw">fn</span> seat(<span class="kw">mut</span> table: Vec&lt;str&gt;, <span class="kw">move</span> guest: str) {</span>
 <span class="ln">    table.push(guest)</span>
@@ -89,7 +98,7 @@ error: 1 definition(s) refused</pre></figure>
 <span class="ln">    seat(<span class="kw">mut</span> table, <span class="kw">move</span> guest)</span>
 <span class="ln">    std.sys.Stdio.write_out(<span class="str">"$guest sits with ${table.len() - 1} others\n"</span>)?</span>
 <span class="ln">}</span></code></pre></figure>
-<figure class="term"><figcaption><span>$ blood check</span></figcaption><pre tabindex="0">[access] rejected use_after_move: use of moved value `guest` (moved at expr 7) — `.clone()` `guest` before moving it (hello:hello.main) at main.blood:11:30 (expr 15)
+<figure class="term" aria-label="Output of blood check"><figcaption><span>$ blood check</span></figcaption><pre>[access] rejected use_after_move: use of moved value `guest` (moved at expr 7) — `.clone()` `guest` before moving it (hello:hello.main) at main.blood:11:30 (expr 15)
   --&gt; main.blood:11:30
    |
 11 |     std.sys.Stdio.write_out("$guest sits with ${table.len() - 1} others\n")?
@@ -105,7 +114,7 @@ error: 1 definition(s) refused</pre></figure>
 <details class="hint"><summary>Hint 1</summary><p>Which method keeps the title it is given? Which only compares it?</p></details>
 <details class="hint"><summary>Hint 2</summary><p><code>lend</code> changes a book where it lies in the list. Remember what happens when you write <code>let b = lib.books[i]</code> and assign to a field of <code>b</code>.</p></details>
 <details class="hint"><summary>Hint 3</summary><p>Use <code>for b in mut lib.books</code> for <code>lend</code>. For <code>favourite</code>, keep a <code>view str</code> and the number of loans that goes with it.</p></details>
-<details class="solution"><summary>One solution</summary><figure class="listing"><figcaption><span>main.blood</span><a href="examples/library.blood">whole file</a></figcaption><pre tabindex="0"><code><span class="ln"><span class="kw">namespace</span> hello</span>
+<details class="solution"><summary>One solution</summary><figure class="listing" aria-label="Program library.blood"><figcaption><span>main.blood</span><a href="examples/library.blood">whole file<span class="vh">, library.blood</span></a></figcaption><pre data-name="Program library.blood"><code><span class="ln"><span class="kw">namespace</span> hello</span>
 <span class="ln"></span>
 <span class="ln"><span class="kw">struct</span> Book {</span>
 <span class="ln">    title: str</span>
@@ -156,13 +165,14 @@ error: 1 definition(s) refused</pre></figure>
 <span class="ln"></span>
 <span class="ln"><span class="kw">pub</span> <span class="kw">fn</span> main() {}</span></code></pre></figure>
 <p>In the test, <code>lib.add("Persuasion")</code> may come after <code>favourite</code>, because the view was used up in the <code>assert</code> before it.</p></details></section>
+
 <nav class="pager" aria-label="Previous and next"><a rel="prev" class="prev" href="../../chapters/06-fixing/"><span>Previous</span> 6. Fixing ownership errors</a><a rel="next" class="next" href="../../chapters/07-failures/"><span>Next</span> 7. When things fail</a></nav>
 </main>
 <nav class="contents" id="contents" aria-label="Course contents"><h2>Contents</h2><ol><li><a href="../../chapters/00-setup/">0. Set up and run</a></li><li><a href="../../chapters/01-values/">1. Values and tests</a></li><li><a href="../../chapters/02-lending/">2. Lending a value</a></li><li><a href="../../chapters/03-shapes/">3. Shapes of data</a></li><li class="rev"><a href="../../reviews/a/">Review A: Chapters 0 to 3</a></li><li><a href="../../chapters/04-giving/">4. Giving a value away</a></li><li><a href="../../chapters/05-views/">5. Looking inside a value</a></li><li><a href="../../chapters/06-fixing/">6. Fixing ownership errors</a></li><li class="rev"><a href="../../reviews/b/" aria-current="page">Review B: Chapters 2 to 6</a><ol><li><a href="#a-log">A log</a></li><li><a href="#three-refusals">Three refusals</a></li></ol></li><li><a href="../../chapters/07-failures/">7. When things fail</a></li><li><a href="../../chapters/08-services/">8. Asking for services</a></li><li><a href="../../chapters/09-word-counter/">9. Build the word counter</a></li><li class="rev"><a href="../../practice/bill/">Practice: Splitting a bill</a></li><li class="rev"><a href="../../reviews/c/">Review C: The whole course</a></li></ol></nav>
 </div>
 <footer class="foot">
 <p>Blood is made by <a href="https://github.com/anomalyco/blood">the Blood project</a> and published under the MIT license. This is an independent tutorial about it, not an official Blood resource. Its examples were run with Blood 0.0.26.</p>
-<p><a href="https://github.com/anomalyco/blood">Blood on GitHub</a> · <a href="https://blood-lang.org/">blood-lang.org</a> · <a href="https://github.com/Code-in-Blood/Tutorial-in-Blood">Source of this tutorial</a> · Text under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
+<p><a href="https://github.com/anomalyco/blood">Blood on GitHub</a> · <a href="https://blood-lang.org/">blood-lang.org</a> · <a href="https://github.com/Code-in-Blood/Tutorial-in-Blood">Source of this tutorial</a> · <a href="../../accessibility/">Accessibility</a> · Text under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
 </footer>
 </body>
 </html>

@@ -1,0 +1,5 @@
+[check] rejected contract_violation_static: this value is always above 100, and the type's `where` rule allows nothing above that: pass a smaller value, or change the rule (hello.main) at main.blood:6:25 (expr 1)
+ --> main.blood:6:25
+  |
+6 |     let done: Percent = 150
+error: 1 definition(s) refused

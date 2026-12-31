@@ -1,0 +1,54 @@
+# Tutorial in Blood
+
+> A free course in the Blood programming language for people who know Python and have never managed memory, borrowed or owned a value.
+
+Independent of the Blood project. Every program was run with Blood 0.0.26, an early pre-alpha version, and others may behave differently. Blood's own documentation is at https://github.com/anomalyco/blood.
+
+## Reference
+
+- [Blood for Python programmers](https://code-in-blood.github.io/Tutorial-in-Blood/python/): A one-page reference that puts common Python code next to the Blood equivalent: text, lists, dictionaries, functions, errors, files and tests.
+- [Compiler errors in Blood](https://code-in-blood.github.io/Tutorial-in-Blood/errors/): A list of Blood compiler error codes such as use_after_move, live_view and type_mismatch, each with a tested example, its cause and its fix.
+
+## Compiler errors
+
+- [use_after_move](https://code-in-blood.github.io/Tutorial-in-Blood/errors/use_after_move/): What the Blood compiler error use_after_move means, why a moved value cannot be used again, and how to choose between borrowing, cloning and reordering.
+- [live_view](https://code-in-blood.github.io/Tutorial-in-Blood/errors/live_view/): What the Blood compiler error live_view means, how to find where a borrow ends, and how to fix it by moving a line or cloning.
+- [view_escapes](https://code-in-blood.github.io/Tutorial-in-Blood/errors/view_escapes/): What the Blood compiler error view_escapes means, why a function cannot return a view of its own local value, and how to return an owned value instead.
+- [aliased_call_arguments](https://code-in-blood.github.io/Tutorial-in-Blood/errors/aliased_call_arguments/): What the Blood compiler error aliased_call_arguments means, why one value cannot be passed twice when one side may change it, and how to fix it.
+- [aliased_loop_source](https://code-in-blood.github.io/Tutorial-in-Blood/errors/aliased_loop_source/): What the Blood compiler error aliased_loop_source means, and how to add to or remove from a list that you are looping over.
+- [cannot_mutate_immutable_borrow](https://code-in-blood.github.io/Tutorial-in-Blood/errors/cannot_mutate_immutable_borrow/): What the Blood compiler error cannot_mutate_immutable_borrow means, and how to let a function change its argument with mut.
+- [convention_mismatch](https://code-in-blood.github.io/Tutorial-in-Blood/errors/convention_mismatch/): What the Blood compiler error convention_mismatch means, and when to write mut, move or clone for an argument.
+- [type_mismatch](https://code-in-blood.github.io/Tutorial-in-Blood/errors/type_mismatch/): What the Blood compiler error type_mismatch means, with fixes for mixed number types, Option values and empty lists.
+- [untyped_literal](https://code-in-blood.github.io/Tutorial-in-Blood/errors/untyped_literal/): What the Blood compiler error untyped_literal means, and how to give a number a type in Blood.
+- [invalid_operator](https://code-in-blood.github.io/Tutorial-in-Blood/errors/invalid_operator/): What the Blood compiler error invalid_operator means, and how to join text in Blood without the plus sign.
+- [unbound_name](https://code-in-blood.github.io/Tutorial-in-Blood/errors/unbound_name/): What the Blood compiler error unbound_name means: a misspelled name, a Python name that Blood lacks, or a variable from an inner block.
+- [missing_struct_field](https://code-in-blood.github.io/Tutorial-in-Blood/errors/missing_struct_field/): What the Blood compiler error missing_struct_field means, and how to create a struct with all its fields.
+- [non_exhaustive_match](https://code-in-blood.github.io/Tutorial-in-Blood/errors/non_exhaustive_match/): What the Blood compiler error non_exhaustive_match means in a match or a catch, and when to use a catch-all arm.
+- [trait_impl](https://code-in-blood.github.io/Tutorial-in-Blood/errors/trait_impl/): What the Blood compiler error trait_impl means, and how to compare and print your own types with derive.
+- [unhandled_failure](https://code-in-blood.github.io/Tutorial-in-Blood/errors/unhandled_failure/): What the Blood compiler error unhandled_failure means, and how to answer a failure with ??, ? or catch.
+- [service_wiring](https://code-in-blood.github.io/Tutorial-in-Blood/errors/service_wiring/): What the Blood compiler error service_wiring means, and how to declare the terminal, files and other services with needs or provide.
+- [contract_violation_static](https://code-in-blood.github.io/Tutorial-in-Blood/errors/contract_violation_static/): What the Blood compiler error contract_violation_static means, and how requires and where rules limit values in Blood.
+- [Traps: errors while the program runs](https://code-in-blood.github.io/Tutorial-in-Blood/errors/traps/): What a blood trap is, and how to fix integer_overflow, bounds_check, division_by_zero, utf8_boundary and requires_violation.
+
+## Course
+
+- [Chapter 0: Set up and run](https://code-in-blood.github.io/Tutorial-in-Blood/chapters/00-setup/): Install Blood 0.0.26 on Linux, or on Windows through WSL 2, then create, test and run a first program and read two kinds of error.
+- [Chapter 1: Values and tests](https://code-in-blood.github.io/Tutorial-in-Blood/chapters/01-values/): Number types and their limits, text, lists and writing tests in Blood, for programmers who know Python.
+- [Chapter 2: Lending a value](https://code-in-blood.github.io/Tutorial-in-Blood/chapters/02-lending/): How Blood functions borrow their arguments, when mut is needed and where, and what goes wrong when a list changes while something reads it.
+- [Chapter 3: Shapes of data](https://code-in-blood.github.io/Tutorial-in-Blood/chapters/03-shapes/): Structs, methods, enums, match and Option in Blood, and how they replace dictionaries, status strings and None.
+- [Review A: Chapters 0 to 3](https://code-in-blood.github.io/Tutorial-in-Blood/reviews/a/): Mixed practice on tests, numbers, borrowing, structs, enums and Option in Blood.
+- [Chapter 4: Giving a value away](https://code-in-blood.github.io/Tutorial-in-Blood/chapters/04-giving/): Ownership and moves in Blood, with move and clone, and why one list cannot have two owners.
+- [Chapter 5: Looking inside a value](https://code-in-blood.github.io/Tutorial-in-Blood/chapters/05-views/): Views into lists, text and structs in Blood, how to find where a borrow ends, and why a view cannot outlive what it looks at.
+- [Chapter 6: Fixing ownership errors](https://code-in-blood.github.io/Tutorial-in-Blood/chapters/06-fixing/): A four-step method for ownership errors in Blood, telling unsafe programs from ones the compiler merely refuses, and when clone is the right fix.
+- [Review B: Chapters 2 to 6](https://code-in-blood.github.io/Tutorial-in-Blood/reviews/b/): Mixed practice on borrowing, moves, views and fixing ownership errors in Blood.
+- [Chapter 7: When things fail](https://code-in-blood.github.io/Tutorial-in-Blood/chapters/07-failures/): Failures in Blood, with fails, the question mark, the double question mark and catch, compared with Python exceptions.
+- [Chapter 8: Asking for services](https://code-in-blood.github.io/Tutorial-in-Blood/chapters/08-services/): How Blood functions declare the files, terminal and other services they use with needs, and how provide replaces them in tests.
+- [Chapter 9: Build the word counter](https://code-in-blood.github.io/Tutorial-in-Blood/chapters/09-word-counter/): A guided project in Blood that combines the whole course into a tested command-line program that counts the words in a file.
+- [Practice: Splitting a bill](https://code-in-blood.github.io/Tutorial-in-Blood/practice/bill/): A small tested Blood program that splits a bill, with requires rules, tests on random input and limits on what a package may use.
+- [Review C: The whole course](https://code-in-blood.github.io/Tutorial-in-Blood/reviews/c/): Mixed practice on everything in the Blood course, with failures, services, ownership and tests in one larger exercise.
+
+## Optional
+
+- [Why Blood?](https://code-in-blood.github.io/Tutorial-in-Blood/why/): How Blood differs from Python, Go and Rust, why it is interesting for code written by AI agents, and what speaks against it today.
+- [About this course](https://code-in-blood.github.io/Tutorial-in-Blood/about/): The research behind this tutorial for the Blood programming language, what it does and does not show, how the examples are checked, and what has not been tested.
+- [Accessibility](https://code-in-blood.github.io/Tutorial-in-Blood/accessibility/): How accessible this Blood tutorial is: what was tested, what is known not to work, and how to report a problem.

@@ -1,0 +1,6 @@
+[check] rejected convention_mismatch: `hello.double` takes argument 1 by `mut`, but this argument is `view`; the callee writes it: write `mut` at the call (hello.main) at main.blood:9:12 (expr 4)
+ --> main.blood:9:12
+  |
+9 |     double(pages)
+  hint: write `mut <arg>` at the call site (never `<arg>: mut`); if `<arg>` is a parameter of this function, mark it `mut p: T` in the signature too
+error: 1 definition(s) refused

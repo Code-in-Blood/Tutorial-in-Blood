@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blood error live_view: cannot mutate or move while a view borrows it · Tutorial in Blood</title>
+<meta name="description" content="What the Blood compiler error live_view means, how to find where a borrow ends, and how to fix it by moving a line or cloning.">
+<meta property="og:title" content="Blood error live_view: cannot mutate or move while a view borrows it · Tutorial in Blood">
+<meta property="og:description" content="What the Blood compiler error live_view means, how to find where a borrow ends, and how to fix it by moving a line or cloning.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Tutorial in Blood">
+<meta property="og:image" content="https://code-in-blood.github.io/Tutorial-in-Blood/assets/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Tutorial in Blood: a free course in the Blood programming language for people who know Python">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:url" content="https://code-in-blood.github.io/Tutorial-in-Blood/errors/live_view/">
+<link rel="canonical" href="https://code-in-blood.github.io/Tutorial-in-Blood/errors/live_view/">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "TechArticle", "headline": "Blood error live_view: cannot mutate or move while a view borrows it · Tutorial in Blood", "url": "https://code-in-blood.github.io/Tutorial-in-Blood/errors/live_view/", "description": "What the Blood compiler error live_view means, how to find where a borrow ends, and how to fix it by moving a line or cloning.", "inLanguage": "en", "datePublished": "2026-12-31", "dateModified": "2026-12-31", "author": {"@type": "Organization", "name": "Tutorial in Blood contributors", "url": "https://github.com/Code-in-Blood/Tutorial-in-Blood"}, "license": "https://creativecommons.org/licenses/by/4.0/", "isAccessibleForFree": true, "about": {"@type": "ComputerLanguage", "name": "Blood", "url": "https://blood-lang.org/"}, "image": "https://code-in-blood.github.io/Tutorial-in-Blood/assets/share.png", "isPartOf": {"@type": "Course", "@id": "https://code-in-blood.github.io/Tutorial-in-Blood/#course", "name": "Tutorial in Blood", "url": "https://code-in-blood.github.io/Tutorial-in-Blood/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Tutorial in Blood", "item": "https://code-in-blood.github.io/Tutorial-in-Blood/"}, {"@type": "ListItem", "position": 2, "name": "Compiler errors", "item": "https://code-in-blood.github.io/Tutorial-in-Blood/errors/"}, {"@type": "ListItem", "position": 3, "name": "live_view", "item": "https://code-in-blood.github.io/Tutorial-in-Blood/errors/live_view/"}]}]}</script>
+<script src="../../assets/course.js" defer></script>
+<noscript><style>.why[hidden]{display:block!important}form button{display:none}</style></noscript>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top"><a class="name" href="../../">Tutorial in Blood</a>
+<nav aria-label="Site"><a href="#contents">Contents</a><a href="../../python/">From Python</a><a href="../../errors/">Errors</a><a href="../../why/">Why Blood</a><a href="../../about/">About</a><a href="https://blood-lang.org/">Blood</a></nav></header>
+<div class="layout">
+<main id="main">
+<p class="kicker"><a href="../../errors/">Compiler errors</a></p><h1><code>live_view</code></h1>
+<p class="lede">You are changing a value while another variable is still looking inside it. Make the change before the view is created or after its last use, or clone the part you need.</p>
+<p class="checked">Last checked with Blood 0.0.26. Page updated <time datetime="2026-12-31">31 December 2026</time>.</p>
+
+<h2 id="a-program-that-causes-it">A program that causes it</h2>
+<figure class="listing" aria-label="Program broken.blood"><figcaption><span>main.blood</span><a href="examples/broken.blood">whole file<span class="vh">, broken.blood</span></a></figcaption><pre data-name="Program broken.blood"><code><span class="ln"><span class="kw">namespace</span> hello</span>
+<span class="ln"></span>
+<span class="ln"><span class="kw">pub</span> <span class="kw">fn</span> main() <span class="kw">needs</span> { std.sys.Stdio } <span class="kw">fails</span> { std.sys.IoError } {</span>
+<span class="ln">    <span class="kw">let</span> queue: Vec&lt;str&gt; = [<span class="str">"Ada"</span>, <span class="str">"Grace"</span>]</span>
+<span class="ln">    <span class="kw">let</span> next = queue[<span class="num">0</span>]</span>
+<span class="ln">    queue.push(<span class="str">"Alan"</span>)</span>
+<span class="ln">    std.sys.Stdio.write_out(<span class="str">"next is $next\n"</span>)?</span>
+<span class="ln">}</span></code></pre></figure>
+<figure class="term" aria-label="Output of blood check"><figcaption><span>$ blood check</span></figcaption><pre>[access] rejected live_view: cannot mutate or move `queue` while view `next` borrows it (borrowed at expr 5) — finish using `next` first or `.clone()` it (hello:hello.main) at main.blood:6:5 (expr 9)
+ --&gt; main.blood:6:5
+  |
+6 |     queue.push("Alan")
+ at main.blood:5:16 (expr 5): `next` borrows `queue` here
+ --&gt; main.blood:5:16
+  |
+5 |     let next = queue[0]
+error: 1 definition(s) refused</pre></figure>
+<h2 id="why-blood-refuses-it">Why Blood refuses it</h2>
+<p><code>let next = queue[0]</code> copies nothing. <code>next</code> is a <strong>view</strong> of the text inside the list. If the list is full, <code>push</code> moves its values to a larger piece of memory and gives the old piece back. <code>next</code> would then look at memory the list no longer has.</p>
+<p>A borrow lasts from the line that creates the view to <strong>the last line that uses it</strong>. The change on line 6 falls between the two.</p>
+<h2 id="how-to-fix-it">How to fix it</h2>
+<p><strong>Move a line.</strong> Here the view can be created after the push. This costs nothing, so try it first:</p>
+<figure class="listing" aria-label="Program fixed.blood"><figcaption><span>main.blood</span><a href="examples/fixed.blood">whole file<span class="vh">, fixed.blood</span></a></figcaption><pre data-name="Program fixed.blood"><code><span class="ln"><span class="kw">namespace</span> hello</span>
+<span class="ln"></span>
+<span class="ln"><span class="kw">pub</span> <span class="kw">fn</span> main() <span class="kw">needs</span> { std.sys.Stdio } <span class="kw">fails</span> { std.sys.IoError } {</span>
+<span class="ln">    <span class="kw">let</span> queue: Vec&lt;str&gt; = [<span class="str">"Ada"</span>, <span class="str">"Grace"</span>]</span>
+<span class="ln">    queue.push(<span class="str">"Alan"</span>)</span>
+<span class="ln">    <span class="kw">let</span> next = queue[<span class="num">0</span>]</span>
+<span class="ln">    std.sys.Stdio.write_out(<span class="str">"next is $next\n"</span>)?</span>
+<span class="ln">}</span></code></pre></figure>
+<figure class="term" aria-label="Output of blood run"><figcaption><span>$ blood run</span></figcaption><pre>next is Ada</pre></figure>
+<p><strong>Clone the part you need,</strong> if you want the old value after the change. Here the first name is replaced and still printed:</p>
+<figure class="listing" aria-label="Program cloned.blood"><figcaption><span>main.blood</span><a href="examples/cloned.blood">whole file<span class="vh">, cloned.blood</span></a></figcaption><pre data-name="Program cloned.blood"><code><span class="ln"><span class="kw">namespace</span> hello</span>
+<span class="ln"></span>
+<span class="ln"><span class="kw">pub</span> <span class="kw">fn</span> main() <span class="kw">needs</span> { std.sys.Stdio } <span class="kw">fails</span> { std.sys.IoError } {</span>
+<span class="ln">    <span class="kw">let</span> queue: Vec&lt;str&gt; = [<span class="str">"Ada"</span>, <span class="str">"Grace"</span>]</span>
+<span class="ln">    <span class="kw">let</span> next = queue[<span class="num">0</span>].clone()</span>
+<span class="ln">    queue[<span class="num">0</span>] = <span class="str">"Alan"</span></span>
+<span class="ln">    std.sys.Stdio.write_out(<span class="str">"$next left, $queue remain\n"</span>)?</span>
+<span class="ln">}</span></code></pre></figure>
+<figure class="term" aria-label="Output of blood run"><figcaption><span>$ blood run</span></figcaption><pre>Ada left, [Alan, Grace] remain</pre></figure>
+<h2 id="when-it-is-less-obvious">When it is less obvious</h2>
+<ul><li><strong>A function result can be a view.</strong> If a function returns <code>view str</code>, the value you passed in stays borrowed while you use the result.</li><li><strong>Changing another element is refused too.</strong> The compiler does not follow which element a view belongs to, so the whole list counts as borrowed. The program may have been harmless, but it still has to be rewritten.</li><li><strong>Another field of a struct is fine.</strong> You can change <code>book.read</code> while a view of <code>book.title</code> is in use.</li><li><strong>For a value of type <code>view str</code>,</strong> <code>.clone()</code> copies only the view. Use <code>.to_owned()</code> to get text of your own.</li></ul>
+<p><a href="../../chapters/05-views/">Chapter 5</a> draws what happens in memory. <a href="../../chapters/06-fixing/">Chapter 6</a> gives a method for errors like this one.</p>
+
+
+</main>
+<nav class="contents" id="contents" aria-label="Course contents"><h2>Contents</h2><ol><li><a href="../../chapters/00-setup/">0. Set up and run</a></li><li><a href="../../chapters/01-values/">1. Values and tests</a></li><li><a href="../../chapters/02-lending/">2. Lending a value</a></li><li><a href="../../chapters/03-shapes/">3. Shapes of data</a></li><li class="rev"><a href="../../reviews/a/">Review A: Chapters 0 to 3</a></li><li><a href="../../chapters/04-giving/">4. Giving a value away</a></li><li><a href="../../chapters/05-views/">5. Looking inside a value</a></li><li><a href="../../chapters/06-fixing/">6. Fixing ownership errors</a></li><li class="rev"><a href="../../reviews/b/">Review B: Chapters 2 to 6</a></li><li><a href="../../chapters/07-failures/">7. When things fail</a></li><li><a href="../../chapters/08-services/">8. Asking for services</a></li><li><a href="../../chapters/09-word-counter/">9. Build the word counter</a></li><li class="rev"><a href="../../practice/bill/">Practice: Splitting a bill</a></li><li class="rev"><a href="../../reviews/c/">Review C: The whole course</a></li></ol></nav>
+</div>
+<footer class="foot">
+<p>Blood is made by <a href="https://github.com/anomalyco/blood">the Blood project</a> and published under the MIT license. This is an independent tutorial about it, not an official Blood resource. Its examples were run with Blood 0.0.26.</p>
+<p><a href="https://github.com/anomalyco/blood">Blood on GitHub</a> · <a href="https://blood-lang.org/">blood-lang.org</a> · <a href="https://github.com/Code-in-Blood/Tutorial-in-Blood">Source of this tutorial</a> · <a href="../../accessibility/">Accessibility</a> · Text under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
+</footer>
+</body>
+</html>

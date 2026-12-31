@@ -1,0 +1,13 @@
+namespace hello
+
+fn trade(mut a: u64, mut b: u64) {
+    let old = a
+    a = b
+    b = old
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let days: Vec<u64> = [3, 5]
+    trade(mut days[0], mut days[1])
+    std.sys.Stdio.write_out("$days\n")?
+}

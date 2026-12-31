@@ -1,0 +1,6 @@
+namespace hello
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let count = 0
+    std.sys.Stdio.write_out("$count\n")?
+}

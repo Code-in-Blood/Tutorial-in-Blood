@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Accessibility of the Blood programming tutorial</title>
+<meta name="description" content="How accessible this Blood tutorial is: what was tested, what is known not to work, and how to report a problem.">
+<meta property="og:title" content="Accessibility of the Blood programming tutorial">
+<meta property="og:description" content="How accessible this Blood tutorial is: what was tested, what is known not to work, and how to report a problem.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Tutorial in Blood">
+<meta property="og:image" content="https://code-in-blood.github.io/Tutorial-in-Blood/assets/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Tutorial in Blood: a free course in the Blood programming language for people who know Python">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:url" content="https://code-in-blood.github.io/Tutorial-in-Blood/accessibility/">
+<link rel="canonical" href="https://code-in-blood.github.io/Tutorial-in-Blood/accessibility/">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "TechArticle", "headline": "Accessibility of the Blood programming tutorial", "url": "https://code-in-blood.github.io/Tutorial-in-Blood/accessibility/", "description": "How accessible this Blood tutorial is: what was tested, what is known not to work, and how to report a problem.", "inLanguage": "en", "datePublished": "2026-12-31", "dateModified": "2026-12-31", "author": {"@type": "Organization", "name": "Tutorial in Blood contributors", "url": "https://github.com/Code-in-Blood/Tutorial-in-Blood"}, "license": "https://creativecommons.org/licenses/by/4.0/", "isAccessibleForFree": true, "about": {"@type": "ComputerLanguage", "name": "Blood", "url": "https://blood-lang.org/"}, "image": "https://code-in-blood.github.io/Tutorial-in-Blood/assets/share.png", "isPartOf": {"@type": "Course", "@id": "https://code-in-blood.github.io/Tutorial-in-Blood/#course", "name": "Tutorial in Blood", "url": "https://code-in-blood.github.io/Tutorial-in-Blood/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Tutorial in Blood", "item": "https://code-in-blood.github.io/Tutorial-in-Blood/"}, {"@type": "ListItem", "position": 2, "name": "Accessibility", "item": "https://code-in-blood.github.io/Tutorial-in-Blood/accessibility/"}]}]}</script>
+<script src="../assets/course.js" defer></script>
+<noscript><style>.why[hidden]{display:block!important}form button{display:none}</style></noscript>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top"><a class="name" href="../">Tutorial in Blood</a>
+<nav aria-label="Site"><a href="#contents">Contents</a><a href="../python/">From Python</a><a href="../errors/">Errors</a><a href="../why/">Why Blood</a><a href="../about/">About</a><a href="https://blood-lang.org/">Blood</a></nav></header>
+<div class="layout">
+<main id="main">
+<h1>Accessibility</h1>
+<p class="lede">We want everyone to be able to take this course, including people who use a screen reader, a keyboard, large text or their own colours.</p>
+<p class="checked">Last checked with Blood 0.0.26. Page updated <time datetime="2026-12-31">31 December 2026</time>.</p>
+
+<p>The aim is level AA of the <a href="https://www.w3.org/TR/WCAG22/">Web Content Accessibility Guidelines</a> (WCAG) 2.2, with the stricter AAA level for the contrast of text.</p>
+<h2 id="what-should-work">What should work</h2>
+<ul><li><strong>Keyboard.</strong> Every quiz, button and link can be used without a mouse. Code that is too wide for the screen can be scrolled with the arrow keys once you reach it with Tab.</li><li><strong>Screen readers.</strong> Programs, outputs and copy buttons have names. Line numbers are marked as decoration. Quiz answers and copied text are announced.</li><li><strong>Drawings.</strong> Below each drawing, "The drawing in words" says the same as text.</li><li><strong>Large text and small screens.</strong> The page fits a width of 320 pixels, which is the same as 400% zoom on a common laptop screen.</li><li><strong>Colours.</strong> The site follows the light or dark setting of your device, and Windows contrast themes. No information depends on colour alone.</li><li><strong>Without scripts.</strong> Everything can be read with JavaScript turned off. The quizzes then show the explanation of every answer.</li></ul>
+<h2 id="how-it-was-tested">How it was tested</h2>
+<p>A program, <a href="https://github.com/dequelabs/axe-core">axe</a>, checks every page in light and dark mode before a change is published. A second script checks the width of the page, wider text spacing, and that a quiz can be answered with the keyboard.</p>
+<p><strong>No person has tested the site with a screen reader yet.</strong> Automatic checks find only some of the problems, so expect that some remain.</p>
+<h2 id="known-problems">Known problems</h2>
+<ul><li>Blood's own error messages contain long lines of symbols that are tiring to listen to. They are shown exactly as the compiler prints them.</li><li>Syntax colours in the programs are not announced. They repeat what the words already say.</li><li>The linked research papers and Blood's own site are outside this course and were not checked.</li></ul>
+<h2 id="tell-us">Tell us</h2>
+<p>If something gets in your way, please <a href="https://github.com/Code-in-Blood/Tutorial-in-Blood/issues">open an issue</a>. Say which page it was, what you tried to do, and which browser and assistive technology you use.</p>
+
+
+</main>
+<nav class="contents" id="contents" aria-label="Course contents"><h2>Contents</h2><ol><li><a href="../chapters/00-setup/">0. Set up and run</a></li><li><a href="../chapters/01-values/">1. Values and tests</a></li><li><a href="../chapters/02-lending/">2. Lending a value</a></li><li><a href="../chapters/03-shapes/">3. Shapes of data</a></li><li class="rev"><a href="../reviews/a/">Review A: Chapters 0 to 3</a></li><li><a href="../chapters/04-giving/">4. Giving a value away</a></li><li><a href="../chapters/05-views/">5. Looking inside a value</a></li><li><a href="../chapters/06-fixing/">6. Fixing ownership errors</a></li><li class="rev"><a href="../reviews/b/">Review B: Chapters 2 to 6</a></li><li><a href="../chapters/07-failures/">7. When things fail</a></li><li><a href="../chapters/08-services/">8. Asking for services</a></li><li><a href="../chapters/09-word-counter/">9. Build the word counter</a></li><li class="rev"><a href="../practice/bill/">Practice: Splitting a bill</a></li><li class="rev"><a href="../reviews/c/">Review C: The whole course</a></li></ol></nav>
+</div>
+<footer class="foot">
+<p>Blood is made by <a href="https://github.com/anomalyco/blood">the Blood project</a> and published under the MIT license. This is an independent tutorial about it, not an official Blood resource. Its examples were run with Blood 0.0.26.</p>
+<p><a href="https://github.com/anomalyco/blood">Blood on GitHub</a> · <a href="https://blood-lang.org/">blood-lang.org</a> · <a href="https://github.com/Code-in-Blood/Tutorial-in-Blood">Source of this tutorial</a> · <a href="../accessibility/" aria-current="page">Accessibility</a> · Text under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
+</footer>
+</body>
+</html>

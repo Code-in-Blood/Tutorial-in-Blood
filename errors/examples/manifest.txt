@@ -1,0 +1,1 @@
+sample refuse use_after_move

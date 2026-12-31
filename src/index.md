@@ -3,6 +3,8 @@ title: Tutorial in Blood
 search: Tutorial in Blood: the Blood programming language for Python programmers
 description: A free course in the Blood programming language for people who know Python and have never managed memory, borrowed or owned a value.
 lede: A course in the Blood programming language for people who know Python, or something like it, and have never had to think about memory.
+published: 2026-12-28
+updated: 2026-12-31
 ---
 [Blood](https://github.com/anomalyco/blood) is a compiled language with no garbage collector. Its compiler works out when each value can be freed, and refuses programs in which one part could change data that another is still reading. A function has to say in its signature what it may change, how it can fail and which outside services it uses. Here is a small one:
 
@@ -36,6 +38,11 @@ A Blood signature answers questions that you would settle in Python by reading t
 <li><span class="n">Practice</span><a href="practice/bill/">Splitting a bill</a><p>A second program, with rules for arguments and tests that make up their own input.</p></li>
 <li><span class="n">Review C</span><a href="reviews/c/">The whole course</a><p>A last set of problems and one larger exercise.</p></li>
 </ol>
+
+## Looking something up
+
+- [Blood for Python programmers](python/) puts common Python code next to the Blood equivalent, on one page.
+- [Compiler errors in Blood](errors/) explains error codes such as `use_after_move` and `live_view`, each with its cause and its fix.
 
 ## Before you start
 

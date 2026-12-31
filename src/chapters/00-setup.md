@@ -3,12 +3,15 @@ title: Set up Blood and run your first program
 search: Install the Blood programming language and run a first program
 description: Install Blood 0.0.26 on Linux, or on Windows through WSL 2, then create, test and run a first program and read two kinds of error.
 lede: Python reads your file and starts running it. Blood checks your file first, then builds a separate program, then runs that.
+published: 2026-12-28
+updated: 2026-12-31
+summary: Install Clang 16 or later and Blood 0.0.26 on Linux, or on Windows inside WSL 2. `blood new hello` makes a project. `blood check` looks for mistakes in all the code without running it, `blood test` runs the tests, and `blood run` starts `main`. `blood run` does not run tests and ignores mistakes in functions that `main` never uses.
 ---
 Each `blood` command goes a different distance along that path. Pick one to see how far it gets.
 
-<div class="row" id="commands"><button type="button" aria-pressed="false" data-reach="2" data-end="Nothing runs" data-out="ok: check">blood check</button><button type="button" aria-pressed="false" data-reach="4" data-end="Your tests run" data-out="ok listed=0 picked=1 executed=1 passed=1 failed=0 skipped=0 refused=0">blood test</button><button type="button" aria-pressed="true" data-reach="4" data-end="main runs" data-out="hello from hello">blood run</button></div>
+<div class="row" id="commands" role="group" aria-label="Choose a command"><button type="button" aria-pressed="false" data-reach="2" data-end="Nothing runs" data-out="ok: check">blood check</button><button type="button" aria-pressed="false" data-reach="4" data-end="Your tests run" data-out="ok listed=0 picked=1 executed=1 passed=1 failed=0 skipped=0 refused=0">blood test</button><button type="button" aria-pressed="true" data-reach="4" data-end="main runs" data-out="hello from hello">blood run</button></div>
 <ol class="steps" id="steps"><li class="on"><b>Your file</b><span><code>main.blood</code>, the text you wrote</span></li><li class="on"><b>Check</b><span>Blood looks for mistakes</span></li><li class="on"><b>Build</b><span>Clang makes a program</span></li><li class="on"><b>Start</b><span>main runs</span></li></ol>
-<figure class="term"><pre id="steps-out" tabindex="0" aria-live="polite">$ blood run
+<figure class="term" aria-label="What the command prints"><pre id="steps-out" aria-live="polite">$ blood run
 hello from hello</pre></figure>
 
 By the end of this chapter you will have installed Blood, created a project, tested it and run it. You will also have read two error messages and decided what to change.
@@ -19,7 +22,7 @@ By the end of this chapter you will have installed Blood, created a project, tes
 
 Blood uses another tool, Clang, to turn checked code into a program your computer can run. That is why there are two things to install.
 
-<div class="row" id="os" hidden><button type="button" data-os="linux" aria-pressed="true">Linux</button><button type="button" data-os="windows" aria-pressed="false">Windows</button></div>
+<div class="row" id="os" role="group" aria-label="Your operating system" hidden><button type="button" data-os="linux" aria-pressed="true">Linux</button><button type="button" data-os="windows" aria-pressed="false">Windows</button></div>
 
 <div class="windows-only">
 

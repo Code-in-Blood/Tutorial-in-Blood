@@ -1,0 +1,5 @@
+[check] rejected type_mismatch: expected `u64`, found `u8`: convert it with `.to_u64()` (hello.main) at main.blood:6:32 (expr 11)
+ --> main.blood:6:32
+  |
+6 |     std.sys.Stdio.write_out("${each * boxes}\n")?
+error: 1 definition(s) refused

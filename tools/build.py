@@ -9,6 +9,7 @@ them by name, and they come from the example files that tools/verify.py runs.
 docs/authoring.md describes the source format.
 """
 import html
+import json
 import re
 import sys
 from pathlib import Path
@@ -39,7 +40,32 @@ PAGES = [
     ("practice/bill", "Practice", "Splitting a bill"),
     ("reviews/c", "Review C", "The whole course"),
 ]
-EXTRA = ["", "why", "about"]
+VERSION = "0.0.26"  # the Blood the examples were run with
+
+# One page per error code, in the order of errors/. (code, what happened)
+ERRORS = [
+    ("use_after_move", "A value is used after it was given away"),
+    ("live_view", "Something changes while a view of it is still in use"),
+    ("view_escapes", "A view would outlive the value it looks at"),
+    ("aliased_call_arguments", "Two arguments of one call reach the same value, and one may change it"),
+    ("aliased_loop_source", "A list changes while a loop is walking through it"),
+    ("cannot_mutate_immutable_borrow", "A function changes a parameter that it may only read"),
+    ("convention_mismatch", "A call leaves out <code>mut</code> or <code>move</code>"),
+    ("type_mismatch", "A value has another type than the one expected"),
+    ("untyped_literal", "A number or an empty list does not say its type"),
+    ("invalid_operator", "An operator such as <code>+</code> does not exist for this type"),
+    ("unbound_name", "Nothing has this name"),
+    ("missing_struct_field", "A struct is created without one of its fields"),
+    ("non_exhaustive_match", "A <code>match</code> or <code>catch</code> leaves out a case"),
+    ("trait_impl", "A type lacks an ability such as comparing or printing"),
+    ("unhandled_failure", "A call can fail, and nothing answers that"),
+    ("service_wiring", "A function uses a file, the terminal or another service without asking"),
+    ("contract_violation_static", "A value breaks a <code>requires</code> or <code>where</code> rule"),
+    ("traps", "Errors that stop a running program, such as <code>integer_overflow</code>"),
+]
+TRAPS = ["integer_overflow", "bounds_check", "division_by_zero", "utf8_boundary", "requires_violation"]
+EXTRA = ["", "python", "errors", "why", "about", "accessibility"]
+FOLDERS = EXTRA + [p[0] for p in PAGES] + [f"errors/{code}" for code, _ in ERRORS]
 
 # Codes that show Google and Bing who owns the site: add "google: CODE" or
 # "bing: CODE" to the top of src/index.md.
@@ -90,6 +116,18 @@ def inline(text):
     return text
 
 
+def plain(marked):
+    """The words of a piece of HTML."""
+    return html.unescape(re.sub(r"<[^>]*>", "", marked))
+
+
+def day(iso):
+    """2026-12-31 as 31 December 2026."""
+    year, month, date = iso.split("-")
+    names = "January February March April May June July August September October November December".split()
+    return f"{int(date)} {names[int(month) - 1]} {year}"
+
+
 def slugify(text):
     return re.sub(r"[^a-z0-9]+", "-", re.sub(r"[`*]", "", text).lower()).strip("-")
 
@@ -138,6 +176,9 @@ class Page:
         _, head, body = text.split("---\n", 2)
         self.meta = dict(line.split(": ", 1) for line in head.strip().splitlines())
         self.root = "../" * (folder.count("/") + 1) if folder else ""
+        for need in ("title", "search", "description", "published", "updated"):
+            if need not in self.meta:
+                raise SystemExit(f"{source}: no {need}: line at the top")
         self.lines = body.split("\n")
         self.body = self.blocks(self.lines)
 
@@ -148,7 +189,7 @@ class Page:
             line = lines[i]
             if not line.strip():
                 i += 1
-            elif m := re.fullmatch(r"\{(quiz|predict|hint|solution|recall|optional|figure|try)\b ?(.*)\}", line):
+            elif m := re.fullmatch(r"\{(quiz|predict|hint|solution|recall|optional|figure|try|errors)\b ?(.*)\}", line):
                 end = self.closing(lines, i, m[1])
                 out.append(getattr(self, "b_" + m[1])(m[2], lines[i + 1 : end]))
                 i = end + 1
@@ -206,18 +247,25 @@ class Page:
         raise SystemExit(f"{self.folder}: {{{tag}}} opened on line {start + 1} of a block is never closed")
 
     def table(self, rows):
-        cells = [[inline(c.strip()) for c in re.split(r"(?<!\\)\|", r.strip().strip("|"))] for r in rows]
+        cells = [[inline(c.strip().replace("\\|", "|")) for c in re.split(r"(?<!\\)\|", r.strip().strip("|"))] for r in rows]
+        if not all(cells[0]):
+            raise SystemExit(f"{self.folder}: a table has an empty heading: {rows[0]}")
         head = "".join(f'<th scope="col">{c}</th>' for c in cells[0])
-        body = "".join("<tr>" + "".join(f"<td>{c}</td>" for c in r) + "</tr>" for r in cells[2:])
-        return f'<div class="scroll" tabindex="0" role="region" aria-label="Table"><table><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table></div>'
+        # With three columns or more, the first one names the row.
+        first = ('<th scope="row">', "</th>") if len(cells[0]) > 2 else ("<td>", "</td>")
+        body = "".join("<tr>" + first[0] + r[0] + first[1] + "".join(f"<td>{c}</td>" for c in r[1:]) + "</tr>" for r in cells[2:])
+        label = html.escape(f"Table: {plain(self.sections[-1][1]) if self.sections else plain(inline(self.meta['title']))}")
+        return f'<div class="scroll" data-name="{label}"><table><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table></div>'
 
     # -- listings ----------------------------------------------------------
     def listing(self, code, full, start=1, label="main.blood"):
         rows = "\n".join(f'<span class="ln">{line}</span>' for line in self.split_spans(highlight(code)))
         style = f' style="counter-reset:ln {start - 1}"' if start != 1 else ""
-        link = f'<a href="examples/{full}.blood">whole file</a>' if full else ""
-        return (f'<figure class="listing"><figcaption><span>{label}</span>{link}</figcaption>'
-                f'<pre tabindex="0"{style}><code>{rows}</code></pre></figure>')
+        file = f"{full}.blood" if full else ""
+        link = f'<a href="examples/{file}">whole file<span class="vh">, {file}</span></a>' if full else ""
+        name = f"Program {file}" if full else "Program fragment"
+        return (f'<figure class="listing" aria-label="{name}"><figcaption><span>{label}</span>{link}</figcaption>'
+                f'<pre data-name="{name}"{style}><code>{rows}</code></pre></figure>')
 
     @staticmethod
     def split_spans(marked):
@@ -250,7 +298,8 @@ class Page:
     def terminal(self, text, copy=False, label=""):
         cap = f"<figcaption><span>{label}</span></figcaption>" if label else ""
         flag = " data-copy" if copy else ""
-        return f'<figure class="term"{flag}>{cap}<pre tabindex="0">{esc(text)}</pre></figure>'
+        name = html.escape("Commands to type" if copy else f"Output of {label[2:]}" if label.startswith("$ ") else "Text")
+        return f'<figure class="term" aria-label="{name}"{flag}>{cap}<pre>{esc(text)}</pre></figure>'
 
     def i_output(self, arg):
         arg, _, closed = arg.partition("|")
@@ -332,7 +381,30 @@ class Page:
 
     def b_figure(self, name, lines):
         caption = inline(" ".join(l for l in lines if l.strip()))
-        return f'<figure class="diagram"><div class="panels">{figures.draw(name)}</div><figcaption>{caption}</figcaption></figure>'
+        panels = figures.draw(name)
+        words = "".join(f"<dt>{esc(title)}</dt><dd>{esc(desc)}</dd>" for _, title, desc in panels)
+        about = f'<span class="vh">: {esc("; ".join(title for _, title, _ in panels))}</span>'
+        return (f'<figure class="diagram"><div class="panels">{"".join(drawing for drawing, _, _ in panels)}</div>'
+                f'<figcaption>{caption}</figcaption>'
+                f'<details class="words-for"><summary>The drawing in words{about}</summary><dl>{words}</dl></details></figure>')
+
+    def b_errors(self, _, lines):
+        rows = "".join(f'<li><a href="{self.root}errors/{code}/">{"Traps" if code == "traps" else f"<code>{code}</code>"}</a><p>{what}</p></li>'
+                       for code, what in ERRORS)
+        return f'<ul class="toc codes">{rows}</ul>'
+
+    def errors_here(self):
+        """Links to the pages about the error codes that this chapter's examples show."""
+        if not self.folder.startswith("chapters/"):
+            return ""
+        manifest = (ROOT / self.folder / "examples/manifest.txt").read_text().split("\n")
+        shown = {line.split()[2] for line in manifest if re.match(r"\w+ (refuse|trap) ", line)}
+        links = [f'<a href="{self.root}errors/{code}/"><code>{code}</code></a>' for code, _ in ERRORS if code in shown]
+        links += [f'<a href="{self.root}errors/traps/#{slugify(code)}"><code>{code}</code></a>' for code in TRAPS if code in shown]
+        if not links:
+            return ""
+        return ('<h2 id="errors-in-this-chapter">Errors in this chapter</h2><p>Each of these has a page with its cause and its fix: '
+                + ", ".join(links) + ".</p>")
 
     # -- the page around it ------------------------------------------------
     def contents(self):
@@ -360,16 +432,47 @@ class Page:
                 parts.append(f'<a rel="{rel}" class="{rel}" href="{self.root}{folder}/"><span>{word}</span> {name}</a>')
         return f'<nav class="pager" aria-label="Previous and next">{"".join(parts)}</nav>'
 
+    def data(self, full):
+        """The page described for search engines, in schema.org's terms."""
+        m, url = self.meta, PUBLIC + (self.folder + "/" if self.folder else "")
+        makers = {"@type": "Organization", "name": "Tutorial in Blood contributors", "url": REPO}
+        course = {"@type": "Course", "@id": PUBLIC + "#course", "name": "Tutorial in Blood", "url": PUBLIC}
+        page = {"@type": "TechArticle", "headline": full}
+        if not self.folder:
+            page = {**course, "provider": makers}
+        page.update({
+            "url": url, "description": m["description"], "inLanguage": "en", "datePublished": m["published"], "dateModified": m["updated"],
+            "author": makers, "license": "https://creativecommons.org/licenses/by/4.0/", "isAccessibleForFree": True,
+            "about": {"@type": "ComputerLanguage", "name": "Blood", "url": SITE}, "image": PUBLIC + "assets/share.png"})
+        graph = [page]
+        if self.folder:
+            page["isPartOf"] = course
+            trail = [("Tutorial in Blood", PUBLIC)]
+            if self.folder.startswith("errors/"):
+                trail.append(("Compiler errors", PUBLIC + "errors/"))
+            trail.append((re.sub("[`*]", "", m["title"]), url))
+            graph.append({"@type": "BreadcrumbList", "itemListElement": [
+                {"@type": "ListItem", "position": n, "name": name, "item": where} for n, (name, where) in enumerate(trail, 1)]})
+        return json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False).replace("<", "\\u003c")
+
     def render(self):
         m, r = self.meta, self.root
         label = next((l for f, l, _ in PAGES if f == self.folder), None)
         kicker = f'<p class="kicker">{"Chapter " + label if label.isdigit() else label}</p>' if label else ""
-        full = m["search"] if self.folder in ("", "why", "about") else f"{m['search']} · Tutorial in Blood"
+        if self.folder.startswith("errors/"):
+            kicker = f'<p class="kicker"><a href="{r}errors/">Compiler errors</a></p>'
+        full = m["search"] if self.folder in EXTRA else f"{m['search']} · Tutorial in Blood"
+        summary = (f'<details class="summary"><summary>Summary of this chapter, for looking things up (gives away some answers)</summary>'
+                   f'<p>{inline(m["summary"])}</p></details>') if "summary" in m else ""
+        checked = f'<p class="checked">Last checked with Blood {VERSION}. Page updated <time datetime="{m["updated"]}">{day(m["updated"])}</time>.</p>'
         proofs = "".join(f'<meta name="{name}" content="{html.escape(m[key])}">\n' for key, name in PROOFS.items() if key in m)
         lede = f'<p class="lede">{inline(m["lede"])}</p>' if "lede" in m else ""
         home = ' aria-current="page"' if not self.folder else ""
         why = ' aria-current="page"' if self.folder == "why" else ""
         about = ' aria-current="page"' if self.folder == "about" else ""
+        python = ' aria-current="page"' if self.folder == "python" else ""
+        errors = ' aria-current="page"' if self.folder == "errors" else ""
+        access = ' aria-current="page"' if self.folder == "accessibility" else ""
         aside = f'<nav class="contents" id="contents" aria-label="Course contents"><h2>Contents</h2>{self.contents()}</nav>'
         script = f'<script src="{r}assets/course.js" defer></script>'
         return f"""<!DOCTYPE html>
@@ -381,53 +484,80 @@ class Page:
 <meta name="description" content="{html.escape(m['description'])}">
 {proofs}<meta property="og:title" content="{html.escape(full)}">
 <meta property="og:description" content="{html.escape(m['description'])}">
-<meta property="og:type" content="website">
+<meta property="og:type" content="{'website' if not self.folder else 'article'}">
+<meta property="og:site_name" content="Tutorial in Blood">
+<meta property="og:image" content="{PUBLIC}assets/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Tutorial in Blood: a free course in the Blood programming language for people who know Python">
+<meta name="twitter:card" content="summary_large_image">
 <meta property="og:url" content="{PUBLIC}{self.folder + '/' if self.folder else ''}">
 <link rel="canonical" href="{PUBLIC}{self.folder + '/' if self.folder else ''}">
 <link rel="icon" href="{r}assets/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="{r}assets/style.css">
+<script type="application/ld+json">{self.data(full)}</script>
 {script}
 <noscript><style>.why[hidden]{{display:block!important}}form button{{display:none}}</style></noscript>
 </head>
 <body>
 <a class="skip" href="#main">Skip to the text</a>
 <header class="top"><a class="name" href="{r or './'}"{home}>Tutorial in Blood</a>
-<nav aria-label="Site"><a href="#contents">Contents</a><a href="{r}why/"{why}>Why Blood</a><a href="{r}about/"{about}>About</a><a href="{SITE}">Blood</a></nav></header>
+<nav aria-label="Site"><a href="#contents">Contents</a><a href="{r}python/"{python}>From Python</a><a href="{r}errors/"{errors}>Errors</a><a href="{r}why/"{why}>Why Blood</a><a href="{r}about/"{about}>About</a><a href="{SITE}">Blood</a></nav></header>
 <div class="layout">
 <main id="main">
 {kicker}<h1>{inline(m['title'])}</h1>
 {lede}
+{checked}
+{summary}
 {self.body}
+{self.errors_here()}
 {self.pager()}
 </main>
 {aside}
 </div>
 <footer class="foot">
-<p>Blood is made by <a href="{UPSTREAM}">the Blood project</a> and published under the MIT license. This is an independent tutorial about it, not an official Blood resource. Its examples were run with Blood 0.0.26.</p>
-<p><a href="{UPSTREAM}">Blood on GitHub</a> · <a href="{SITE}">blood-lang.org</a> · <a href="{REPO}">Source of this tutorial</a> · Text under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
+<p>Blood is made by <a href="{UPSTREAM}">the Blood project</a> and published under the MIT license. This is an independent tutorial about it, not an official Blood resource. Its examples were run with Blood {VERSION}.</p>
+<p><a href="{UPSTREAM}">Blood on GitHub</a> · <a href="{SITE}">blood-lang.org</a> · <a href="{REPO}">Source of this tutorial</a> · <a href="{r}accessibility/"{access}>Accessibility</a> · Text under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
 </footer>
 </body>
 </html>
 """
 
 
-def sitemap():
-    """The list of pages for search engines."""
-    urls = (PUBLIC + (folder + "/" if folder else "") for folder in EXTRA + [p[0] for p in PAGES])
-    rows = "".join(f"  <url><loc>{esc(url)}</loc></url>\n" for url in urls)
+def sitemap(pages):
+    """The list of pages for search engines, with the day each one last changed."""
+    rows = "".join(f"  <url><loc>{PUBLIC}{p.folder + '/' if p.folder else ''}</loc><lastmod>{p.meta['updated']}</lastmod></url>\n" for p in pages)
     return ('<?xml version="1.0" encoding="UTF-8"?>\n'
             f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{rows}</urlset>\n')
 
 
+def llms(pages):
+    """An index of the course in Markdown, for coding assistants (llmstxt.org)."""
+    by = {p.folder: p for p in pages}
+
+    def row(folder, name=None):
+        m = by[folder].meta
+        return f"- [{name or re.sub('[`*]', '', m['title'])}]({PUBLIC}{folder}/): {m['description']}\n"
+
+    chapters = "".join(row(f, f"{'Chapter ' if l.isdigit() else ''}{l}: {t}") for f, l, t in PAGES)
+    return (f"# Tutorial in Blood\n\n> {by[''].meta['description']}\n\n"
+            f"Independent of the Blood project. Every program was run with Blood {VERSION}, an early pre-alpha version, and others may behave differently. "
+            f"Blood's own documentation is at {UPSTREAM}.\n\n## Reference\n\n{row('python')}{row('errors')}"
+            f"\n## Compiler errors\n\n{''.join(row('errors/' + code) for code, _ in ERRORS)}"
+            f"\n## Course\n\n{chapters}\n## Optional\n\n{row('why')}{row('about')}{row('accessibility')}")
+
+
 def main():
     check, stale, files = "--check" in sys.argv, [], {}
-    for folder in EXTRA + [p[0] for p in PAGES]:
-        page = Page(folder)
+    pages = [Page(folder) for folder in FOLDERS]
+    for page in pages:
+        folder = page.folder
         unused = set(page.examples.modes) - page.examples.used
         if unused:
             print(f"note: {folder}: examples not shown on the page: {', '.join(sorted(unused))}")
         files[ROOT / folder / "index.html"] = page.render()
-    files[ROOT / "sitemap.xml"] = sitemap()
+    files[ROOT / "sitemap.xml"] = sitemap(pages)
+    files[ROOT / "llms.txt"] = llms(pages)
     for target, text in files.items():
         if check:
             if not target.exists() or target.read_text() != text:
@@ -437,7 +567,7 @@ def main():
             target.write_text(text)
     if stale:
         raise SystemExit("out of date, run tools/build.py: " + ", ".join(stale))
-    print("pages are up to date" if check else f"built {len(EXTRA) + len(PAGES)} pages")
+    print("pages are up to date" if check else f"built {len(pages)} pages")
 
 
 if __name__ == "__main__":

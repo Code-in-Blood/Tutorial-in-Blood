@@ -1,0 +1,6 @@
+[check] rejected trait_impl: no impl of `std.Eq` for `hello.Point` (hello.main) at main.blood:11:32 (expr 15)
+  --> main.blood:11:32
+   |
+11 |     std.sys.Stdio.write_out("${a == b}\n")?
+  hint: add `@derive(std.Eq)` on `hello.Point`, or write `impl std.Eq for hello.Point { ... }`
+error: 1 definition(s) refused

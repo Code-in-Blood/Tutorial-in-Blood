@@ -7,31 +7,40 @@
 <meta name="description" content="A small tested Blood program that splits a bill, with requires rules, tests on random input and limits on what a package may use.">
 <meta property="og:title" content="Property tests and requires in Blood: splitting a bill · Tutorial in Blood">
 <meta property="og:description" content="A small tested Blood program that splits a bill, with requires rules, tests on random input and limits on what a package may use.">
-<meta property="og:type" content="website">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Tutorial in Blood">
+<meta property="og:image" content="https://code-in-blood.github.io/Tutorial-in-Blood/assets/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Tutorial in Blood: a free course in the Blood programming language for people who know Python">
+<meta name="twitter:card" content="summary_large_image">
 <meta property="og:url" content="https://code-in-blood.github.io/Tutorial-in-Blood/practice/bill/">
 <link rel="canonical" href="https://code-in-blood.github.io/Tutorial-in-Blood/practice/bill/">
 <link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../../assets/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "TechArticle", "headline": "Property tests and requires in Blood: splitting a bill · Tutorial in Blood", "url": "https://code-in-blood.github.io/Tutorial-in-Blood/practice/bill/", "description": "A small tested Blood program that splits a bill, with requires rules, tests on random input and limits on what a package may use.", "inLanguage": "en", "datePublished": "2026-12-29", "dateModified": "2026-12-31", "author": {"@type": "Organization", "name": "Tutorial in Blood contributors", "url": "https://github.com/Code-in-Blood/Tutorial-in-Blood"}, "license": "https://creativecommons.org/licenses/by/4.0/", "isAccessibleForFree": true, "about": {"@type": "ComputerLanguage", "name": "Blood", "url": "https://blood-lang.org/"}, "image": "https://code-in-blood.github.io/Tutorial-in-Blood/assets/share.png", "isPartOf": {"@type": "Course", "@id": "https://code-in-blood.github.io/Tutorial-in-Blood/#course", "name": "Tutorial in Blood", "url": "https://code-in-blood.github.io/Tutorial-in-Blood/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Tutorial in Blood", "item": "https://code-in-blood.github.io/Tutorial-in-Blood/"}, {"@type": "ListItem", "position": 2, "name": "Splitting a bill", "item": "https://code-in-blood.github.io/Tutorial-in-Blood/practice/bill/"}]}]}</script>
 <script src="../../assets/course.js" defer></script>
 <noscript><style>.why[hidden]{display:block!important}form button{display:none}</style></noscript>
 </head>
 <body>
 <a class="skip" href="#main">Skip to the text</a>
 <header class="top"><a class="name" href="../../">Tutorial in Blood</a>
-<nav aria-label="Site"><a href="#contents">Contents</a><a href="../../why/">Why Blood</a><a href="../../about/">About</a><a href="https://blood-lang.org/">Blood</a></nav></header>
+<nav aria-label="Site"><a href="#contents">Contents</a><a href="../../python/">From Python</a><a href="../../errors/">Errors</a><a href="../../why/">Why Blood</a><a href="../../about/">About</a><a href="https://blood-lang.org/">Blood</a></nav></header>
 <div class="layout">
 <main id="main">
 <p class="kicker">Practice</p><h1>Splitting a bill</h1>
 <p class="lede">A second complete program, shorter than the word counter. It brings three new things: rules for arguments, tests that make up their own input, and a list of what the program may touch.</p>
+<p class="checked">Last checked with Blood 0.0.26. Page updated <time datetime="2026-12-31">31 December 2026</time>.</p>
+
 <div class="recall"><p class="lead">From memory, before you open the answers</p><details><summary>What does <code>7 % 3</code> give, and what does <code>7 / 3</code> give when both are <code>u64</code>?</summary><p>1 and 2. Division of whole numbers drops the rest.</p></details><details><summary>Which tests need <code>provide { std.sys.MemFs }</code>?</summary><p>Those that call something with <code>std.sys.Fs</code> in its <code>needs</code>.</p></details><details><summary>A <code>catch</code> ends with <code>_ =&gt; ?</code>. What does that do?</summary><p>It passes on every failure that no arm above it has named.</p></details></div>
 <p>Four friends share a bill of 21.49. That doesn't divide by four, so somebody has to pay a cent more. The program reads the amounts from <code>bill.txt</code>, one per line and in cents, and prints what each person pays.</p>
 <p>With a <code>bill.txt</code> that holds <code>1250</code> and <code>899</code>, it prints:</p>
-<figure class="term"><figcaption><span>$ blood run</span></figcaption><pre tabindex="0">538
+<figure class="term" aria-label="Output of blood run"><figcaption><span>$ blood run</span></figcaption><pre>538
 537
 537
 537</pre></figure>
 <h2 id="the-program">The program</h2>
-<figure class="listing"><figcaption><span>main.blood, part</span><a href="examples/bill.blood">whole file</a></figcaption><pre tabindex="0" style="counter-reset:ln 2"><code><span class="ln"><span class="com">/// Splits a bill, in cents, between people.</span></span>
+<figure class="listing" aria-label="Program bill.blood"><figcaption><span>main.blood, part</span><a href="examples/bill.blood">whole file<span class="vh">, bill.blood</span></a></figcaption><pre data-name="Program bill.blood" style="counter-reset:ln 2"><code><span class="ln"><span class="com">/// Splits a bill, in cents, between people.</span></span>
 <span class="ln"><span class="kw">pub</span> <span class="kw">fn</span> shares(total: u64, people: u64) -&gt; Vec&lt;u64&gt; <span class="kw">requires</span> people &gt; <span class="num">0</span> {</span>
 <span class="ln">    <span class="kw">let</span> out: Vec&lt;u64&gt; = []</span>
 <span class="ln">    <span class="kw">let</span> extra = total % people</span>
@@ -65,26 +74,26 @@
 <form class="quiz" id="q1"><fieldset><legend>Read the signatures</legend><p>Which function could you call in a test with nothing but plain values, without a <code>provide</code>?</p><div class="opt"><label><input type="radio" name="q1" value="0"><span><code>read_total</code>, because it only gives back a number.</span></label><p class="why" hidden><strong>Not this one.</strong> It reads a file to get that number, and <code>needs { std.sys.Fs }</code> says so.</p></div><div class="opt"><label><input type="radio" name="q1" value="1" data-right><span><code>shares</code>, because it has no <code>needs</code>.</span></label><p class="why" hidden><strong>Right.</strong> Its result depends on its two arguments and on nothing else.</p></div><div class="opt"><label><input type="radio" name="q1" value="2"><span>Both, as long as <code>bill.txt</code> exists.</span></label><p class="why" hidden><strong>Not this one.</strong> A test that depends on a file on your disk still has to provide the file system.</p></div><div class="opt"><label><input type="radio" name="q1" value="3"><span>Neither, because both belong to a program that uses files.</span></label><p class="why" hidden><strong>Not this one.</strong> What a function needs is decided by its own body and by what it calls.</p></div><button type="submit">Check answer</button><div class="fb" role="status"></div></fieldset></form>
 <h2 id="a-rule-for-the-arguments">A rule for the arguments</h2>
 <p>Nobody can split a bill between zero people. <code>requires people &gt; 0</code> makes that part of the signature: whoever calls <code>shares</code> must see to it. If the compiler can already tell that a call breaks the rule, it refuses the program:</p>
-<figure class="listing"><figcaption><span>main.blood, part</span><a href="examples/nobody.blood">whole file</a></figcaption><pre tabindex="0" style="counter-reset:ln 12"><code><span class="ln"><span class="kw">pub</span> <span class="kw">fn</span> main() <span class="kw">needs</span> { std.sys.Stdio } <span class="kw">fails</span> { std.sys.IoError } {</span>
+<figure class="listing" aria-label="Program nobody.blood"><figcaption><span>main.blood, part</span><a href="examples/nobody.blood">whole file<span class="vh">, nobody.blood</span></a></figcaption><pre data-name="Program nobody.blood" style="counter-reset:ln 12"><code><span class="ln"><span class="kw">pub</span> <span class="kw">fn</span> main() <span class="kw">needs</span> { std.sys.Stdio } <span class="kw">fails</span> { std.sys.IoError } {</span>
 <span class="ln">    std.sys.Stdio.write_out(<span class="str">"${shares(900, 0)}\n"</span>)?</span>
 <span class="ln">}</span></code></pre></figure>
-<figure class="term"><figcaption><span>$ blood check</span></figcaption><pre tabindex="0">[check] rejected contract_violation_static: the arguments here always break a `requires` of the function called: pass values that meet it, or correct the rule (hello.main) at main.blood:14:32 (expr 7)
+<figure class="term" aria-label="Output of blood check"><figcaption><span>$ blood check</span></figcaption><pre>[check] rejected contract_violation_static: the arguments here always break a `requires` of the function called: pass values that meet it, or correct the rule (hello.main) at main.blood:14:32 (expr 7)
   --&gt; main.blood:14:32
    |
 14 |     std.sys.Stdio.write_out("${shares(900, 0)}\n")?
 error: 1 definition(s) refused</pre></figure>
 <p>Often it can't tell. Here the number comes from the length of a list:</p>
-<figure class="listing"><figcaption><span>main.blood, part</span><a href="examples/nobody_yet.blood">whole file</a></figcaption><pre tabindex="0" style="counter-reset:ln 12"><code><span class="ln"><span class="kw">pub</span> <span class="kw">fn</span> main() <span class="kw">needs</span> { std.sys.Stdio } <span class="kw">fails</span> { std.sys.IoError } {</span>
+<figure class="listing" aria-label="Program nobody_yet.blood"><figcaption><span>main.blood, part</span><a href="examples/nobody_yet.blood">whole file<span class="vh">, nobody_yet.blood</span></a></figcaption><pre data-name="Program nobody_yet.blood" style="counter-reset:ln 12"><code><span class="ln"><span class="kw">pub</span> <span class="kw">fn</span> main() <span class="kw">needs</span> { std.sys.Stdio } <span class="kw">fails</span> { std.sys.IoError } {</span>
 <span class="ln">    <span class="kw">let</span> guests: Vec&lt;str&gt; = []</span>
 <span class="ln">    std.sys.Stdio.write_out(<span class="str">"${shares(900, guests.len())}\n"</span>)?</span>
 <span class="ln">}</span></code></pre></figure>
-<figure class="term"><figcaption><span>$ blood run</span></figcaption><pre tabindex="0">blood blame: caller hello:hello.main (expr 9)
+<figure class="term" aria-label="Output of blood run"><figcaption><span>$ blood run</span></figcaption><pre>blood blame: caller hello:hello.main (expr 9)
 blood trap: requires_violation in hello:hello.shares at main.blood:4</pre></figure>
 <p>This passes <code>blood check</code> and then traps. The rule is checked again on each call, and the message names the caller, because that is where the mistake is.</p>
 <form class="quiz" id="q2"><fieldset><legend>Rule or failure?</legend><p>Without <code>requires</code>, the division would trap anyway when <code>people</code> is 0. What does the rule add?</p><div class="opt"><label><input type="radio" name="q2" value="0"><span>Nothing. It is a comment that the compiler ignores.</span></label><p class="why" hidden><strong>Not this one.</strong> It is checked, as you have just seen: before running where possible, and otherwise on each call.</p></div><div class="opt"><label><input type="radio" name="q2" value="1" data-right><span>It tells the caller what is expected, and the blame falls on the call and not on a line inside <code>shares</code>.</span></label><p class="why" hidden><strong>Right.</strong> Whoever reads the signature knows the rule without looking for the division.</p></div><div class="opt"><label><input type="radio" name="q2" value="2"><span>It turns the trap into a failure that the caller can <code>catch</code>.</span></label><p class="why" hidden><strong>Not this one.</strong> It is still a trap. If zero people were something to expect, <code>fails</code> would be the right choice.</p></div><div class="opt"><label><input type="radio" name="q2" value="3"><span>It proves that <code>shares</code> is never called with 0.</span></label><p class="why" hidden><strong>Not this one.</strong> The authors of Blood say themselves that these rules are checked while the program runs and are not proofs.</p></div><button type="submit">Check answer</button><div class="fb" role="status"></div></fieldset></form>
 <h2 id="a-test-that-makes-up-its-own-input">A test that makes up its own input</h2>
 <p>Suppose the program had been written without the extra cent:</p>
-<figure class="listing"><figcaption><span>main.blood, part</span><a href="examples/lossy.blood">whole file</a></figcaption><pre tabindex="0" style="counter-reset:ln 2"><code><span class="ln"><span class="com">/// Splits a bill, in cents, between people.</span></span>
+<figure class="listing" aria-label="Program lossy.blood"><figcaption><span>main.blood, part</span><a href="examples/lossy.blood">whole file<span class="vh">, lossy.blood</span></a></figcaption><pre data-name="Program lossy.blood" style="counter-reset:ln 2"><code><span class="ln"><span class="com">/// Splits a bill, in cents, between people.</span></span>
 <span class="ln"><span class="kw">pub</span> <span class="kw">fn</span> shares(total: u64, people: u64) -&gt; Vec&lt;u64&gt; <span class="kw">requires</span> people &gt; <span class="num">0</span> {</span>
 <span class="ln">    <span class="kw">let</span> out: Vec&lt;u64&gt; = []</span>
 <span class="ln">    <span class="kw">for</span> i <span class="kw">in</span> <span class="num">0..</span>people {</span>
@@ -108,7 +117,7 @@ blood trap: requires_violation in hello:hello.shares at main.blood:4</pre></figu
 <span class="ln">}</span></code></pre></figure>
 <p>The first test picks 900 cents and 3 people, and passes. The mistake doesn't show, because 900 divides by 3. You would have to think of a better example.</p>
 <p>The second test doesn't use an example. It states something that must hold for every bill: the shares add up to the total. <code>random.pick(100_000)</code> gives a number from 0 to 99,999, and <code>random.pick(20) + 1</code> gives 1 to 20 people. Because of the two parameters, <code>blood test</code> runs it eight times with different numbers:</p>
-<figure class="term"><figcaption><span>$ blood test</span></figcaption><pre tabindex="0">query-v2 test scope=workspace
+<figure class="term" aria-label="Output of blood test"><figcaption><span>$ blood test</span></figcaption><pre>query-v2 test scope=workspace
 hello.no cent is lost (depth 0, Direct) vm
   fail cases=2 seed=1: assertion_failed: 22460 != 22465
   original: bt1_21_hello.no cent is lost_1_22465_19
@@ -122,7 +131,7 @@ hello.no cent is lost (depth 0, Direct) vm
 <p>Such a test is only as good as the statement in it. "The shares add up" would also hold if one person paid everything.</p>
 <section class="try" aria-label="Exercise: Write it: a fair split"><h3>Write it: a fair split</h3><p>Add a test that rules out the unfair split: nobody pays over a cent more than anyone else.</p>
 <details class="hint"><summary>Hint</summary><p>Compare every share with every other one. Two loops over the same list are fine, since both only read.</p></details>
-<details class="solution"><summary>One solution</summary><figure class="listing"><figcaption><span>main.blood, part</span><a href="examples/fair.blood">whole file</a></figcaption><pre tabindex="0" style="counter-reset:ln 12"><code><span class="ln"><span class="kw">test</span> <span class="str">"nobody pays over a cent more than anyone else"</span> (seed: u64, <span class="kw">mut</span> random: std.Tape) {</span>
+<details class="solution"><summary>One solution</summary><figure class="listing" aria-label="Program fair.blood"><figcaption><span>main.blood, part</span><a href="examples/fair.blood">whole file<span class="vh">, fair.blood</span></a></figcaption><pre data-name="Program fair.blood" style="counter-reset:ln 12"><code><span class="ln"><span class="kw">test</span> <span class="str">"nobody pays over a cent more than anyone else"</span> (seed: u64, <span class="kw">mut</span> random: std.Tape) {</span>
 <span class="ln">    <span class="kw">let</span> total = random.pick(<span class="num">100_000</span>)</span>
 <span class="ln">    <span class="kw">let</span> people = random.pick(<span class="num">20</span>) + <span class="num">1</span></span>
 <span class="ln">    <span class="kw">let</span> parts = shares(total, people)</span>
@@ -134,20 +143,20 @@ hello.no cent is lost (depth 0, Direct) vm
 <span class="ln">}</span></code></pre></figure>
 <p><code>a - b &lt;= 1</code> would be a mistake here. When <code>a</code> is smaller than <code>b</code>, the subtraction traps.</p></details></section>
 <p>This kind of test suits any pair of functions that undo each other. You have written such a pair: <code>clock</code> in chapter 1 turns minutes into <code>"2:05"</code>, and <code>parse_minutes</code> in chapter 7 turns the text back.</p>
-<figure class="listing"><figcaption><span>main.blood, part</span><a href="examples/round_trip.blood">whole file</a></figcaption><pre tabindex="0" style="counter-reset:ln 24"><code><span class="ln"><span class="kw">test</span> <span class="str">"reading a time gives back what was written"</span> (seed: u64, <span class="kw">mut</span> random: std.Tape) {</span>
+<figure class="listing" aria-label="Program round_trip.blood"><figcaption><span>main.blood, part</span><a href="examples/round_trip.blood">whole file<span class="vh">, round_trip.blood</span></a></figcaption><pre data-name="Program round_trip.blood" style="counter-reset:ln 24"><code><span class="ln"><span class="kw">test</span> <span class="str">"reading a time gives back what was written"</span> (seed: u64, <span class="kw">mut</span> random: std.Tape) {</span>
 <span class="ln">    <span class="kw">let</span> minutes = random.pick(<span class="num">10_000</span>)</span>
 <span class="ln">    <span class="kw">assert</span> parse_minutes(clock(minutes))? == minutes</span>
 <span class="ln">}</span></code></pre></figure>
 <h2 id="what-the-whole-program-may-touch">What the whole program may touch</h2>
 <p><code>package.blood</code>, next to your <code>main.blood</code>, can limit the services of the entire package. For this program it says:</p>
-<figure class="term"><pre tabindex="0">Package {
+<figure class="term" aria-label="Text"><pre>Package {
     name: "hello"
     version: "0.1.0"
     entry: "hello.main"
     caps: [.Fs, .Stdio]
 }</pre></figure>
 <p><code>caps</code> is short for capabilities. The program may use files and the terminal, and nothing else. Take out <code>.Fs</code>, and it is refused:</p>
-<figure class="term"><figcaption><span>$ blood check</span></figcaption><pre tabindex="0">[check] rejected service_wiring: cannot provide `std.sys.Fs`: package does not declare capability `.Fs` (hello.main) at main.blood:28:5 (expr 0)
+<figure class="term" aria-label="Output of blood check"><figcaption><span>$ blood check</span></figcaption><pre>[check] rejected service_wiring: cannot provide `std.sys.Fs`: package does not declare capability `.Fs` (hello.main) at main.blood:28:5 (expr 0)
   --&gt; main.blood:28:5
    |
 28 |     for s in shares(read_total("bill.txt")?, 4) {
@@ -160,7 +169,7 @@ error: 1 definition(s) refused</pre></figure>
 <section class="try" aria-label="Exercise: Change it: any number of people"><h3>Change it: any number of people</h3><p>The program always splits between four. Let the user give the number: <code>blood run -- 3</code>. Explain what is wrong when the argument is missing, is not a number, or is 0, and end with status 2. The rule of <code>shares</code> must never be broken, whatever the user types.</p>
 <details class="hint"><summary>Hint 1</summary><p>Put the decision into a function without <code>needs</code>, so that you can test it. It takes a text, and it may have no number to give.</p></details>
 <details class="hint"><summary>Hint 2</summary><p><code>fn people_in(text: str) -&gt; Option&lt;u64&gt;</code>. A text that is no number and the number 0 can be treated alike.</p></details>
-<details class="solution"><summary>One solution</summary><figure class="listing"><figcaption><span>main.blood, part</span><a href="examples/party.blood">whole file</a></figcaption><pre tabindex="0" style="counter-reset:ln 24"><code><span class="ln"><span class="com">/// How many people pay: a whole number above 0.</span></span>
+<details class="solution"><summary>One solution</summary><figure class="listing" aria-label="Program party.blood"><figcaption><span>main.blood, part</span><a href="examples/party.blood">whole file<span class="vh">, party.blood</span></a></figcaption><pre data-name="Program party.blood" style="counter-reset:ln 24"><code><span class="ln"><span class="com">/// How many people pay: a whole number above 0.</span></span>
 <span class="ln"><span class="kw">fn</span> people_in(text: str) -&gt; Option&lt;u64&gt; {</span>
 <span class="ln">    <span class="kw">let</span> n = std.num.parse_u64(text) ?? <span class="num">0</span></span>
 <span class="ln">    <span class="kw">if</span> n &gt; <span class="num">0</span> { .Some(n) } <span class="kw">else</span> { .None }</span>
@@ -189,19 +198,20 @@ error: 1 definition(s) refused</pre></figure>
 <span class="ln">    std.sys.Stdio.eprintln(<span class="str">"${args[0]} is not a number of people"</span>)</span>
 <span class="ln">    <span class="num">2</span></span>
 <span class="ln">}</span></code></pre></figure>
-<figure class="term"><figcaption><span>$ blood run -- 3</span></figcaption><pre tabindex="0">717
+<figure class="term" aria-label="Output of blood run -- 3"><figcaption><span>$ blood run -- 3</span></figcaption><pre>717
 716
 716</pre></figure>
-<figure class="term"><figcaption><span>$ blood run -- 0</span></figcaption><pre tabindex="0">0 is not a number of people</pre></figure>
+<figure class="term" aria-label="Output of blood run -- 0"><figcaption><span>$ blood run -- 0</span></figcaption><pre>0 is not a number of people</pre></figure>
 <p><code>requires</code> is for mistakes in the program. What a user types is something to expect, so it is checked before <code>shares</code> is called.</p></details></section>
 <p>The <a href="examples/bill.blood">whole program</a> also tests the reading of the file. One of those tests feeds it <code>12.50</code> and makes sure that the result is a failure and not a wrong total.</p>
+
 <nav class="pager" aria-label="Previous and next"><a rel="prev" class="prev" href="../../chapters/09-word-counter/"><span>Previous</span> 9. Build the word counter</a><a rel="next" class="next" href="../../reviews/c/"><span>Next</span> Review C: The whole course</a></nav>
 </main>
 <nav class="contents" id="contents" aria-label="Course contents"><h2>Contents</h2><ol><li><a href="../../chapters/00-setup/">0. Set up and run</a></li><li><a href="../../chapters/01-values/">1. Values and tests</a></li><li><a href="../../chapters/02-lending/">2. Lending a value</a></li><li><a href="../../chapters/03-shapes/">3. Shapes of data</a></li><li class="rev"><a href="../../reviews/a/">Review A: Chapters 0 to 3</a></li><li><a href="../../chapters/04-giving/">4. Giving a value away</a></li><li><a href="../../chapters/05-views/">5. Looking inside a value</a></li><li><a href="../../chapters/06-fixing/">6. Fixing ownership errors</a></li><li class="rev"><a href="../../reviews/b/">Review B: Chapters 2 to 6</a></li><li><a href="../../chapters/07-failures/">7. When things fail</a></li><li><a href="../../chapters/08-services/">8. Asking for services</a></li><li><a href="../../chapters/09-word-counter/">9. Build the word counter</a></li><li class="rev"><a href="../../practice/bill/" aria-current="page">Practice: Splitting a bill</a><ol><li><a href="#the-program">The program</a></li><li><a href="#a-rule-for-the-arguments">A rule for the arguments</a></li><li><a href="#a-test-that-makes-up-its-own-input">A test that makes up its own input</a></li><li><a href="#what-the-whole-program-may-touch">What the whole program may touch</a></li><li><a href="#your-turn">Your turn</a></li></ol></li><li class="rev"><a href="../../reviews/c/">Review C: The whole course</a></li></ol></nav>
 </div>
 <footer class="foot">
 <p>Blood is made by <a href="https://github.com/anomalyco/blood">the Blood project</a> and published under the MIT license. This is an independent tutorial about it, not an official Blood resource. Its examples were run with Blood 0.0.26.</p>
-<p><a href="https://github.com/anomalyco/blood">Blood on GitHub</a> · <a href="https://blood-lang.org/">blood-lang.org</a> · <a href="https://github.com/Code-in-Blood/Tutorial-in-Blood">Source of this tutorial</a> · Text under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
+<p><a href="https://github.com/anomalyco/blood">Blood on GitHub</a> · <a href="https://blood-lang.org/">blood-lang.org</a> · <a href="https://github.com/Code-in-Blood/Tutorial-in-Blood">Source of this tutorial</a> · <a href="../../accessibility/">Accessibility</a> · Text under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
 </footer>
 </body>
 </html>

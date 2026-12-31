@@ -1,0 +1,6 @@
+namespace hello
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let word: str = "café"
+    std.sys.Stdio.write_out("${word[0..4]}\n")?
+}

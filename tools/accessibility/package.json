@@ -1,0 +1,13 @@
+{
+  "name": "tutorial-in-blood-accessibility",
+  "private": true,
+  "description": "Opens every page of the course in Chrome and looks for accessibility problems",
+  "scripts": {
+    "test": "node check.cjs"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "axe-core": "4.14.1",
+    "playwright-core": "1.66.1"
+  }
+}

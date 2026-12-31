@@ -3,6 +3,9 @@ title: Build the word counter
 search: Build a word counter in Blood
 description: A guided project in Blood that combines the whole course into a tested command-line program that counts the words in a file.
 lede: You have every piece you need. This chapter puts them into one program, and gives you less help with each step.
+published: 2026-12-28
+updated: 2026-12-31
+summary: A guided project: a command-line program that reads a file and prints its most frequent words. It is split into small functions, each with tests, and only the function that reads the file needs `std.sys.Fs`. It uses `Map`, `split_whitespace`, `sort_by`, command-line arguments and an exit status.
 ---
 {recall From memory, before you open the answers}
 You want a function that is easy to test. What should its signature leave out? || `needs`. Then the result depends only on the arguments.

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blood trap: integer_overflow, bounds_check and other runtime errors · Tutorial in Blood</title>
+<meta name="description" content="What a blood trap is, and how to fix integer_overflow, bounds_check, division_by_zero, utf8_boundary and requires_violation.">
+<meta property="og:title" content="Blood trap: integer_overflow, bounds_check and other runtime errors · Tutorial in Blood">
+<meta property="og:description" content="What a blood trap is, and how to fix integer_overflow, bounds_check, division_by_zero, utf8_boundary and requires_violation.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Tutorial in Blood">
+<meta property="og:image" content="https://code-in-blood.github.io/Tutorial-in-Blood/assets/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Tutorial in Blood: a free course in the Blood programming language for people who know Python">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:url" content="https://code-in-blood.github.io/Tutorial-in-Blood/errors/traps/">
+<link rel="canonical" href="https://code-in-blood.github.io/Tutorial-in-Blood/errors/traps/">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "TechArticle", "headline": "Blood trap: integer_overflow, bounds_check and other runtime errors · Tutorial in Blood", "url": "https://code-in-blood.github.io/Tutorial-in-Blood/errors/traps/", "description": "What a blood trap is, and how to fix integer_overflow, bounds_check, division_by_zero, utf8_boundary and requires_violation.", "inLanguage": "en", "datePublished": "2026-12-31", "dateModified": "2026-12-31", "author": {"@type": "Organization", "name": "Tutorial in Blood contributors", "url": "https://github.com/Code-in-Blood/Tutorial-in-Blood"}, "license": "https://creativecommons.org/licenses/by/4.0/", "isAccessibleForFree": true, "about": {"@type": "ComputerLanguage", "name": "Blood", "url": "https://blood-lang.org/"}, "image": "https://code-in-blood.github.io/Tutorial-in-Blood/assets/share.png", "isPartOf": {"@type": "Course", "@id": "https://code-in-blood.github.io/Tutorial-in-Blood/#course", "name": "Tutorial in Blood", "url": "https://code-in-blood.github.io/Tutorial-in-Blood/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Tutorial in Blood", "item": "https://code-in-blood.github.io/Tutorial-in-Blood/"}, {"@type": "ListItem", "position": 2, "name": "Compiler errors", "item": "https://code-in-blood.github.io/Tutorial-in-Blood/errors/"}, {"@type": "ListItem", "position": 3, "name": "Traps: errors while the program runs", "item": "https://code-in-blood.github.io/Tutorial-in-Blood/errors/traps/"}]}]}</script>
+<script src="../../assets/course.js" defer></script>
+<noscript><style>.why[hidden]{display:block!important}form button{display:none}</style></noscript>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top"><a class="name" href="../../">Tutorial in Blood</a>
+<nav aria-label="Site"><a href="#contents">Contents</a><a href="../../python/">From Python</a><a href="../../errors/">Errors</a><a href="../../why/">Why Blood</a><a href="../../about/">About</a><a href="https://blood-lang.org/">Blood</a></nav></header>
+<div class="layout">
+<main id="main">
+<p class="kicker"><a href="../../errors/">Compiler errors</a></p><h1>Traps: errors while the program runs</h1>
+<p class="lede">A trap stops the program at once, because going on would mean using a wrong value. You can't catch a trap. Fix the cause, or check the value first.</p>
+<p class="checked">Last checked with Blood 0.0.26. Page updated <time datetime="2026-12-31">31 December 2026</time>.</p>
+
+<p>The message gives the code, the function and the line. Your terminal also shows a list headed <code>backtrace</code>, which is left out here because its numbers change on every run.</p>
+<h2 id="integer-overflow">integer_overflow</h2>
+<p>The result of a calculation does not fit its number type. The usual cause is a subtraction that would go below zero in a <code>u64</code>:</p>
+<figure class="listing" aria-label="Program overflow.blood"><figcaption><span>main.blood</span><a href="examples/overflow.blood">whole file<span class="vh">, overflow.blood</span></a></figcaption><pre data-name="Program overflow.blood"><code><span class="ln"><span class="kw">namespace</span> hello</span>
+<span class="ln"></span>
+<span class="ln"><span class="kw">pub</span> <span class="kw">fn</span> main() <span class="kw">needs</span> { std.sys.Stdio } <span class="kw">fails</span> { std.sys.IoError } {</span>
+<span class="ln">    <span class="kw">let</span> stock: u64 = <span class="num">2</span></span>
+<span class="ln">    <span class="kw">let</span> sold: u64 = <span class="num">3</span></span>
+<span class="ln">    std.sys.Stdio.write_out(<span class="str">"${stock - sold} left\n"</span>)?</span>
+<span class="ln">}</span></code></pre></figure>
+<figure class="term" aria-label="Output of blood run"><figcaption><span>$ blood run</span></figcaption><pre>blood trap: integer_overflow in hello:hello.main at main.blood:6</pre></figure>
+<p>Compare before you subtract:</p>
+<figure class="listing" aria-label="Program overflow_fixed.blood"><figcaption><span>main.blood</span><a href="examples/overflow_fixed.blood">whole file<span class="vh">, overflow_fixed.blood</span></a></figcaption><pre data-name="Program overflow_fixed.blood"><code><span class="ln"><span class="kw">namespace</span> hello</span>
+<span class="ln"></span>
+<span class="ln"><span class="kw">pub</span> <span class="kw">fn</span> main() <span class="kw">needs</span> { std.sys.Stdio } <span class="kw">fails</span> { std.sys.IoError } {</span>
+<span class="ln">    <span class="kw">let</span> stock: u64 = <span class="num">2</span></span>
+<span class="ln">    <span class="kw">let</span> sold: u64 = <span class="num">3</span></span>
+<span class="ln">    <span class="kw">let</span> left = <span class="kw">if</span> sold &gt; stock { <span class="num">0</span> } <span class="kw">else</span> { stock - sold }</span>
+<span class="ln">    std.sys.Stdio.write_out(<span class="str">"$left left\n"</span>)?</span>
+<span class="ln">}</span></code></pre></figure>
+<figure class="term" aria-label="Output of blood run"><figcaption><span>$ blood run</span></figcaption><pre>0 left</pre></figure>
+<p>If the number may be negative, use <code>i64</code> instead. Conversions such as <code>.to_u8()</code> don't trap. They silently keep the part that fits.</p>
+<h2 id="bounds-check">bounds_check</h2>
+<p>The program asked for a position that the list doesn't have. A list of two has the positions 0 and 1:</p>
+<figure class="listing" aria-label="Program bounds.blood"><figcaption><span>main.blood</span><a href="examples/bounds.blood">whole file<span class="vh">, bounds.blood</span></a></figcaption><pre data-name="Program bounds.blood"><code><span class="ln"><span class="kw">namespace</span> hello</span>
+<span class="ln"></span>
+<span class="ln"><span class="kw">pub</span> <span class="kw">fn</span> main() <span class="kw">needs</span> { std.sys.Stdio } <span class="kw">fails</span> { std.sys.IoError } {</span>
+<span class="ln">    <span class="kw">let</span> names: Vec&lt;str&gt; = [<span class="str">"Ada"</span>, <span class="str">"Grace"</span>]</span>
+<span class="ln">    std.sys.Stdio.write_out(<span class="str">"${names[2]}\n"</span>)?</span>
+<span class="ln">}</span></code></pre></figure>
+<figure class="term" aria-label="Output of blood run"><figcaption><span>$ blood run</span></figcaption><pre>blood trap: bounds_check in hello:hello.main at main.blood:5: index 2 out of bounds for len 2</pre></figure>
+<p>Use <code>get</code> for a position that may not exist. It fails instead of trapping, so you can answer it:</p>
+<figure class="listing" aria-label="Program bounds_fixed.blood"><figcaption><span>main.blood</span><a href="examples/bounds_fixed.blood">whole file<span class="vh">, bounds_fixed.blood</span></a></figcaption><pre data-name="Program bounds_fixed.blood"><code><span class="ln"><span class="kw">namespace</span> hello</span>
+<span class="ln"></span>
+<span class="ln"><span class="kw">pub</span> <span class="kw">fn</span> main() <span class="kw">needs</span> { std.sys.Stdio } <span class="kw">fails</span> { std.sys.IoError } {</span>
+<span class="ln">    <span class="kw">let</span> names: Vec&lt;str&gt; = [<span class="str">"Ada"</span>, <span class="str">"Grace"</span>]</span>
+<span class="ln">    <span class="kw">let</span> third = names.get(<span class="num">2</span>) ?? <span class="str">"nobody"</span></span>
+<span class="ln">    std.sys.Stdio.write_out(<span class="str">"$third\n"</span>)?</span>
+<span class="ln">}</span></code></pre></figure>
+<figure class="term" aria-label="Output of blood run"><figcaption><span>$ blood run</span></figcaption><pre>nobody</pre></figure>
+<p>Python's <code>names[-1]</code> has no counterpart. The last item is <code>names[names.len() - 1]</code>, which traps with <code>integer_overflow</code> if the list is empty.</p>
+<h2 id="division-by-zero">division_by_zero</h2>
+<figure class="listing" aria-label="Program division.blood"><figcaption><span>main.blood, part</span><a href="examples/division.blood">whole file<span class="vh">, division.blood</span></a></figcaption><pre data-name="Program division.blood" style="counter-reset:ln 2"><code><span class="ln"><span class="kw">fn</span> average(total: u64, count: u64) -&gt; u64 {</span>
+<span class="ln">    total / count</span>
+<span class="ln">}</span></code></pre></figure>
+<figure class="term" aria-label="Output of blood run"><figcaption><span>$ blood run</span></figcaption><pre>blood trap: division_by_zero in hello:hello.average at main.blood:4</pre></figure>
+<p>Decide what the answer should be when there is nothing to divide by, and check for it before the division.</p>
+<h2 id="utf8-boundary">utf8_boundary</h2>
+<p>Slices count bytes, and a letter such as <code>é</code> takes two. This one cuts it in half:</p>
+<figure class="listing" aria-label="Program utf8.blood"><figcaption><span>main.blood</span><a href="examples/utf8.blood">whole file<span class="vh">, utf8.blood</span></a></figcaption><pre data-name="Program utf8.blood"><code><span class="ln"><span class="kw">namespace</span> hello</span>
+<span class="ln"></span>
+<span class="ln"><span class="kw">pub</span> <span class="kw">fn</span> main() <span class="kw">needs</span> { std.sys.Stdio } <span class="kw">fails</span> { std.sys.IoError } {</span>
+<span class="ln">    <span class="kw">let</span> word: str = <span class="str">"café"</span></span>
+<span class="ln">    std.sys.Stdio.write_out(<span class="str">"${word[0..4]}\n"</span>)?</span>
+<span class="ln">}</span></code></pre></figure>
+<figure class="term" aria-label="Output of blood run"><figcaption><span>$ blood run</span></figcaption><pre>blood trap: utf8_boundary in hello:hello.main at main.blood:5
+hint: slice at a character boundary (`s.get_view`, `s.is_char_boundary`, `s.floor_char_boundary`, `s.chars()`, `s.char_indices()`), or validate raw UTF-8 bytes from buffers/FFI with `std.bytes.validate_utf8`</pre></figure>
+<p>Slice at a position you got from <code>find</code>, or go through the letters with <code>chars()</code>.</p>
+<h2 id="requires-violation">requires_violation</h2>
+<p>A function has a rule about its arguments, and a call broke it:</p>
+<figure class="listing" aria-label="Program requires.blood"><figcaption><span>main.blood</span><a href="examples/requires.blood">whole file<span class="vh">, requires.blood</span></a></figcaption><pre data-name="Program requires.blood"><code><span class="ln"><span class="kw">namespace</span> hello</span>
+<span class="ln"></span>
+<span class="ln"><span class="kw">fn</span> share(total: u64, people: u64) -&gt; u64 <span class="kw">requires</span> people &gt; <span class="num">0</span> {</span>
+<span class="ln">    total / people</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln"><span class="kw">pub</span> <span class="kw">fn</span> main() <span class="kw">needs</span> { std.sys.Stdio } <span class="kw">fails</span> { std.sys.IoError } {</span>
+<span class="ln">    <span class="kw">let</span> names: Vec&lt;str&gt; = []</span>
+<span class="ln">    std.sys.Stdio.write_out(<span class="str">"${share(900, names.len())}\n"</span>)?</span>
+<span class="ln">}</span></code></pre></figure>
+<figure class="term" aria-label="Output of blood run"><figcaption><span>$ blood run</span></figcaption><pre>blood blame: caller hello:hello.main (expr 9)
+blood trap: requires_violation in hello:hello.share at main.blood:3</pre></figure>
+<p><code>blood blame</code> names the caller, because that is where the mistake is. Check the value before the call. If the compiler can see the bad value in advance, it refuses the program with <a href="../contract_violation_static/"><code>contract_violation_static</code></a> instead.</p>
+<p><a href="../../chapters/01-values/">Chapter 1</a> introduces traps, and <a href="../../chapters/07-failures/">chapter 7</a> explains how they differ from failures.</p>
+
+
+</main>
+<nav class="contents" id="contents" aria-label="Course contents"><h2>Contents</h2><ol><li><a href="../../chapters/00-setup/">0. Set up and run</a></li><li><a href="../../chapters/01-values/">1. Values and tests</a></li><li><a href="../../chapters/02-lending/">2. Lending a value</a></li><li><a href="../../chapters/03-shapes/">3. Shapes of data</a></li><li class="rev"><a href="../../reviews/a/">Review A: Chapters 0 to 3</a></li><li><a href="../../chapters/04-giving/">4. Giving a value away</a></li><li><a href="../../chapters/05-views/">5. Looking inside a value</a></li><li><a href="../../chapters/06-fixing/">6. Fixing ownership errors</a></li><li class="rev"><a href="../../reviews/b/">Review B: Chapters 2 to 6</a></li><li><a href="../../chapters/07-failures/">7. When things fail</a></li><li><a href="../../chapters/08-services/">8. Asking for services</a></li><li><a href="../../chapters/09-word-counter/">9. Build the word counter</a></li><li class="rev"><a href="../../practice/bill/">Practice: Splitting a bill</a></li><li class="rev"><a href="../../reviews/c/">Review C: The whole course</a></li></ol></nav>
+</div>
+<footer class="foot">
+<p>Blood is made by <a href="https://github.com/anomalyco/blood">the Blood project</a> and published under the MIT license. This is an independent tutorial about it, not an official Blood resource. Its examples were run with Blood 0.0.26.</p>
+<p><a href="https://github.com/anomalyco/blood">Blood on GitHub</a> · <a href="https://blood-lang.org/">blood-lang.org</a> · <a href="https://github.com/Code-in-Blood/Tutorial-in-Blood">Source of this tutorial</a> · <a href="../../accessibility/">Accessibility</a> · Text under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
+</footer>
+</body>
+</html>

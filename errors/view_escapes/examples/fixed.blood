@@ -1,0 +1,9 @@
+namespace hello
+
+fn shout(word: str) -> str {
+    "$word!"
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    std.sys.Stdio.write_out("${shout("hello")}\n")?
+}

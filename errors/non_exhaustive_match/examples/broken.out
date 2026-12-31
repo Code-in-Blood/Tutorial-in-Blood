@@ -1,0 +1,8 @@
+[check] rejected non_exhaustive_match: no arm matches `Amber`; add an arm for each, or a `_ =>` arm (hello.advice) at main.blood:10:5 (expr 0)
+  --> main.blood:10:5
+   |
+10 |     match light {
+11 |         .Red => "stop"
+12 |         .Green => "go"
+13 |     }
+error: 1 definition(s) refused

@@ -39,15 +39,35 @@
     });
   }
 
+  // Code and tables that are too wide for the screen can be scrolled from the
+  // keyboard. The ones that fit are not stops on the way through the page.
+  const wide = new ResizeObserver(entries => {
+    for (const {target} of entries) {
+      if (target.scrollWidth > target.clientWidth + 1) {
+        target.tabIndex = 0;
+        target.setAttribute('role', 'group');
+        target.setAttribute('aria-label', target.dataset.name + ', scrolls sideways');
+      } else if (target !== document.activeElement) {
+        for (const name of ['tabindex', 'role', 'aria-label']) target.removeAttribute(name);
+      }
+    }
+  });
+  document.querySelectorAll('[data-name]').forEach(e => wide.observe(e));
+
   if (navigator.clipboard) {
+    const news = Object.assign(document.createElement('div'), {className: 'vh'});
+    news.setAttribute('role', 'status');
+    document.body.append(news);
     for (const figure of document.querySelectorAll('figure.listing, figure.term[data-copy]')) {
       const button = Object.assign(document.createElement('button'), {type: 'button', className: 'copy', textContent: 'Copy'});
       const lines = figure.querySelectorAll('.ln');
       const text = lines.length ? [...lines].map(l => l.textContent).join('\n') + '\n' : figure.querySelector('pre').textContent;
+      const what = figure.matches('.term') ? text.trim().split('\n')[0] : figure.getAttribute('aria-label').replace('Program ', '');
+      button.setAttribute('aria-label', 'Copy ' + what);
       button.addEventListener('click', async () => {
-        try { await navigator.clipboard.writeText(text); button.textContent = 'Copied'; }
-        catch { button.textContent = 'Copy failed'; }
-        setTimeout(() => { button.textContent = 'Copy'; }, 1600);
+        try { await navigator.clipboard.writeText(text); button.textContent = 'Copied'; news.textContent = 'Copied ' + what; }
+        catch { button.textContent = 'Copy failed'; news.textContent = 'Copying failed. Select the text and copy it instead.'; }
+        setTimeout(() => { button.textContent = 'Copy'; news.textContent = ''; }, 2500);
       });
       figure.append(button);
     }

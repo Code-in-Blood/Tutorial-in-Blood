@@ -1,0 +1,5 @@
+[check] rejected contract_violation_static: the arguments here always break a `requires` of the function called: pass values that meet it, or correct the rule (hello.main) at main.blood:8:32 (expr 7)
+ --> main.blood:8:32
+  |
+8 |     std.sys.Stdio.write_out("${share(900, 0)}\n")?
+error: 1 definition(s) refused

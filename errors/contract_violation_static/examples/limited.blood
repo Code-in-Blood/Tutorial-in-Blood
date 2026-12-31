@@ -1,0 +1,8 @@
+namespace hello
+
+type Percent = u64 where self <= 100
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let done: Percent = 150
+    std.sys.Stdio.write_out("done\n")?
+}

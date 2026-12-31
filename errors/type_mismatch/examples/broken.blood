@@ -1,0 +1,7 @@
+namespace hello
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let boxes: u8 = 12
+    let each: u64 = 300
+    std.sys.Stdio.write_out("${each * boxes}\n")?
+}

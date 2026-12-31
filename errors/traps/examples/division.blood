@@ -1,0 +1,9 @@
+namespace hello
+
+fn average(total: u64, count: u64) -> u64 {
+    total / count
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    std.sys.Stdio.write_out("${average(0, 0)}\n")?
+}
