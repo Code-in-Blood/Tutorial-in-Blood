@@ -70,7 +70,7 @@ The message suggests cloning `guest` before the move. What else would work here?
 - Remove `move` from the signature of `seat`. || `seat` stores the name in the list, so it needs to own it. `push` would then be refused.
 {/quiz}
 
-{try Write it: a small library}
+{deeper Write it: a small library}
 Write a struct `Library` that owns a `Vec<Book>`, where each `Book` has a title and a number of loans. Give it three methods:
 
 - `add` puts in a book with a given title and no loans.
@@ -93,4 +93,4 @@ Use `for b in mut lib.books` for `lend`. For `favourite`, keep a `view str` and 
 
 In the test, `lib.add("Persuasion")` may come after `favourite`, because the view was used up in the `assert` before it.
 {/solution}
-{/try}
+{/deeper}

@@ -1,0 +1,24 @@
+namespace hello
+
+struct Item {
+    name: str
+    cents: u64
+}
+
+fn total(mut basket: Vec<Item>) -> u64 {
+    let sum: u64 = 0
+    for item in basket {
+        sum += item.cents
+    }
+    sum
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let basket: Vec<Item> = [Item { name: "tea", cents: 450 }, Item { name: "salt", cents: 90 }]
+    std.sys.Stdio.write_out("${total(mut basket)}\n")?
+}
+
+test "adds up the prices" {
+    let basket: Vec<Item> = [Item { name: "tea", cents: 450 }, Item { name: "salt", cents: 90 }]
+    assert total(mut basket) == 540
+}

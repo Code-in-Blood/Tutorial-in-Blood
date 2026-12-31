@@ -1,0 +1,1 @@
+main.blood:13:21: advice lint[needless_clone] (hello.main): copy of `std.Vec` passed to a read-borrow parameter | fix: remove the copy: the parameter already borrows it

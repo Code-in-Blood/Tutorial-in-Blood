@@ -4,6 +4,8 @@ search: Build a word counter in Blood
 description: A guided project in Blood that combines the whole course into a tested command-line program that counts the words in a file.
 lede: You have every piece you need. This chapter puts them into one program, and gives you less help with each step.
 ---
+This chapter is for readers who want to write Blood themselves. If you have skipped the optional exercises so far, do those of chapters 4 to 6 first.
+
 {recall From memory, before you open the answers}
 You want a function that is easy to test. What should its signature leave out? || `needs`. Then the result depends only on the arguments.
 `for w in words` lends you each word. What must you do before a map can keep one? || Clone it, or loop with `move words` if the list isn't needed afterwards.

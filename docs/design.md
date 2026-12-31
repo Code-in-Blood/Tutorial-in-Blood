@@ -2,7 +2,7 @@
 
 Dec 31, 2026
 
-This is the plan the course was built from, corrected where building it proved the plan wrong. The one part not built yet is marked as such. [Blood](https://github.com/anomalyco/blood) is made by the Blood project ([blood-lang.org](https://blood-lang.org/)). This is an independent course about it. The full list of sources is on the [About page](../about/), and [authoring.md](authoring.md) explains how to change a page.
+This is the plan the course was built from, corrected where building it proved the plan wrong. [Blood](https://github.com/anomalyco/blood) is made by the Blood project ([blood-lang.org](https://blood-lang.org/)). This is an independent course about it. The full list of sources is on the [About page](../about/), and [authoring.md](authoring.md) explains how to change a page.
 
 ## Who it is for
 
@@ -10,12 +10,15 @@ The reader can already program in Python or a similar language: variables, funct
 
 By the end they can:
 
-- write, test and run a small command-line program in Blood on Windows or Linux
 - predict when a value is borrowed, changed or moved, and say why the compiler objects
+- read a function’s signature and tell what it can change, what it can touch and how it can fail
 - fix an ownership error on purpose, instead of adding `.clone()` until it compiles
-- read a function’s signature and tell what it can touch and how it can fail
+- tell whether someone else’s repair kept the program’s meaning
+- run a program’s tests, and write one that catches a mistake
 
-A second reader has an AI agent write the Blood and has to decide whether to accept it. For them there is a plan for [a shorter path](#a-shorter-path-for-reviewing-an-agents-code) through the same chapters.
+Those who go further can also write, test and run a small command-line program.
+
+Many of these readers will supervise an AI agent more often than they write Blood by hand. The main route is made for them. Those who want to write it themselves find the rest under “Going further”.
 
 The tutorial does not record or score anyone. Quizzes are there because answering them helps people remember.
 
@@ -57,7 +60,7 @@ Blood also refuses some harmless programs. Swapping `xs[0]` and `xs[1]` through 
 
 ## Chapter outline
 
-Ten short chapters build towards one program: a word counter that reads a file. It is finished, and passes its tests.
+Chapters 0 to 8 and the review exercise are the main route. Chapter 9 and what follows are for readers who want to write Blood themselves. They build a word counter that reads a file.
 
 | # | Chapter | New idea | Recalled from earlier |
 | --- | --- | --- | --- |
@@ -70,6 +73,8 @@ Ten short chapters build towards one program: a word counter that reads a file. 
 | 6 | Fixing ownership errors | Unsafe or just refused? Choosing a fix | All of 2, 4 and 5 |
 | 7 | When things fail | `fails`, `?`, `??`, `catch` | `Option` (3), views (5) |
 | 8 | Asking for services | `needs`, `provide`, a pretend file system | `fails` (7), `mut` (2) |
+| | Reviewing an agent’s changes | Judging code that compiles | 2, 4, 6, 7 and 8 |
+| | **Going further** | | |
 | 9 | Build the word counter | Putting it together | Everything |
 
 Mixed reviews follow chapters 3, 6 and 9. Each suggests coming back the next day, a few days later and a week later. Those gaps are a judgement. The research supports spacing, but gives no single best schedule and shows no clear advantage for growing gaps over even ones.
@@ -97,32 +102,37 @@ std.sys.Stdio.write_out("${names.len()}\n")?
 
 Moving the first `write_out` below `push("Grace")` makes the compiler refuse it: “cannot mutate or move `names` while view `first` borrows it”. The drawing then shows why. A growing list may move to new memory, leaving `first` pointing at the old place.
 
-## A shorter path for reviewing an agent’s code
+## The main route and the deeper option
 
-This part is a plan. None of it is on the website yet.
+Many readers will rarely write Blood by hand. An AI agent writes it, and they decide whether to accept the result. They still need ownership. When an agent gets past a refusal, someone has to see whether the program still does what was asked, and the signature alone does not always show that. What they need less of is writing code from an empty file. So the main route keeps the explanations, the errors and the repairs, and makes most of the writing optional.
 
-Some readers will rarely write Blood by hand. An AI agent writes it, and they decide whether to accept the result. They still need ownership. When an agent gets past a refusal, someone has to see whether the program still does what was asked, and the signature alone does not show that. What they need less of is writing code from an empty file.
+| Chapters | On the main route | Optional |
+| --- | --- | --- |
+| 0, 1, 3, 7 and 8 | Everything | |
+| 2, 4 and 5 | The text, the memory drawings and the questions | The “change it” and “write it” exercises |
+| 6 | The four questions, unsafe or only refused, when a clone is wrong, what the linter notices, and the three repairs | The podium exercise |
+| Review A and Review B | Everything else | The small library in Review B |
+| Reviewing an agent’s changes | Everything | |
+| 9, splitting a bill, Review C | | All of it, under “Going further” |
 
-So the full course stays the main route, and an optional path through the same chapters is added beside it. After the path, a reader can:
-
-- say for each parameter whether a function reads it, changes it or takes it
-- tell whether a repair to an ownership error kept the program’s meaning
-- find failures that are hidden and services that are not needed
+Nothing on the main route depends on an optional exercise. Chapter 6 stays on it because it is the only one about judging a repair. The reviewing page also points to `requires` and `caps` on the page about splitting a bill, since both limit what an agent’s code may do.
 
 ### The questions a reviewer asks
 
+Chapter 6 has four questions for a program that was refused: who owns it, who is borrowing it, where is the last use, and what did you want to happen. The reviewing page has four for a program that was accepted, and says how the two lists differ.
+
 | Question | Where the answer is | Taught in |
 | --- | --- | --- |
-| Who owns it afterwards? | The signature. `move` on the parameter means the caller gives the value up. The call may not show it: `shelve(mut s, t)` moves `t` without saying `move` | 4 |
-| Who can change it? | `mut`, in the signature and at the call | 2 |
-| Does anything borrowed outlive its source? | The compiler refuses the cases it recognises. The question is for understanding the error and judging the repair | 5 |
-| Does it still do what was asked? | The body and the tests. No signature answers this | 6 |
+| Who owns each value afterwards? | The signature. The call may not show it: `shelve(mut s, t)` moves `t` without saying `move` | 4 |
+| What may it change? | `mut`, in the signature and at the call | 2 |
+| What can go wrong, and what does it touch? | `fails` and `needs` | 7 and 8 |
+| Does it do what was asked? | The body and the tests. No signature answers this alone | 6 |
 
-Chapter 6 already has four questions for repairing code: who owns it, who is borrowing it, where is the last use, and what did you want to happen. The reviewer’s list is for reading code that compiles. The page has to say how the two fit together, or readers will learn two lists that seem to compete.
+Whether a view outlives its source is not on the list. The compiler refuses the cases it recognises, so the question matters for understanding an error more than for reading accepted code.
 
 ### Shortcuts to look for
 
-Each was tried in a small program with Blood 0.0.26. All of them compile. `blood lint` finds some, so a reviewer should run it first and spend their attention on the rest.
+Each was tried in a small program with Blood 0.0.26. All of them compile. `blood lint` finds some, so the page tells readers to run it first and spend their attention on the rest.
 
 | Shortcut | What it does | `blood lint` |
 | --- | --- | --- |
@@ -133,46 +143,29 @@ Each was tried in a small program with Blood 0.0.26. All of them compile. `blood
 | `?? 0` where the failure mattered | Bad input turns into a believable number | Silent |
 | A failure or service that is declared but never used | The signature asks for more than the function does | Reports `unused_fails` or `unused_needs`, as advice |
 
-Long signatures need care. `?` does not deal with a failure, it passes it to the caller. `catch` and `??` deal with it on the spot. Passing it on is often right, because a function that cannot repair a failure should say so. A service cannot be dealt with on the spot at all: a helper that prints has to declare it. When a calculation asks for a service, the repair is to move the printing or reading out of it, as chapter 8 does.
+A long signature is not a mistake in itself. `?` does not deal with a failure, it passes it to the caller. `catch` and `??` deal with it on the spot. Passing it on is often right, because a function that cannot repair a failure should say so. A service cannot be dealt with on the spot at all: a helper that prints has to declare it. When a calculation asks for a service, the repair is to move the printing or reading out of it, as chapter 8 does.
 
-### The path
+### The exercise
 
-| Chapters | What to do | What to leave out |
-| --- | --- | --- |
-| 0 and 1 | Install Blood, run a test, write a test | Number details, until needed |
-| 2, 4 and 5 | Read them, with the memory drawings and the questions | The “change it” and “write it” tasks |
-| 3, 7 and 8 | All of it, including the tasks | Nothing |
-| 6 | “Unsafe, or only refused”, “When a clone is wrong, and when it is right”, and the three repairs | The longer writing task |
-| Practice: splitting a bill | `requires` and `caps`, which limit what an agent’s code may do | Building the program |
-| New: reviewing an agent’s changes | Six short changes, some good and some bad. Accept each or say what is wrong | |
+Six short changes to one shop program. All of them pass `blood check`, their own tests and `blood lint`. Two should be accepted, and both look a little suspicious: one has a clone that is needed, the other a long signature that is honest. The page does not say in advance how many are wrong. It says that we wrote the changes and that no agent did.
 
-The chapters are read in their usual order, since 3 uses `mut` from chapter 2, and 7 and 8 use everything before them. Chapter 6 stays in because it is the only one about judging a repair, which is the skill a reviewer needs most.
+It also settles the dose for each reader. Someone who accepts the lost change is sent back to chapters 4 to 6 with the optional exercises. As everywhere in the course, nothing is recorded.
 
 ### How much practice is enough
 
 No study we found answers this for Blood, or for people who supervise agents. Three results from nearby point in different directions:
 
-- **Meeting errors seems to matter.** 52 programmers learned a Python library for about an hour, half of them with an AI assistant. Those with the assistant scored 17% lower on a quiz afterwards. The largest gap was in debugging, and they had met fewer errors along the way ([Shen and Tamkin 2026](https://arxiv.org/abs/2601.20245)).
+- **Meeting errors seems to matter.** In an experiment, 52 programmers worked with a new Python library, half of them with an AI assistant. Those with the assistant scored 17% lower on a quiz afterwards. The largest gap was in debugging, and they had met fewer errors along the way ([Shen and Tamkin 2026](https://arxiv.org/abs/2601.20245)).
 - **Bad code is harder to judge than good code.** In a study of 86 Python programmers, 74% of judgements were right when an AI-written check was correct and 49% when it was wrong. They were about equally confident in both ([Kaufman and others 2026](https://arxiv.org/abs/2607.08885)).
 - **Practice need not mean writing.** Putting given lines of code in order took less time than writing or fixing code, with similar learning (Ericson and others 2017, as reported by [Hou and others 2022](https://doi.org/10.1145/3501385.3543977)).
 
-Our reading is to shorten the form of the practice before its content. The path keeps the errors and the repairs, but lets the reader choose between repairs instead of writing them. The review exercise must contain wrong code that compiles, and must not say how much of it there is.
+Our reading is to shorten the form of the practice before its content. That is a judgement. If readers of the main route turn out to miss lost changes, the optional exercises of chapters 4 to 6 are the first thing to bring back.
 
-The exercise also settles the dose for each reader. Someone who accepts a lost change should go back to chapters 4 to 6 in full. Someone who catches them all can stop. As everywhere in the course, nothing is recorded.
-
-### What we would not claim
+### What we do not claim
 
 - That the shortcuts can be learned in minutes. Nobody has measured it.
 - That Blood’s ownership is Rust’s. The main ideas carry over, but the notation and some rules differ.
 - That agents make these mistakes in Blood often. We know that the mistakes are possible, not how common they are.
-
-### What it would take
-
-1. One new page with the path, the four questions and the table of shortcuts, linked from the home page and from “Why Blood?”.
-2. One new exercise page with six changes, each run and checked like every other example.
-3. A few lines on `blood lint` in chapter 6. The course does not mention it now.
-
-The ten chapters otherwise stay as they are.
 
 ## Windows and Linux
 
@@ -205,7 +198,4 @@ If WSL 2 won’t start, the fallback is Ubuntu in a virtual machine app such as 
 - **Order.** Written and read from chapter 0 on, since each chapter uses only what came before.
 - **Final project.** The word counter. It needs every idea in the course and still fits on one page.
 - **Numbers.** Chapters run from 0 to 9, so that the address of chapter 0 stays the same.
-
-## Still to decide
-
-- **The shorter path.** Whether to build it as described above, beside the full course. The other choices are to keep only the full course, or to make the shorter path the main route. We recommend building it as an option, because the evidence does not support cutting ownership practice for everyone.
+- **Main route.** On Dec 31, 2026, the shorter path became the main route, and writing whole programs the deeper option. The other choices were to offer it beside the full course, or not to build it.

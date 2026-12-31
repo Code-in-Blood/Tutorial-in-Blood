@@ -1,0 +1,7 @@
+query-v2 test scope=workspace
+hello.every price goes down, and none below 0 (depth 0, Direct) native
+  fail cases=1: blood failure: assert failed in hello:hello.every price goes down, and none below 0 (main.blood:19)
+450 != 350
+
+  rerun: blood test 'hello.every price goes down, and none below 0' --engine native
+listed=0 picked=1 executed=1 passed=0 failed=1 skipped=0 refused=0

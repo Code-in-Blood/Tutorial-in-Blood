@@ -62,7 +62,7 @@ There are also good reasons for doubt:
 - Blood changes from version to version, so what a model has learned goes out of date.
 - A program that compiles can still do the wrong thing. In [chapter 6](../chapters/06-fixing/), a `.clone()` satisfies the compiler and loses the change that the function was written to make. An agent told to make the error go away can do the same.
 
-We know of no study that has measured how well agents work with Blood. The case for it is a plausible argument, not a result. Whichever way it turns out, someone has to be able to read the signatures and ask whether the fix does what was meant, and that is what this course practises.
+We know of no study that has measured how well agents work with Blood. The case for it is a plausible argument, not a result. Whichever way it turns out, someone has to be able to read the signatures and ask whether the fix does what was meant, and that is what this course practises. It ends with [six changes to review](../practice/agent/).
 
 ## When not to use it
 
