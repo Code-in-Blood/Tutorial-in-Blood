@@ -1,8 +1,8 @@
 # Blood tutorial: design and outline
 
-Dec 28, 2026
+Dec 31, 2026
 
-This is the plan the course was built from, corrected where building it proved the plan wrong. [Blood](https://github.com/anomalyco/blood) is made by the Blood project ([blood-lang.org](https://blood-lang.org/)). This is an independent course about it. The full list of sources is on the [About page](../about/), and [authoring.md](authoring.md) explains how to change a page.
+This is the plan the course was built from, corrected where building it proved the plan wrong. The one part not built yet is marked as such. [Blood](https://github.com/anomalyco/blood) is made by the Blood project ([blood-lang.org](https://blood-lang.org/)). This is an independent course about it. The full list of sources is on the [About page](../about/), and [authoring.md](authoring.md) explains how to change a page.
 
 ## Who it is for
 
@@ -14,6 +14,8 @@ By the end they can:
 - predict when a value is borrowed, changed or moved, and say why the compiler objects
 - fix an ownership error on purpose, instead of adding `.clone()` until it compiles
 - read a function’s signature and tell what it can touch and how it can fail
+
+A second reader has an AI agent write the Blood and has to decide whether to accept it. For them there is a plan for [a shorter path](#a-shorter-path-for-reviewing-an-agents-code) through the same chapters.
 
 The tutorial does not record or score anyone. Quizzes are there because answering them helps people remember.
 
@@ -95,6 +97,83 @@ std.sys.Stdio.write_out("${names.len()}\n")?
 
 Moving the first `write_out` below `push("Grace")` makes the compiler refuse it: “cannot mutate or move `names` while view `first` borrows it”. The drawing then shows why. A growing list may move to new memory, leaving `first` pointing at the old place.
 
+## A shorter path for reviewing an agent’s code
+
+This part is a plan. None of it is on the website yet.
+
+Some readers will rarely write Blood by hand. An AI agent writes it, and they decide whether to accept the result. They still need ownership. When an agent gets past a refusal, someone has to see whether the program still does what was asked, and the signature alone does not show that. What they need less of is writing code from an empty file.
+
+So the full course stays the main route, and an optional path through the same chapters is added beside it. After the path, a reader can:
+
+- say for each parameter whether a function reads it, changes it or takes it
+- tell whether a repair to an ownership error kept the program’s meaning
+- find failures that are hidden and services that are not needed
+
+### The questions a reviewer asks
+
+| Question | Where the answer is | Taught in |
+| --- | --- | --- |
+| Who owns it afterwards? | The signature. `move` on the parameter means the caller gives the value up. The call may not show it: `shelve(mut s, t)` moves `t` without saying `move` | 4 |
+| Who can change it? | `mut`, in the signature and at the call | 2 |
+| Does anything borrowed outlive its source? | The compiler refuses the cases it recognises. The question is for understanding the error and judging the repair | 5 |
+| Does it still do what was asked? | The body and the tests. No signature answers this | 6 |
+
+Chapter 6 already has four questions for repairing code: who owns it, who is borrowing it, where is the last use, and what did you want to happen. The reviewer’s list is for reading code that compiles. The page has to say how the two fit together, or readers will learn two lists that seem to compete.
+
+### Shortcuts to look for
+
+Each was tried in a small program with Blood 0.0.26. All of them compile. `blood lint` finds some, so a reviewer should run it first and spend their attention on the rest.
+
+| Shortcut | What it does | `blood lint` |
+| --- | --- | --- |
+| `.clone()` for a function that only reads | Copies for nothing | Reports `needless_clone`, or `clone_in_loop` inside a loop. Silent when a function needlessly clones its own parameter |
+| `.clone()`, then changing the copy | **The change is lost.** The program runs and gives the wrong answer | Silent |
+| `mut` on a parameter that is only read | Every caller must write `mut`, and can no longer tell that the value is safe | Silent |
+| `move` on a parameter that is only read | The caller loses the value, or clones it to keep it | Silent |
+| `?? 0` where the failure mattered | Bad input turns into a believable number | Silent |
+| A failure or service that is declared but never used | The signature asks for more than the function does | Reports `unused_fails` or `unused_needs`, as advice |
+
+Long signatures need care. `?` does not deal with a failure, it passes it to the caller. `catch` and `??` deal with it on the spot. Passing it on is often right, because a function that cannot repair a failure should say so. A service cannot be dealt with on the spot at all: a helper that prints has to declare it. When a calculation asks for a service, the repair is to move the printing or reading out of it, as chapter 8 does.
+
+### The path
+
+| Chapters | What to do | What to leave out |
+| --- | --- | --- |
+| 0 and 1 | Install Blood, run a test, write a test | Number details, until needed |
+| 2, 4 and 5 | Read them, with the memory drawings and the questions | The “change it” and “write it” tasks |
+| 3, 7 and 8 | All of it, including the tasks | Nothing |
+| 6 | “Unsafe, or only refused”, “When a clone is wrong, and when it is right”, and the three repairs | The longer writing task |
+| Practice: splitting a bill | `requires` and `caps`, which limit what an agent’s code may do | Building the program |
+| New: reviewing an agent’s changes | Six short changes, some good and some bad. Accept each or say what is wrong | |
+
+The chapters are read in their usual order, since 3 uses `mut` from chapter 2, and 7 and 8 use everything before them. Chapter 6 stays in because it is the only one about judging a repair, which is the skill a reviewer needs most.
+
+### How much practice is enough
+
+No study we found answers this for Blood, or for people who supervise agents. Three results from nearby point in different directions:
+
+- **Meeting errors seems to matter.** 52 programmers learned a Python library for about an hour, half of them with an AI assistant. Those with the assistant scored 17% lower on a quiz afterwards. The largest gap was in debugging, and they had met fewer errors along the way ([Shen and Tamkin 2026](https://arxiv.org/abs/2601.20245)).
+- **Bad code is harder to judge than good code.** In a study of 86 Python programmers, 74% of judgements were right when an AI-written check was correct and 49% when it was wrong. They were about equally confident in both ([Kaufman and others 2026](https://arxiv.org/abs/2607.08885)).
+- **Practice need not mean writing.** Putting given lines of code in order took less time than writing or fixing code, with similar learning (Ericson and others 2017, as reported by [Hou and others 2022](https://doi.org/10.1145/3501385.3543977)).
+
+Our reading is to shorten the form of the practice before its content. The path keeps the errors and the repairs, but lets the reader choose between repairs instead of writing them. The review exercise must contain wrong code that compiles, and must not say how much of it there is.
+
+The exercise also settles the dose for each reader. Someone who accepts a lost change should go back to chapters 4 to 6 in full. Someone who catches them all can stop. As everywhere in the course, nothing is recorded.
+
+### What we would not claim
+
+- That the shortcuts can be learned in minutes. Nobody has measured it.
+- That Blood’s ownership is Rust’s. The main ideas carry over, but the notation and some rules differ.
+- That agents make these mistakes in Blood often. We know that the mistakes are possible, not how common they are.
+
+### What it would take
+
+1. One new page with the path, the four questions and the table of shortcuts, linked from the home page and from “Why Blood?”.
+2. One new exercise page with six changes, each run and checked like every other example.
+3. A few lines on `blood lint` in chapter 6. The course does not mention it now.
+
+The ten chapters otherwise stay as they are.
+
 ## Windows and Linux
 
 Windows learners run Blood inside Linux, using WSL 2, Microsoft’s built-in way to run Linux on a Windows PC. Blood calls its own Windows version [experimental](https://github.com/anomalyco/blood/blob/HEAD/docs/windows-bootstrap.md). After setup, everyone uses the same commands and sees the same output, so later chapters need only one version.
@@ -126,3 +205,7 @@ If WSL 2 won’t start, the fallback is Ubuntu in a virtual machine app such as 
 - **Order.** Written and read from chapter 0 on, since each chapter uses only what came before.
 - **Final project.** The word counter. It needs every idea in the course and still fits on one page.
 - **Numbers.** Chapters run from 0 to 9, so that the address of chapter 0 stays the same.
+
+## Still to decide
+
+- **The shorter path.** Whether to build it as described above, beside the full course. The other choices are to keep only the full course, or to make the shorter path the main route. We recommend building it as an option, because the evidence does not support cutting ownership practice for everyone.
