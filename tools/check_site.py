@@ -15,8 +15,8 @@ from pathlib import Path
 from urllib.parse import unquote, urldefrag
 
 ROOT = Path(__file__).resolve().parent.parent
-# top-level-site/ is a separate website, and tools/ is not published.
-PAGES = sorted(p for p in ROOT.glob("**/index.html") if p.relative_to(ROOT).parts[0] not in ("top-level-site", "tools"))
+# tools/ is not published.
+PAGES = sorted(p for p in ROOT.glob("**/index.html") if p.relative_to(ROOT).parts[0] != "tools")
 VOID = set("area base br col embed hr img input link meta source track wbr path line rect circle polyline polygon use ellipse".split())
 # Hosts that refuse scripts but work in a browser.
 REFUSES_SCRIPTS = ("doi.org",)

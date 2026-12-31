@@ -77,7 +77,6 @@ cd tools/accessibility && npm ci && npm test
 | `*/examples/` in `chapters`, `errors`, `practice`, `python` and `reviews` | The programs, their recorded output, and a manifest saying how each should behave |
 | [`tools/`](tools) | The page builder, the diagrams, the checkers, and the script that tells search engines which pages changed |
 | [`assets/`](assets) | One style sheet and one script |
-| [`top-level-site/`](top-level-site) | A small second site for `code-in-blood.github.io`, with the crawler rules |
 | [`docs/design.md`](docs/design.md) | Who the course is for, and why it is built this way |
 | [`docs/authoring.md`](docs/authoring.md) | How to write or change a page |
 | [`probes/`](probes) | Small programs that show how Blood treats Python habits |
